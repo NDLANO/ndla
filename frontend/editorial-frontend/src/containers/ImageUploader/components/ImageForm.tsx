@@ -25,16 +25,24 @@ import FormWrapper from "../../../components/FormWrapper";
 import SaveButton from "../../../components/SaveButton";
 import { SAVE_BUTTON_ID } from "../../../constants";
 import { licenseQuery } from "../../../modules/draft/draftQueries";
+import type { OriginalImageFilesUpdate } from "../../../modules/image/imageApi";
 import { isFormikFormDirty } from "../../../util/formHelper";
 import { useLocaleNavigate, useRawLocation } from "../../../util/localePath";
 import type { NewlyCreatedLocationState } from "../../../util/routeHelpers";
 import { AlertDialogWrapper } from "../../FormikForm/AlertDialogWrapper";
 import SimpleVersionPanel from "../../FormikForm/SimpleVersionPanel";
-import { imageApiTypeToFormType, type ImageFormikType, imageFormTypeToApiType, imageRules } from "../imageTransformers";
+import {
+  imageApiTypeToFormType,
+  type ImageFormikType,
+  imageFormTypeToApiType,
+  imageRules,
+  originalFilesUpdate,
+} from "../imageTransformers";
 import ImageContent from "./ImageContent";
 import ImageCopyright from "./ImageCopyright";
 import { ImageFormHeader } from "./ImageFormHeader";
 import ImageMetaData from "./ImageMetaData";
+import { ImageOriginalFiles } from "./ImageOriginalFiles";
 
 const StyledFormActionsContainer = styled(FormActionsContainer, {
   base: {
@@ -53,6 +61,7 @@ interface Props<TImage extends ImageMetaInformationV3DTO | undefined = undefined
   onSubmitFunc: (
     imageMetadata: TImage extends undefined ? NewImageMetaInformationV2DTO : UpdateImageMetaInformationDTO,
     image: string | Blob,
+    originalFiles: OriginalImageFilesUpdate,
   ) => Promise<void>;
   inDialog?: boolean;
   closeDialog?: () => void;
@@ -104,7 +113,11 @@ const ImageForm = <TImage extends ImageMetaInformationV3DTO | undefined = undefi
     }
 
     actions.setSubmitting(true);
-    await onSubmitFunc(imageMetaData, values.imageFile);
+    await onSubmitFunc(
+      imageMetaData,
+      values.imageFile,
+      originalFilesUpdate(values.originalFiles, image?.originalFiles),
+    );
     setSavedToServer(true);
     actions.resetForm();
   };
@@ -158,6 +171,9 @@ const ImageForm = <TImage extends ImageMetaInformationV3DTO | undefined = undefi
                 hasError={hasError(["tags", "aiGenerated"])}
               >
                 <ImageMetaData imageLanguage={language} />
+              </FormAccordion>
+              <FormAccordion id="original-files" title={t("form.originalFilesSection")} hasError={false}>
+                <ImageOriginalFiles imageId={image?.id ? Number(image.id) : undefined} language={language} />
               </FormAccordion>
               <FormAccordion id="image-upload-version-history" title={t("form.workflowSection")} hasError={false}>
                 <SimpleVersionPanel editorNotes={image?.editorNotes} />

@@ -13,8 +13,10 @@ import no.ndla.common.model.domain.AiGenerated
 import no.ndla.common.model.domain.article.Copyright
 import no.ndla.imageapi.model.domain.*
 import no.ndla.imageapi.{TestEnvironment, UnitSuite}
+import no.ndla.common.auth.Permission.IMAGE_API_WRITE
 import no.ndla.network.tapir.auth.TokenUser
 
+import java.util.UUID
 import scala.util.Success
 
 class ConverterServiceTest extends UnitSuite with TestEnvironment {
@@ -43,6 +45,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = None,
+    originalFiles = Seq.empty,
   )
 
   val WantingImageMetaInformation = new ImageMetaInformation(
@@ -61,6 +64,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val MultiLangImage = new ImageMetaInformation(
@@ -79,6 +83,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   test("That asApiImageMetaInformationWithDomainUrl returns links with domain urls") {
@@ -198,4 +203,31 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     result.images.find(_.language == "nb").get.contentType should be(ImageContentType.Jpeg)
   }
 
+  test("That original files are only shown to editors, with a url to the editor-only endpoint") {
+    val fileId   = UUID.fromString("6f1d1a52-5b4e-4f0f-9e6c-1d2f3a4b5c6d").nn
+    val original = OriginalImageFile(
+      id = fileId,
+      bucketKey = "originals/abc.png",
+      fileName = "uten-tekst.png",
+      size = 300,
+      contentType = ImageContentType.Png,
+      dimensions = someDims,
+      note = Some("Uten tekst"),
+      uploadedBy = "ndla124",
+      uploaded = updated,
+    )
+    val image  = DefaultImageMetaInformation.copy(originalFiles = Seq(original))
+    val editor = TokenUser("ndla124", Set(IMAGE_API_WRITE), None)
+    val reader = TokenUser("someone", Set.empty, None)
+
+    converterService.asApiImageMetaInformationV3(image, Some("nb"), None).get.originalFiles should be(None)
+    converterService.asApiImageMetaInformationV3(image, Some("nb"), Some(reader)).get.originalFiles should be(None)
+
+    val files = converterService.asApiImageMetaInformationV3(image, Some("nb"), Some(editor)).get.originalFiles.get
+    files.size should be(1)
+    files.head.id should be(fileId)
+    files.head.fileName should be("uten-tekst.png")
+    files.head.note should be(Some("Uten tekst"))
+    files.head.url should be(s"${props.ImageApiV3UrlBase}1/originals/$fileId")
+  }
 }

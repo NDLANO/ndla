@@ -73,11 +73,19 @@ class ValidationService(using props: Props) {
       validateCopyright(image.copyright) ++
       validateTags(image.tags, oldLanguages) ++
       image.alttexts.flatMap(alt => validateAltText("altTexts", alt, oldLanguages)) ++
-      image.captions.flatMap(caption => validateCaption("captions", caption, oldLanguages))
+      image.captions.flatMap(caption => validateCaption("captions", caption, oldLanguages)) ++
+      image.originalFiles.flatMap(file => validateOriginalFileNote(file.note))
 
     if (validationMessages.isEmpty) Success(image)
     else Failure(new ValidationException(errors = validationMessages))
   }
+
+  def validateNewOriginalFile(file: UploadedFile, note: Option[String]): Seq[ValidationMessage] =
+    validateImageFile(file).map(_.copy(field = "originalFiles")).toList ++ validateOriginalFileNote(note)
+
+  private def validateOriginalFileNote(note: Option[String]): Seq[ValidationMessage] = note
+    .flatMap(containsNoHtml("originalFiles.note", _))
+    .toList
 
   private def validateTitle(fieldPath: String, title: ImageTitle, oldLanguages: Seq[String]): Seq[ValidationMessage] = {
     containsNoHtml(fieldPath, title.title).toList ++

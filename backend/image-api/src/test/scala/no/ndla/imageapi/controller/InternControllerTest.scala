@@ -92,6 +92,7 @@ class InternControllerTest extends UnitSuite with TestEnvironment with TapirCont
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.Yes),
+    originalFiles = Seq.empty,
   )
 
   override def beforeEach(): Unit = {

@@ -53,6 +53,7 @@ export const toImageFormValues = (
     modelReleased: specific?.modelReleased ?? common?.modelReleased ?? "not-set",
     inactive: specific?.inactive ?? common?.inactive ?? false,
     aiGenerated: specific?.aiGenerated ?? common?.aiGenerated ?? "No",
+    originalFiles: [],
   };
 };
 

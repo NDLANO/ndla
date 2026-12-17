@@ -58,6 +58,7 @@ class ValidationServiceTest extends UnitSuite with TestEnvironment {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   override def beforeEach(): Unit = {

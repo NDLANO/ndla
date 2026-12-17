@@ -890,6 +890,7 @@ const translations = {
     metadataSection: "Metadata",
     contentSection: "Content",
     workflowSection: "Version log and notes",
+    originalFilesSection: "Original files",
     taxonomySection: "Taxonomy",
     copyrightSection: "License and authors",
     articleSection: "Articles",
@@ -1544,6 +1545,18 @@ const translations = {
         genericError: "Image upload failed",
         tooLargeError: "Image is too large",
         fileTypeInvalidError: "The file type is not supported",
+      },
+      originalFiles: {
+        description:
+          "Original files are versions of the image without burnt-in text, AI markings or similar. They are only shown here, never on the websites.",
+        uploadDescription: "Drag and drop or click to upload original files",
+        uploadButton: "Add original files",
+        note: "Note",
+        notePlaceholder: "For example: without text",
+        uploadedBy: "Uploaded by {{name}} {{date}}",
+        notSaved: "Uploaded when the image is saved",
+        download: "Download",
+        remove: "Remove",
       },
       byline: {
         show: "Show byline",

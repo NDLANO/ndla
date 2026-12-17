@@ -19,6 +19,7 @@ import sttp.model.Part
 import sttp.tapir.*
 
 import java.io.File
+import java.util.UUID
 import scala.util.{Failure, Try}
 import sttp.tapir.model.Delimited
 
@@ -63,6 +64,8 @@ trait BaseImageController(using props: Props) {
     path[Long]("image_id").description("Image_id of the image that needs to be fetched.")
   val pathLanguage: EndpointInput.PathCapture[String] =
     path[String]("language").description("The ISO 639-1 language code describing language.")
+  val pathOriginalFileId: EndpointInput.PathCapture[UUID] =
+    path[UUID]("file_id").description("Id of the original file.")
   val pathExternalId: EndpointInput.PathCapture[String] =
     path[String]("external_id").description("External node id of the image that needs to be fetched.")
 
@@ -122,6 +125,12 @@ trait BaseImageController(using props: Props) {
     val file = UploadedFile.fromFilePart(filePart)
     if (file.fileSize > maxImageFileSizeBytes) Failure(FileTooBigException())
     else f(file)
+  }
+
+  def doWithStreams[T](fileParts: List[Part[File]])(f: Seq[UploadedFile] => Try[T]): Try[T] = {
+    val files = fileParts.map(UploadedFile.fromFilePart)
+    if (files.exists(_.fileSize > maxImageFileSizeBytes)) Failure(FileTooBigException())
+    else f(files)
   }
 
   def doWithMaybeStream[T](filePart: Option[Part[File]])(f: Option[UploadedFile] => Try[T]): Try[T] = {

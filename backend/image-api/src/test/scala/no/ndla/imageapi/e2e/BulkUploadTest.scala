@@ -156,6 +156,7 @@ class BulkUploadTest extends DatabaseIntegrationSuite with RedisIntegrationSuite
     language = "nb",
     modelReleased = None,
     aiGenerated = None,
+    originalFiles = None,
   )
 
   private def waitForFinalState(uploadId: UUID, timeout: Long = 30000): BulkUploadStateDTO = {

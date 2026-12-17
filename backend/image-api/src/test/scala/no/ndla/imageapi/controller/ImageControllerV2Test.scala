@@ -258,9 +258,12 @@ class ImageControllerV2Test extends UnitSuite with TestEnvironment with TapirCon
       editorNotes = Seq.empty,
       inactive = false,
       aiGenerated = Some(AiGenerated.No),
+      originalFiles = Seq.empty,
     )
 
-    when(writeService.storeNewImage(any[NewImageMetaInformationV2DTO], any, any)).thenReturn(Success(sampleImageMeta))
+    when(writeService.storeNewImage(any[NewImageMetaInformationV2DTO], any, any, any)).thenReturn(
+      Success(sampleImageMeta)
+    )
 
     val res = quickRequest
       .post(uri"http://localhost:$serverPort/image-api/v2/images")
@@ -302,7 +305,9 @@ class ImageControllerV2Test extends UnitSuite with TestEnvironment with TapirCon
   test("That POST / returns 500 if an unexpected error occurs") {
     reset(writeService)
     val exceptionMock = mock[RuntimeException](withSettings.strictness(Strictness.LENIENT).nn)
-    when(writeService.storeNewImage(any[NewImageMetaInformationV2DTO], any, any)).thenReturn(Failure(exceptionMock))
+    when(writeService.storeNewImage(any[NewImageMetaInformationV2DTO], any, any, any)).thenReturn(
+      Failure(exceptionMock)
+    )
 
     val res = quickRequest
       .post(uri"http://localhost:$serverPort/image-api/v2/images")

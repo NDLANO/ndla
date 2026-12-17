@@ -8,7 +8,7 @@
 
 package no.ndla.imageapi.service
 
-import no.ndla.common.errors.ValidationException
+import no.ndla.common.errors.{ValidationException, ValidationMessage}
 import no.ndla.common.model.api.{CopyrightDTO, LicenseDTO, Missing, UpdateWith}
 import no.ndla.common.model.domain.article.Copyright as DomainCopyright
 import no.ndla.common.model.domain.{AiGenerated, ContributorType, UploadedFile}
@@ -34,7 +34,7 @@ import no.ndla.common.auth.Permission.IMAGE_API_WRITE
 import no.ndla.network.tapir.auth.TokenUser
 import org.mockito.ArgumentCaptor
 import no.ndla.testbase.NullSafeMockito
-import no.ndla.testbase.NullSafeMockito.{any, atLeastOnce, eqTo, reset, times, verify, when}
+import no.ndla.testbase.NullSafeMockito.{any, atLeastOnce, eqTo, never, reset, times, verify, when}
 import scalikejdbc.DBSession
 
 import java.nio.file.{Files, Path}
@@ -57,6 +57,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     "en",
     Some(ModelReleasedStatus.YES),
     Some(AiGenerated.No),
+    None,
   )
   val userId                        = "ndla124"
   val userWithWriteScope: TokenUser = TokenUser(userId, Set(IMAGE_API_WRITE), None)
@@ -93,6 +94,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   private def ndlaLogoVariants(fileName: String): Seq[ImageVariant] =
@@ -152,7 +154,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     })
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
 
-    writeService.storeNewImage(newImageMeta, fileMock1, TokenUser.SystemUser).isFailure should be(true)
+    writeService.storeNewImage(newImageMeta, fileMock1, Seq.empty, TokenUser.SystemUser).isFailure should be(true)
   }
 
   test("storeNewImage should return Failure if validation fails") {
@@ -164,7 +166,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Success(newFileName))
     when(imageStorage.deleteObject(any)).thenReturn(Success(()))
 
-    writeService.storeNewImage(newImageMeta, fileMock1, TokenUser.SystemUser).isFailure should be(true)
+    writeService.storeNewImage(newImageMeta, fileMock1, Seq.empty, TokenUser.SystemUser).isFailure should be(true)
     verify(imageRepository, times(0)).insert(any[ImageMetaInformation])(using any[DBSession])
     verify(imageIndexService, times(0)).indexDocument(any[ImageMetaInformation])
     verify(imageStorage, times(0)).uploadFromStream(any, any, any, any)
@@ -181,7 +183,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(imageStorage.deleteObject(any)).thenReturn(Success(()))
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
 
-    writeService.storeNewImage(newImageMeta, fileMock1, TokenUser.SystemUser).isFailure should be(true)
+    writeService.storeNewImage(newImageMeta, fileMock1, Seq.empty, TokenUser.SystemUser).isFailure should be(true)
     verify(imageIndexService, times(0)).indexDocument(any[ImageMetaInformation])
     // Should upload original image and variant, but then delete due to DB failure
     verify(imageStorage, times(2)).uploadFromStream(any, any, any, any)
@@ -198,7 +200,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(imageRepository.insert(any)(using any)).thenReturn(Success(domainImageMeta.copy(id = Some(100L))))
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
 
-    val result = writeService.storeNewImage(newImageMeta, fileMock1, TokenUser.SystemUser)
+    val result = writeService.storeNewImage(newImageMeta, fileMock1, Seq.empty, TokenUser.SystemUser)
     result.isFailure should be(true)
     verify(imageRepository, times(1)).insert(any[ImageMetaInformation])(using any[DBSession])
     verify(imageStorage, times(1)).deleteObject(any[String])
@@ -216,7 +218,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(imageRepository.insert(any)(using any)).thenReturn(Success(afterInsert))
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
 
-    writeService.storeNewImage(newImageMeta, fileMock1, TokenUser.SystemUser).isFailure should be(true)
+    writeService.storeNewImage(newImageMeta, fileMock1, Seq.empty, TokenUser.SystemUser).isFailure should be(true)
     verify(imageRepository, times(1)).insert(any[ImageMetaInformation])(using any[DBSession])
     verify(imageStorage, times(1)).deleteObject(any[String])
     verify(imageIndexService, times(1)).deleteDocument(eqTo(1L))
@@ -246,7 +248,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     )
     val expectedImageMeta = domainImageMeta.copy(id = Some(1), images = Seq(expectedImageFile))
 
-    val result = writeService.storeNewImage(newImageMeta, fileMock1, TokenUser.SystemUser).failIfFailure
+    val result = writeService.storeNewImage(newImageMeta, fileMock1, Seq.empty, TokenUser.SystemUser).failIfFailure
 
     result should be(expectedImageMeta)
 
@@ -324,8 +326,19 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     val user          = "ndla124"
     val existing      = TestData.elg.copy(updated = date, updatedBy = user)
     val existingImage = existing.images.head
-    val toUpdate      =
-      UpdateImageMetaInformationDTO("en", Some("Title"), UpdateWith("AltText"), None, None, None, None, None, None)
+    val toUpdate      = UpdateImageMetaInformationDTO(
+      "en",
+      Some("Title"),
+      UpdateWith("AltText"),
+      None,
+      None,
+      None,
+      None,
+      None,
+      None,
+      None,
+      None,
+    )
     val expectedResult = existing.copy(
       titles = List(existing.titles.head, domain.ImageTitle("Title", "en")),
       images = List(existingImage, existingImage.copy(language = "en")),
@@ -343,8 +356,19 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(clock.now()).thenReturn(date)
     val user     = "ndla124"
     val existing = TestData.elg.copy(updated = date, updatedBy = user)
-    val toUpdate =
-      UpdateImageMetaInformationDTO("nb", Some("Title"), UpdateWith("AltText"), None, None, None, None, None, None)
+    val toUpdate = UpdateImageMetaInformationDTO(
+      "nb",
+      Some("Title"),
+      UpdateWith("AltText"),
+      None,
+      None,
+      None,
+      None,
+      None,
+      None,
+      None,
+      None,
+    )
     val expectedResult = existing.copy(
       titles = List(domain.ImageTitle("Title", "nb")),
       alttexts = List(domain.ImageAltText("AltText", "nb")),
@@ -381,6 +405,8 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
       Some("Caption"),
       Some(ModelReleasedStatus.NO),
       Some(true),
+      None,
+      None,
       None,
     )
     val expectedResult = existing.copy(
@@ -431,7 +457,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
         updatedBy = user,
         images = Seq(image),
       )
-    val toUpdate       = UpdateImageMetaInformationDTO("nn", None, Missing, None, None, None, None, None, None)
+    val toUpdate       = UpdateImageMetaInformationDTO("nn", None, Missing, None, None, None, None, None, None, None, None)
     val expectedResult = existing.copy(images = Seq(image, image.copy(language = "nn")))
 
     val result = writeService.mergeImageMeta(existing, toUpdate, userWithWriteScope).failIfFailure
@@ -559,6 +585,8 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
       modelReleased = None,
       inactive = None,
       aiGenerated = None,
+      originalFiles = None,
+      newOriginalFiles = None,
     )
     val image = domain.ImageFileData(
       fileName = "apekatt.jpg",
@@ -619,7 +647,9 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
       ),
     )
 
-    val result = writeService.updateImageAndFile(imageId, upd, Some(fileMock1), userWithWriteScope).failIfFailure
+    val result = writeService
+      .updateImageAndFile(imageId, upd, Some(fileMock1), Seq.empty, userWithWriteScope)
+      .failIfFailure
     result should be(expectedResult)
 
     verify(imageStorage, times(2)).uploadFromStream(any, any, any, any)
@@ -644,6 +674,8 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
       modelReleased = None,
       inactive = None,
       aiGenerated = None,
+      originalFiles = None,
+      newOriginalFiles = None,
     )
     val image = domain.ImageFileData(
       fileName = "apekatt.jpg",
@@ -700,7 +732,9 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
       ),
     )
 
-    val result = writeService.updateImageAndFile(imageId, upd, Some(fileMock1), userWithWriteScope).failIfFailure
+    val result = writeService
+      .updateImageAndFile(imageId, upd, Some(fileMock1), Seq.empty, userWithWriteScope)
+      .failIfFailure
     result should be(expectedResult)
 
     verify(imageStorage, times(2)).uploadFromStream(any, any, any, any)
@@ -1017,5 +1051,247 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     // The inserted image was rolled back via deleteImageAndFiles
     verify(imageRepository, times(1)).delete(eqTo(42L))
     Files.exists(stagingDir) should be(false)
+  }
+
+  private val originalFileMock: UploadedFile = mock[UploadedFile]
+  private val originalsDate: NDLADate        = NDLADate.of(2026, 12, 17, 12, 0, 0)
+
+  private def existingOriginalFile(name: String, note: Option[String]): domain.OriginalImageFile = domain
+    .OriginalImageFile(
+      id = UUID.randomUUID().nn,
+      bucketKey = s"originals/$name",
+      fileName = name,
+      size = 10,
+      contentType = ImageContentType.Jpeg,
+      dimensions = None,
+      note = note,
+      uploadedBy = "someone",
+      uploaded = updated(),
+    )
+
+  private def setupOriginalFileUpload(): Unit = {
+    reset(originalFileMock, imageStorage, validationService)
+    when(originalFileMock.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
+    when(originalFileMock.createStream()).thenAnswer(_ => TestData.ndlaLogoImageStream.stream)
+    when(originalFileMock.fileSize).thenReturn(TestData.ndlaLogoImageStream.contentLength)
+    when(originalFileMock.fileName).thenReturn(Some("uten-tekst.jpg"))
+    when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
+
+    when(clock.now()).thenReturn(originalsDate)
+    when(random.string(any)).thenReturn("randomstring")
+    when(validationService.validateImageFile(any)).thenReturn(None)
+    when(validationService.validateNewOriginalFile(any, any)).thenReturn(Seq.empty)
+    when(validationService.validate(any[ImageMetaInformation], any[Option[ImageMetaInformation]])).thenAnswer(i =>
+      Success(i.nn.getArgument[ImageMetaInformation](0))
+    )
+    when(imageStorage.objectExists(any[String])).thenReturn(false)
+    when(imageStorage.uploadFromStream(any, any, any, any)).thenAnswer(i => Success(i.nn.getArgument[String](0)))
+    when(imageStorage.deleteObject(any[String])).thenReturn(Success(()))
+    when(imageStorage.deleteObjects(any)).thenReturn(Success(()))
+    when(imageRepository.insert(any[ImageMetaInformation])(using any[DBSession])).thenAnswer(i =>
+      Success(i.nn.getArgument[ImageMetaInformation](0).nn.copy(id = Some(1L)))
+    )
+    when(imageRepository.update(any[ImageMetaInformation], any[Long])(using any[DBSession])).thenAnswer(i =>
+      Success(i.nn.getArgument[ImageMetaInformation](0))
+    )
+    when(imageIndexService.indexDocument(any[ImageMetaInformation])).thenAnswer(i =>
+      Success(i.nn.getArgument[ImageMetaInformation](0))
+    )
+    when(tagIndexService.indexDocument(any[ImageMetaInformation])).thenAnswer(i =>
+      Success(i.nn.getArgument[ImageMetaInformation](0))
+    )
+  }
+
+  test("storeNewImage should upload original files and store them on the image") {
+    setupOriginalFileUpload()
+    val meta = newImageMeta.copy(originalFiles = Some(Seq(NewOriginalImageFileDTO(Some("  Uten tekst  ")))))
+
+    val result = writeService.storeNewImage(meta, fileMock1, Seq(originalFileMock), userWithWriteScope).failIfFailure
+
+    result.originalFiles.size should be(1)
+    val original = result.originalFiles.head
+    original.bucketKey should be("originals/randomstring.jpg")
+    original.fileName should be("uten-tekst.jpg")
+    original.size should be(TestData.ndlaLogoImageStream.contentLength)
+    original.contentType should be(ImageContentType.Jpeg)
+    original.dimensions should be(Some(domain.ImageDimensions(189, 60)))
+    original.note should be(Some("Uten tekst"))
+    original.uploadedBy should be(userId)
+    original.uploaded should be(originalsDate)
+    result.editorNotes.map(_.note) should contain("Added original file 'uten-tekst.jpg'.")
+    verify(imageStorage, times(1)).uploadFromStream(
+      eqTo("originals/randomstring.jpg"),
+      any,
+      any,
+      eqTo(ImageContentType.Jpeg),
+    )
+  }
+
+  test("storeNewImage should not upload anything if the original file notes do not match the files") {
+    setupOriginalFileUpload()
+    val meta = newImageMeta.copy(originalFiles =
+      Some(Seq(NewOriginalImageFileDTO(None), NewOriginalImageFileDTO(Some("too many"))))
+    )
+
+    val result = writeService.storeNewImage(meta, fileMock1, Seq(originalFileMock), userWithWriteScope)
+
+    result.failed.get shouldBe a[ValidationException]
+    verify(imageStorage, never).uploadFromStream(any, any, any, any)
+  }
+
+  test("storeNewImage should not upload anything if an original file is invalid") {
+    setupOriginalFileUpload()
+    when(validationService.validateNewOriginalFile(any, any)).thenReturn(
+      Seq(ValidationMessage("originalFiles", "Invalid file"))
+    )
+
+    val result = writeService.storeNewImage(newImageMeta, fileMock1, Seq(originalFileMock), userWithWriteScope)
+
+    result.failed.get shouldBe a[ValidationException]
+    verify(imageStorage, never).uploadFromStream(any, any, any, any)
+  }
+
+  test("storeNewImage should delete uploaded original files if inserting into the database fails") {
+    setupOriginalFileUpload()
+    NullSafeMockito
+      .doReturn(Failure(new RuntimeException))
+      .when(imageRepository)
+      .insert(any[ImageMetaInformation])(using any[DBSession])
+
+    writeService.storeNewImage(newImageMeta, fileMock1, Seq(originalFileMock), userWithWriteScope).isFailure should
+      be(true)
+
+    verify(imageStorage, times(1)).deleteObjects(eqTo(Seq("originals/randomstring.jpg")))
+  }
+
+  test("copyImage should not copy original files") {
+    setupOriginalFileUpload()
+    val existing = TestData.elg.copy(originalFiles = Seq(existingOriginalFile("keep.jpg", None)))
+    when(imageRepository.withId(1L)).thenReturn(Success(Some(existing)))
+
+    val copied = writeService.copyImage(1L, fileMock1, userWithWriteScope).failIfFailure
+
+    copied.originalFiles should be(Seq.empty)
+  }
+
+  test("updateImageAndFile should keep, remove, re-describe and add original files") {
+    setupOriginalFileUpload()
+    val keep     = existingOriginalFile("keep.jpg", Some("old note"))
+    val remove   = existingOriginalFile("remove.jpg", None)
+    val existing = TestData.elg.copy(originalFiles = Seq(keep, remove))
+    when(imageRepository.withId(1L)).thenReturn(Success(Some(existing)))
+    val upd = UpdateImageMetaInformationDTO(
+      language = "nb",
+      title = None,
+      alttext = Missing,
+      copyright = None,
+      tags = None,
+      caption = None,
+      modelReleased = None,
+      inactive = None,
+      aiGenerated = None,
+      originalFiles = Some(Seq(UpdateOriginalImageFileDTO(keep.id, Some("new note")))),
+      newOriginalFiles = Some(Seq(NewOriginalImageFileDTO(None))),
+    )
+
+    val result = writeService.updateImageAndFile(1L, upd, None, Seq(originalFileMock), userWithWriteScope).failIfFailure
+
+    result.originalFiles.map(_.bucketKey) should be(Seq("originals/keep.jpg", "originals/randomstring.jpg"))
+    result.originalFiles.head.note should be(Some("new note"))
+    result.editorNotes.map(_.note) should contain allOf (
+      "Removed original file 'remove.jpg'.",
+      "Updated note on original file 'keep.jpg'.",
+      "Added original file 'uten-tekst.jpg'.",
+    )
+    verify(imageStorage, times(1)).deleteObjects(eqTo(Seq("originals/remove.jpg")))
+  }
+
+  test("updateImageAndFile should keep all original files if no list of files to keep is given") {
+    setupOriginalFileUpload()
+    val existing = TestData.elg.copy(originalFiles = Seq(existingOriginalFile("keep.jpg", Some("note"))))
+    when(imageRepository.withId(1L)).thenReturn(Success(Some(existing)))
+    val upd = UpdateImageMetaInformationDTO(
+      language = "nb",
+      title = Some("New title"),
+      alttext = Missing,
+      copyright = None,
+      tags = None,
+      caption = None,
+      modelReleased = None,
+      inactive = None,
+      aiGenerated = None,
+      originalFiles = None,
+      newOriginalFiles = None,
+    )
+
+    val result = writeService.updateImageAndFile(1L, upd, None, Seq.empty, userWithWriteScope).failIfFailure
+
+    result.originalFiles should be(existing.originalFiles)
+    verify(imageStorage, never).deleteObjects(any)
+  }
+
+  test("updateImageAndFile should fail without uploading if an unknown original file is kept") {
+    setupOriginalFileUpload()
+    when(imageRepository.withId(1L)).thenReturn(Success(Some(TestData.elg)))
+    val upd = UpdateImageMetaInformationDTO(
+      language = "nb",
+      title = None,
+      alttext = Missing,
+      copyright = None,
+      tags = None,
+      caption = None,
+      modelReleased = None,
+      inactive = None,
+      aiGenerated = None,
+      originalFiles = Some(Seq(UpdateOriginalImageFileDTO(UUID.randomUUID().nn, None))),
+      newOriginalFiles = None,
+    )
+
+    val result = writeService.updateImageAndFile(1L, upd, None, Seq(originalFileMock), userWithWriteScope)
+
+    result.failed.get shouldBe a[ValidationException]
+    verify(imageStorage, never).uploadFromStream(any, any, any, any)
+    verify(imageRepository, never).update(any, any)(using any)
+  }
+
+  test("updateImageAndFile should delete new original files and keep removed ones if the update fails") {
+    setupOriginalFileUpload()
+    val remove   = existingOriginalFile("remove.jpg", None)
+    val existing = TestData.elg.copy(originalFiles = Seq(remove))
+    when(imageRepository.withId(1L)).thenReturn(Success(Some(existing)))
+    when(imageRepository.update(any[ImageMetaInformation], any[Long])(using any[DBSession])).thenReturn(
+      Failure(new RuntimeException)
+    )
+    val upd = UpdateImageMetaInformationDTO(
+      language = "nb",
+      title = None,
+      alttext = Missing,
+      copyright = None,
+      tags = None,
+      caption = None,
+      modelReleased = None,
+      inactive = None,
+      aiGenerated = None,
+      originalFiles = Some(Seq.empty),
+      newOriginalFiles = None,
+    )
+
+    writeService.updateImageAndFile(1L, upd, None, Seq(originalFileMock), userWithWriteScope).isFailure should be(true)
+
+    verify(imageStorage, times(1)).deleteObjects(eqTo(Seq("originals/randomstring.jpg")))
+    verify(imageStorage, never).deleteObjects(eqTo(Seq("originals/remove.jpg")))
+  }
+
+  test("deleteImageAndFiles should delete original files") {
+    setupOriginalFileUpload()
+    val original = existingOriginalFile("original.jpg", None)
+    when(imageRepository.withId(1L)).thenReturn(Success(Some(TestData.elg.copy(originalFiles = Seq(original)))))
+    when(imageRepository.delete(eqTo(1L))(using any[DBSession])).thenReturn(Success(1))
+    when(imageIndexService.deleteDocument(any[Long])).thenAnswer(i => Success(i.nn.getArgument[Long](0)))
+    when(tagIndexService.deleteDocument(any[Long])).thenAnswer(i => Success(i.nn.getArgument[Long](0)))
+
+    writeService.deleteImageAndFiles(1L).isSuccess should be(true)
+
+    verify(imageStorage, times(1)).deleteObjects(eqTo(Seq("originals/original.jpg")))
   }
 }
