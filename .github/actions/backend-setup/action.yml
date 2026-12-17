@@ -53,13 +53,7 @@ runs:
     - name: "Prefer the Maven Central mirror"
       shell: bash
       run: echo "COURSIER_REPOSITORIES=ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central" >> "$GITHUB_ENV"
-    # Maven Central intermittently answers 404 or 429 for the launcher's download.
     - name: "Fetch Mill"
       shell: bash
       working-directory: backend
-      run: |
-        for attempt in 1 2 3 4 5; do
-          ./mill -i --version && exit 0
-          sleep $((attempt * 5))
-        done
-        exit 1
+      run: ./fetch-mill.sh
