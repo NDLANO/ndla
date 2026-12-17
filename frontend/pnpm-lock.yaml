@@ -368,8 +368,8 @@ catalogs:
       specifier: ^17.1.0
       version: 17.1.0
     graphql-tag:
-      specifier: ^2.12.7
-      version: 2.12.7
+      specifier: ^2.13.0
+      version: 2.13.0
     he:
       specifier: ^2.0.0
       version: 2.0.0
@@ -1215,7 +1215,7 @@ importers:
         version: 2.0.1(graphql@17.1.0)
       graphql-tag:
         specifier: 'catalog:'
-        version: 2.12.7(graphql@17.1.0)
+        version: 2.13.0(graphql@17.1.0)
       he:
         specifier: 'catalog:'
         version: 2.0.0
@@ -1320,8 +1320,8 @@ importers:
   ndla-frontend:
     dependencies:
       '@apollo/client':
-        specifier: 4.3.9
-        version: 4.3.9(graphql-ws@6.4.3(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
+        specifier: 4.3.11
+        version: 4.3.11(graphql-ws@6.4.3(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
       '@ark-ui/react':
         specifier: 'catalog:'
         version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1411,7 +1411,7 @@ importers:
         version: 17.1.0
       graphql-tag:
         specifier: 'catalog:'
-        version: 2.12.7(graphql@17.1.0)
+        version: 2.13.0(graphql@17.1.0)
       helmet:
         specifier: 'catalog:'
         version: 9.0.0
@@ -1574,7 +1574,7 @@ importers:
         version: 6.0.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
       vite-plugin-graphql-tag:
         specifier: ^0.1.1
-        version: 0.1.1(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@typescript-eslint/types@8.74.0)(graphql-tag@2.12.7(graphql@17.1.0))(graphql@17.1.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+        version: 0.1.1(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@typescript-eslint/types@8.74.0)(graphql-tag@2.13.0(graphql@17.1.0))(graphql@17.1.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -2378,8 +2378,8 @@ packages:
     peerDependencies:
       graphql: 14.x || 15.x || 16.x || 17.x
 
-  '@apollo/client@4.3.9':
-    resolution: {integrity: sha512-frItgRgkvKsnoxU+U8aaiZgDw3VNIlkVuGZRfcZ3Qm0pxcmWuTYNWvZhRjoe9HZC0r5pEtHyo2OILHydRqwGzQ==}
+  '@apollo/client@4.3.11':
+    resolution: {integrity: sha512-+3zqBQ9/AHvz+SxvAuo2LmzpsCCbHdWlqP58zicdI/W0vIM2cvvHnZnEaazEMte/0v/h0Vcvhigf0MjnnV3r2g==}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
       graphql-ws: ^5.5.5 || ^6.0.3
@@ -8651,8 +8651,8 @@ packages:
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
 
-  graphql-tag@2.12.7:
-    resolution: {integrity: sha512-xnE/NFzy+0eIesvAsREJZ284zTl/wYuBAvpsFSDhRGRdRHdnE90M21Q3xAWyYInb0J756c6x0pIQ62+vtvOs1Q==}
+  graphql-tag@2.13.0:
+    resolution: {integrity: sha512-8M0RhYj4TYS3K5e1TfplDa5x4MEHf0/RbXYfG/Y9ltWtaMr6OxFaaAZoEV8sdUadaQMkV9ACEmmLSnxTA8DAPw==}
     engines: {node: '>=10'}
     peerDependencies:
       graphql: ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
@@ -11887,14 +11887,14 @@ snapshots:
     dependencies:
       graphql: 17.1.0
 
-  '@apollo/client@4.3.9(graphql-ws@6.4.3(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)':
+  '@apollo/client@4.3.11(graphql-ws@6.4.3(graphql@17.1.0)(ws@8.23.1))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
       '@wry/caches': 1.0.1
       '@wry/equality': 0.5.7
       '@wry/trie': 0.5.0
       graphql: 17.1.0
-      graphql-tag: 2.12.7(graphql@17.1.0)
+      graphql-tag: 2.13.0(graphql@17.1.0)
       optimism: 0.18.1
       rxjs: 7.8.2
       tslib: 2.9.1
@@ -13269,7 +13269,7 @@ snapshots:
       change-case-all: 2.2.0
       dependency-graph: 1.0.0
       graphql: 17.1.0
-      graphql-tag: 2.12.7(graphql@17.1.0)
+      graphql-tag: 2.13.0(graphql@17.1.0)
       parse-filepath: 1.0.2
       tslib: 2.9.1
 
@@ -19117,7 +19117,7 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.9.1
 
-  graphql-tag@2.12.7(graphql@17.1.0):
+  graphql-tag@2.13.0(graphql@17.1.0):
     dependencies:
       graphql: 17.1.0
       tslib: 2.9.1
@@ -22748,11 +22748,11 @@ snapshots:
       - tsx
       - yaml
 
-  vite-plugin-graphql-tag@0.1.1(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@typescript-eslint/types@8.74.0)(graphql-tag@2.12.7(graphql@17.1.0))(graphql@17.1.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
+  vite-plugin-graphql-tag@0.1.1(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(@typescript-eslint/types@8.74.0)(graphql-tag@2.13.0(graphql@17.1.0))(graphql@17.1.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)):
     dependencies:
       esrap: 2.4.2(@typescript-eslint/types@8.74.0)
       graphql: 17.1.0
-      graphql-tag: 2.12.7(graphql@17.1.0)
+      graphql-tag: 2.13.0(graphql@17.1.0)
       magic-string: 0.30.21
       oxc-parser: 0.116.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)
       oxc-walker: 0.7.0(oxc-parser@0.116.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0))
