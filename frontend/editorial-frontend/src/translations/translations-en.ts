@@ -1847,6 +1847,7 @@ const translations = {
       remove: "Remove subject as favorite",
     },
     publishedVersion: "See published version",
+    publishedVersionWithDate: "See published version (last published {{date}})",
     noValue: "No value",
     previewProgrammes: "Preview programmes in frontend",
     addNode: "Add {{nodeType}}",
