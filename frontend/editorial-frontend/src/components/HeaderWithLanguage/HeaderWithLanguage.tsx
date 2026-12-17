@@ -13,6 +13,7 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { getExpirationDate } from "../../util/revisionHelpers";
 import { lowerCased } from "../../util/translationKeys";
+import { DISCLAIMER_ELEMENT_TYPE } from "../SlateEditor/plugins/uuDisclaimer/types";
 import HeaderActions from "./HeaderActions";
 import { HeaderCurrentLanguagePill } from "./HeaderCurrentLanguagePill";
 import HeaderInformation from "./HeaderInformation";
@@ -33,6 +34,9 @@ const HeaderWithLanguage = ({ type, article, articleRevisionHistory, language, n
   const isNewLanguage = !!article && !article.supportedLanguages.includes(language);
   const statusText = article?.status?.current ? t(`form.status.${lowerCased(article.status.current)}`) : "";
   const published = article?.status?.current === "PUBLISHED" || article?.status?.other?.includes("PUBLISHED");
+  const hasDisclaimer =
+    !!article?.disclaimer?.disclaimer ||
+    !!article?.content?.content.includes(`data-resource="${DISCLAIMER_ELEMENT_TYPE}"`);
 
   return (
     <header>
@@ -49,7 +53,7 @@ const HeaderWithLanguage = ({ type, article, articleRevisionHistory, language, n
         slug={article?.slug}
         traits={article?.traits}
         nodes={nodes}
-        hasDisclaimer={!!article?.disclaimer?.disclaimer}
+        hasDisclaimer={hasDisclaimer}
       />
       {article ? (
         <HeaderActions
