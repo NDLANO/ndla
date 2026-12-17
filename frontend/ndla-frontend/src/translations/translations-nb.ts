@@ -258,7 +258,7 @@ const translations = {
       folderCopied: "Mappen har blitt kopiert.",
       sharedBy: "Delt av: {{sharedBy}}",
       info: "Denne mappa inneholder fagstoff og oppgaver fra NDLA, samlet av {{shared}}.",
-      shared: "Denne mappa inneholder fagstoff og oppgaver fra NDLA, samlet av {{sharedBy}}.",
+      shared: "Denne mappen er delt av {{sharedBy}} og inneholder fagstoff og oppgaver fra NDLA.",
       aTeacher: "en lærer",
       firstShared: "Mappa ble delt første gang {{date}}",
       learningpathUnsupported:
@@ -763,7 +763,7 @@ const translations = {
           goTo: "Gå til delt mappe",
           unShare: "Avslutt deling",
           shareLink: "Kopier lenke",
-          saveLink: "Lagre lenken til mappen",
+          saveLink: "Lagre lenke til mappen",
           unSaveLink: "Fjern lenke til delt mappe",
           print: "Eksporter til PDF",
         },

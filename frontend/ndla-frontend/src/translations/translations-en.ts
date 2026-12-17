@@ -260,7 +260,7 @@ const translations = {
       folderCopied: "The folder was copied.",
       sharedBy: "Shared by: {{sharedBy}}",
       info: "This folder contains learning resources and tasks from NDLA, gathered by a teacher.",
-      shared: "This folder contains learning resources and tasks from NDLA, gathered by {{sharedBy}}.",
+      shared: "This folder is shared by {{sharedBy}} and contains learning resources and tasks from NDLA.",
       aTeacher: "a teacher",
       firstShared: "The folder was shared for the first time {{date}}",
       learningpathUnsupported:
