@@ -1,6 +1,6 @@
 locals {
   # renovate: datasource=docker depName=cr.kgateway.dev/kgateway-dev/charts/kgateway
-  kgateway_version = "2.5.2"
+  kgateway_version = "2.5.3"
 }
 
 resource "helm_release" "kgateway-crds" {
