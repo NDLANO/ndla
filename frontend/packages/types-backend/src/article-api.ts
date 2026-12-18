@@ -411,6 +411,8 @@ export type components = {
             /** @description The path to the frontpage article */
             slug?: string;
             pageTemplate?: components["schemas"]["PageTemplate"];
+            /** @description Ids of the frontpage articles linked from the header of the frontpage article */
+            headerLinks: number[];
             disclaimer?: components["schemas"]["DisclaimerDTO"];
             /** @description Traits extracted from the article content */
             traits: components["schemas"]["ArticleTrait"][];
