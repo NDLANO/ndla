@@ -1,4 +1,10 @@
 locals {
+  # Our bucket names contain dots, so "<bucket>.s3.amazonaws.com" never matches the
+  # single-label wildcard "*.s3.amazonaws.com" in S3's certificate. Use the regional
+  # endpoint as SNI (and for certificate SAN validation) while S3 still routes on the
+  # bucket name in the Host header.
+  s3_tls_sni = "s3.${var.environment.aws_region}.amazonaws.com"
+
   external_services = {
     grep = {
       external_host = "data.udir.no"
@@ -24,6 +30,7 @@ locals {
 
     audio-files = {
       external_host = "${var.environment.audio-api-s3-bucket-name}.s3.amazonaws.com"
+      tls_sni       = local.s3_tls_sni
       paths         = ["/audio/files/"]
       strip_path    = true
       downloadable  = true
@@ -31,6 +38,7 @@ locals {
 
     sitemap-s3 = {
       external_host = "${local.lookup_env}.sitemap.ndla.s3.amazonaws.com"
+      tls_sni       = local.s3_tls_sni
       regex_paths   = ["/sitemap(.*)"]
       strip_path    = false
       hostnames     = [var.host_helpers.tld]
@@ -39,6 +47,7 @@ locals {
 
     files-s3 = {
       external_host = "${var.environment.article-api-attachments-s3-bucket-name}.s3.amazonaws.com"
+      tls_sni       = local.s3_tls_sni
       paths         = ["/files"]
       strip_path    = true
       downloadable  = true
@@ -118,7 +127,7 @@ resource "kubectl_manifest" "external_backend_tls" {
         }
       ]
       tls = {
-        sni                     = each.value.external_host
+        sni                     = try(each.value.tls_sni, each.value.external_host)
         wellKnownCACertificates = "System"
       }
     }
