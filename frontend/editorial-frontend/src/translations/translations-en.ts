@@ -894,6 +894,7 @@ const translations = {
       goalsSection: "Goals section",
       quoteSection: "Highlighted quote",
       callToActionSection: "Call to action",
+      contactSection: "Contact section",
       gloss: "Gloss",
       disclaimer: "Accessability disclaimer",
       comment: "Comment",
@@ -2461,6 +2462,15 @@ const translations = {
       mail: "E-mail",
       rss: "RSS",
     },
+  },
+  contactSectionForm: {
+    title: "Edit contact section",
+    delete: "Remove contact section",
+    addCard: "Add person",
+  },
+  contactCardForm: {
+    title: "Edit person",
+    delete: "Remove person",
   },
   pageTeaserForm: {
     title: "Edit page teaser",

@@ -27,6 +27,13 @@ import type {
   ConceptVisualElementMeta,
 } from "./conceptTypes";
 import type { ContactBlockEmbedData, ContactBlockMetaData } from "./contactBlockTypes";
+import type {
+  ContactCardEmbedData,
+  ContactCardMeta,
+  ContactCardMetaData,
+  ContactSectionEmbedData,
+  ContactSectionMetaData,
+} from "./contactSectionTypes";
 import type { ContentLinkData, ContentLinkEmbedData, ContentLinkMetaData } from "./contentLinkTypes";
 import type { CopyrightEmbedData, CopyrightMetaData } from "./copyrightTypes";
 import type { OembedEmbedData, OembedMetaData, OembedData } from "./externalTypes";
@@ -87,7 +94,9 @@ export type EmbedData =
   | GoalsSectionEmbedData
   | GoalCardEmbedData
   | QuoteSectionEmbedData
-  | CallToActionSectionEmbedData;
+  | CallToActionSectionEmbedData
+  | ContactSectionEmbedData
+  | ContactCardEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -115,7 +124,9 @@ export type EmbedMetaData =
   | GoalsSectionMetaData
   | GoalCardMetaData
   | QuoteSectionMetaData
-  | CallToActionSectionMetaData;
+  | CallToActionSectionMetaData
+  | ContactSectionMetaData
+  | ContactCardMetaData;
 
 export type {
   ConceptMetaData,
@@ -143,6 +154,8 @@ export type {
   GoalCardMetaData,
   QuoteSectionMetaData,
   CallToActionSectionMetaData,
+  ContactSectionMetaData,
+  ContactCardMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -170,6 +183,8 @@ export type {
   GoalCardEmbedData,
   QuoteSectionEmbedData,
   CallToActionSectionEmbedData,
+  ContactSectionEmbedData,
+  ContactCardEmbedData,
 };
 
 export type { PitchMeta };
@@ -184,7 +199,7 @@ export type { ConceptData, ConceptVisualElement, ConceptVisualElementMeta };
 export type { AudioMeta };
 export type { H5pData };
 export type { CampaignBlockMeta };
-export type { PageTeaserMeta, GoalCardMeta };
+export type { PageTeaserMeta, GoalCardMeta, ContactCardMeta };
 export type { OembedProxyData, H5pPreviewResponse, H5pOembedData, H5pLicenseInformation, H5pInfo };
 export type { UUDisclaimerData };
 export type { MetaData } from "./baseTypes";
