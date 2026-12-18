@@ -11,6 +11,7 @@ import { resolveJsonOATS } from "@ndla/shared/apiClient";
 import type { GrepResultDTO } from "@ndla/types-backend/search-api";
 import * as z from "zod";
 import { searchApi } from "../api/clients";
+import { creditLine } from "../format/credits";
 import {
   languageSchema,
   pageSchema,
@@ -19,6 +20,13 @@ import {
   ToolInputError,
   withToolHandling,
 } from "./tool";
+
+/** How ndla.no credits curriculum data. Built per call, so the license is counted in the result's license notice. */
+const udirCredit = () =>
+  creditLine({
+    copyright: { license: { license: "NLOD", url: "https://data.norge.no/nlod/no" } },
+    source: "https://data.udir.no/",
+  });
 
 const formatGrepResult = (result: GrepResultDTO): string => {
   const status = result.status === "Published" ? "" : ` [${result.status}]`;
@@ -92,9 +100,11 @@ export const registerCurriculumTool = (server: McpServer) => {
         })
         .then(resolveJsonOATS);
       if (!result.results.length) return "No curriculum elements found.";
-      return [`Found ${result.totalCount} curriculum elements.`, result.results.map(formatGrepResult).join("\n")].join(
-        "\n\n",
-      );
+      return [
+        `Found ${result.totalCount} curriculum elements.`,
+        result.results.map(formatGrepResult).join("\n"),
+        `Curriculum data from Utdanningsdirektoratet (Udir). ${udirCredit()}`,
+      ].join("\n\n");
     }),
   );
 };

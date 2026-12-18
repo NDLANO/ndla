@@ -78,12 +78,18 @@ const connect = async () => {
   return client;
 };
 
-const callText = async (name: string, args: Record<string, unknown>) => {
+type TextBlock = { type: string; text: string; annotations?: { audience?: string[] } };
+
+const callTool = async (name: string, args: Record<string, unknown>) => {
   const client = await connect();
   const result = await client.callTool({ name, arguments: args });
   await client.close();
-  const [content] = result.content as { type: string; text: string }[];
-  return { isError: !!result.isError, text: content?.text ?? "" };
+  return { isError: !!result.isError, content: result.content as TextBlock[] };
+};
+
+const callText = async (name: string, args: Record<string, unknown>) => {
+  const { isError, content } = await callTool(name, args);
+  return { isError, text: content[0]?.text ?? "" };
 };
 
 beforeEach(() => {
@@ -287,5 +293,65 @@ describe("tracing", () => {
     expect((await callText("get_article", { id: 1 })).text).toMatch(/temporarily unavailable/);
     expect(span.setStatus).toHaveBeenCalledWith({ code: SpanStatusCode.ERROR, message: "Tool get_article failed" });
     expect(span.recordException).toHaveBeenCalledOnce();
+  });
+});
+
+describe("license notice", () => {
+  test("tells the agent to state the licenses of the content it got", async () => {
+    routes["/article-api/v2/articles/13818"] = () => article;
+    routes["/taxonomy/v1/nodes"] = () => [];
+    routes["/graphql-api/graphql"] = () => ({ data: { article: { transformedContent: { content: "<p>Body</p>" } } } });
+
+    const { content } = await callTool("get_article", { id: 13818 });
+
+    expect(content).toHaveLength(2);
+    const [, notice] = content;
+    expect(notice?.annotations).toEqual({ audience: ["assistant"] });
+    expect(notice?.text).toContain("this result contains content licensed CC-BY-SA-4.0.");
+    expect(notice?.text).toContain("Be explicit about licenses");
+  });
+
+  test("leaves it out when a result has no licensed content", async () => {
+    routes["/taxonomy/v1/nodes"] = () => [
+      {
+        id: "urn:subject:1",
+        name: "Naturfag",
+        url: "/f/naturfag/1",
+        metadata: { customFields: { subjectCategory: "active" } },
+      },
+    ];
+
+    const { content } = await callTool("list_subjects", {});
+
+    expect(content).toHaveLength(1);
+    expect(content[0]?.text).toContain("**Naturfag**");
+  });
+
+  test("credits Udir's curriculum data like ndla.no does", async () => {
+    routes["/search-api/v1/search/grep"] = () => ({
+      totalCount: 1,
+      page: 1,
+      pageSize: 10,
+      language: "nb",
+      results: [
+        {
+          typename: "GrepKompetansemaalDTO",
+          code: "KM1",
+          status: "Published",
+          title: { title: "forklare bærekraft", language: "nb" },
+          laereplan: { code: "NAT01-04", title: "Læreplan i naturfag" },
+          kompetansemaalSett: { code: "KV1", title: "Vg1" },
+          kjerneelementer: [],
+          tverrfagligeTemaer: [],
+        },
+      ],
+    });
+
+    const { content } = await callTool("search_curriculum", { codes: ["KM1"] });
+
+    expect(content[0]?.text).toContain(
+      "Curriculum data from Utdanningsdirektoratet (Udir). License: NLOD (https://data.norge.no/nlod/no) · Source: https://data.udir.no/",
+    );
+    expect(content[1]?.text).toContain("this result contains content licensed NLOD.");
   });
 });

@@ -11,6 +11,7 @@ import { isApiError } from "@ndla/shared/apiClient";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import * as z from "zod";
 import { defaultLanguage, maxContentLength, maxPageSize } from "../config";
+import { collectLicenses, licenseReminder } from "../format/credits";
 import { logger } from "../utils/logger";
 import { toolCalls, toolDuration } from "../utils/metrics";
 
@@ -77,7 +78,7 @@ const nameRequestSpan = (name: string) => {
   return span;
 };
 
-/** Wraps a tool handler with logging, metrics, tracing and error-to-result conversion. Arguments are only logged at debug level, since they may contain user-written text. */
+/** Wraps a tool handler with logging, metrics, tracing, a license notice for the agent and error-to-result conversion. Arguments are only logged at debug level, since they may contain user-written text. */
 export const withToolHandling =
   <Args>(name: string, handler: (args: Args) => Promise<string>) =>
   async (args: Args): Promise<CallToolResult> => {
@@ -86,10 +87,14 @@ export const withToolHandling =
     const span = nameRequestSpan(name);
     logger.debug(`Tool ${name} called`, { args });
     try {
-      const text = await handler(args);
+      const { result: text, licenses } = await collectLicenses(() => handler(args));
       toolCalls.inc({ tool: name, status: "ok" });
       logger.info(`Tool ${name} ok in ${Math.round(performance.now() - start)}ms`);
-      return { content: [{ type: "text", text }] };
+      const content: CallToolResult["content"] = [{ type: "text", text }];
+      if (licenses.length) {
+        content.push({ type: "text", text: licenseReminder(licenses), annotations: { audience: ["assistant"] } });
+      }
+      return { content };
     } catch (error) {
       const { outcome, message } = describeError(error);
       toolCalls.inc({ tool: name, status: outcome });

@@ -6,6 +6,45 @@
  *
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
+/** The licenses the helpers below have put into the current tool result. Every license reaches a result through them. */
+const printedLicenses = new AsyncLocalStorage<Set<string>>();
+
+const notePrinted = (license: string | undefined | null): void => {
+  if (license) printedLicenses.getStore()?.add(license);
+};
+
+/** Runs `render` and returns, next to its result, every license it printed. */
+export const collectLicenses = async <T>(render: () => Promise<T>): Promise<{ result: T; licenses: string[] }> => {
+  const licenses = new Set<string>();
+  const result = await printedLicenses.run(licenses, render);
+  return { result, licenses: [...licenses] };
+};
+
+const listing = (items: string[]): string =>
+  items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : (items[0] ?? "");
+
+const hasPart = (license: string, part: string): boolean => license.toUpperCase().split("-").includes(part);
+
+/** Tells the agent which licenses a result contains and that it must state them when it uses the content. */
+export const licenseReminder = (licenses: string[]): string => {
+  const restrictions = [
+    licenses.some((l) => hasPart(l, "NC")) ? "NC means no commercial use" : undefined,
+    licenses.some((l) => hasPart(l, "ND")) ? "ND means no adaptations" : undefined,
+    licenses.some((l) => l.toUpperCase() === "COPYRIGHTED")
+      ? "COPYRIGHTED material may not be reused without the rightsholder's permission"
+      : undefined,
+  ].filter(Boolean);
+  return [
+    `License notice: this result contains content licensed ${listing(licenses)}.`,
+    "Be explicit about licenses: whenever you quote, summarise, adapt or otherwise use any of it, tell the user which license applies to each part you use, including embedded media, credit the creators and rightsholders listed with it, and link to its source.",
+    restrictions.length ? `${restrictions.join("; ")}.` : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+
 interface Author {
   name: string;
   type?: string;
@@ -25,6 +64,7 @@ const uniqueNames = (authors: Author[] | undefined): string[] => [
 
 export const formatLicense = (license: string | undefined | null, url?: string | null): string | undefined => {
   if (!license) return undefined;
+  notePrinted(license);
   return url ? `${license} (${url})` : license;
 };
 
@@ -50,5 +90,7 @@ export const creditLine = ({ copyright, license, source }: CreditOptions): strin
 /** Short credit for media inside an article, e.g. `CC-BY-NC-4.0, Johner Images, NTB` */
 export const shortCredit = (copyright?: CopyrightLike | null, license?: string | null): string => {
   const names = uniqueNames([...(copyright?.creators ?? []), ...(copyright?.rightsholders ?? [])]);
-  return [copyright?.license?.license ?? license, ...names].filter(Boolean).join(", ");
+  const licenseCode = copyright?.license?.license ?? license;
+  notePrinted(licenseCode);
+  return [licenseCode, ...names].filter(Boolean).join(", ");
 };

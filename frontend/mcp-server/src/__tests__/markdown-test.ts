@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, test } from "vitest";
+import { collectLicenses } from "../format/credits";
 import { articleToMarkdown } from "../format/markdown";
 
 const attr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -116,6 +117,23 @@ describe("articleToMarkdown", () => {
     );
     expect(md).toContain("**Interactive H5P content:** [Quiz](https://h5p.ndla.no/resource/abc)");
     expect(md).toContain("**Embedded content:** [Clip](https://youtu.be/x)");
+  });
+
+  test("records the licenses of embedded media for the license notice", async () => {
+    const h5p = embed({
+      resource: "h5p",
+      status: "success",
+      embedData: { resource: "h5p", path: "/resource/abc", url: "https://h5p.ndla.no/resource/abc" },
+      data: {
+        h5pUrl: "https://h5p.ndla.no/resource/abc",
+        h5pLicenseInformation: { h5p: { title: "Quiz", license: "CC-BY-NC-4.0", authors: [] } },
+      },
+    });
+    const { result, licenses } = await collectLicenses(async () =>
+      articleToMarkdown(embed(imageMeta({ alt: "Plant" })) + h5p),
+    );
+    expect(result).toContain("[Quiz](https://h5p.ndla.no/resource/abc) (CC-BY-NC-4.0)");
+    expect([...licenses].sort()).toEqual(["CC-BY-NC-4.0", "CC-BY-SA-4.0"]);
   });
 
   test("collects footnotes as references", () => {

@@ -9,7 +9,7 @@
 import type { EmbedMetaData, FootnoteEmbedData } from "@ndla/types-embed";
 import { type CheerioAPI, load } from "cheerio";
 import TurndownService from "turndown";
-import { creditLine, shortCredit } from "./credits";
+import { creditLine, formatLicense, shortCredit } from "./credits";
 import { articleUrl, audioPageUrl, conceptUrl, sizedImageUrl, toNdlaUrl, videoPageUrl } from "./links";
 
 const turndown = new TurndownService({
@@ -108,7 +108,7 @@ const renderEmbed = (meta: EmbedMetaData, inner: string, ctx: EmbedContext): str
       return placeholder(
         "Interactive H5P content",
         link(meta.embedData.url, info?.title ?? meta.embedData.title ?? "H5P"),
-        info?.license ?? undefined,
+        formatLicense(info?.license),
       );
     }
     case "external": {

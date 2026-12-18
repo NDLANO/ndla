@@ -12,7 +12,7 @@ import type { AudioMetaInformationDTO } from "@ndla/types-backend/audio-api";
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import * as z from "zod";
 import { audioApi, imageApi } from "../api/clients";
-import { creditLine } from "../format/credits";
+import { creditLine, formatLicense } from "../format/credits";
 import { audioPageUrl, imagePageUrl, sizedImageUrl } from "../format/links";
 import { htmlToMarkdown } from "../format/markdown";
 import { languageSchema, pageSchema, pageSizeSchema, readOnlyAnnotations, truncate, withToolHandling } from "./tool";
@@ -64,7 +64,10 @@ export const renderPodcastSeries = async (id: number, language: string): Promise
   const series = await audioApi
     .GET("/audio-api/v1/series/{series-id}", { params: { path: { "series-id": id }, query: { language } } })
     .then(resolveJsonOATS);
-  const episodes = (series.episodes ?? []).map((episode) => `- ${episode.title.title} (audio id ${episode.id})`);
+  const episodes = (series.episodes ?? []).map((episode) => {
+    const license = formatLicense(episode.copyright.license?.license);
+    return `- ${episode.title.title} (audio id ${episode.id}${license ? `, license ${license}` : ""})`;
+  });
   return [
     `# ${series.title.title} (podcast series id ${series.id})`,
     series.description.description,
