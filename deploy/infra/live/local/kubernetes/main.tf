@@ -118,11 +118,12 @@ module "kubernetes" {
   dns_root_domain = local.dns_root_domain
 
 
-  enable_bookstack = false
-  enable_matomo    = false
-  enable_nodebb    = false
-  elasticsearch    = false
-  enable_edlib     = false
+  enable_bookstack  = false
+  enable_matomo     = false
+  enable_nodebb     = false
+  elasticsearch     = false
+  enable_edlib      = false
+  enable_mcp_server = true
 
   kgateway = module.platform.kgateway
 
