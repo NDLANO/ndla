@@ -619,9 +619,7 @@ class ArticleSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSu
     val search = articleSearchService.matchingQuery(TestData.testSettings.copy(withIdIn = List(1), fallback = true)).get
     search.totalCount should be(1)
     search.results.head.metaImage should be(
-      Some(
-        api.ArticleMetaImageDTO("http://api-gateway.ndla-local/image-api/raw/id/5555", "Alt text is here friend", "nb")
-      )
+      Some(api.ArticleMetaImageDTO("https://api.local.ndla.no/image-api/raw/id/5555", "Alt text is here friend", "nb"))
     )
   }
 

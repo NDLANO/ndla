@@ -113,7 +113,7 @@ class TestData {
     article.ArticleTagDTO(Seq("tag"), "nb"),
     Seq(),
     None,
-    Some(api.ArticleMetaImageDTO(s"http://api-gateway.ndla-local/image-api/raw/id/11", "alt", "nb")),
+    Some(api.ArticleMetaImageDTO(s"https://api.local.ndla.no/image-api/raw/id/11", "alt", "nb")),
     None,
     article.ArticleMetaDescriptionDTO("meta description", "nb"),
     today,

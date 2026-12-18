@@ -139,7 +139,6 @@ The tools from `mise/config.deploy.toml` are only active inside the repository. 
     ndla deploy local all
 
     # Deploy snapshots to local
-    ndla deploy local api-gateway
     ndla deploy local search-engine
     ndla deploy local image-api
 

@@ -629,7 +629,7 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
     search.totalCount should be(1)
     search.summaryResults.head.id should be(10)
     search.summaryResults.head.metaImage should
-      be(Some(MetaImageDTO("http://api-gateway.ndla-local/image-api/raw/id/123", "alt", "en")))
+      be(Some(MetaImageDTO("https://api.local.ndla.no/image-api/raw/id/123", "alt", "en")))
   }
 
   test("That search matches notes on drafts, but not on other content") {

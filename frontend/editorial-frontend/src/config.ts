@@ -22,7 +22,7 @@ type RuntimeType = "test" | "development" | "production";
 const getNdlaApiUrl = (ndlaEnvironment: string): string => {
   switch (ndlaEnvironment) {
     case "dev":
-      return "http://api-gateway.ndla-local";
+      return "https://api.test.ndla.no";
     case "prod":
       return "https://api.ndla.no";
     default:

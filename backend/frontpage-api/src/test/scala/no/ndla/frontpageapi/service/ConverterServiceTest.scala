@@ -26,7 +26,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     val page          = TestData.domainSubjectPage.copy(about = about)
 
     converterService.toApiSubjectPage(page, "nb").get.about.get.visualElement.url should
-      equal(s"http://api-gateway.ndla-local/image-api/raw/id/${visualElement.id}")
+      equal(s"https://api.local.ndla.no/image-api/raw/id/${visualElement.id}")
 
     val visualElement2 = TestData.domainSubjectPage.about.head.visualElement.copy(`type` = VisualElementType.Brightcove)
     val about2         = TestData.domainSubjectPage.about.map(_.copy(visualElement = visualElement2))
