@@ -59,6 +59,12 @@ variable "enable_edlib" {
   default     = false
 }
 
+variable "enable_mcp_server" {
+  description = "Whether the MCP server should be installed and routed at api.<domain>/mcp"
+  type        = bool
+  default     = false
+}
+
 variable "edlib_version" {
   description = "Version of Edlib to install"
   type        = string

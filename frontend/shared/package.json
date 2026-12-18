@@ -36,6 +36,9 @@
     },
     "./server": {
       "ndla-source": "./src/server/index.ts"
+    },
+    "./unreachable": {
+      "ndla-source": "./src/unreachable.ts"
     }
   },
   "scripts": {

@@ -97,6 +97,15 @@ locals {
         memory = "768Mi"
       }
     }
+    "mcp-server" = {
+      limits = {
+        memory = "512Mi"
+      }
+      requests = {
+        cpu    = "20m"
+        memory = "512Mi"
+      }
+    }
     "myndla-api" = {
       limits = {
         memory = "768Mi"
@@ -189,6 +198,7 @@ locals {
     graphql_api         = "graphql-api"
     image_api           = "image-api"
     learningpath_api    = "learningpath-api"
+    mcp_server          = "mcp-server"
     myndla_api          = "myndla-api"
     ndla_frontend       = "ndla-frontend"
     oembed_proxy        = "oembed-proxy"

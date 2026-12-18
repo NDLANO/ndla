@@ -8,6 +8,7 @@
 
 import { Heading, Text } from "@ndla/primitives";
 import { SafeLink, SafeLinkButton } from "@ndla/safelink";
+import { unreachable } from "@ndla/shared/unreachable";
 import { styled } from "@ndla/styled-system/jsx";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,6 @@ import { fetchConcept } from "../../../modules/concept/conceptApi";
 import { fetchImage } from "../../../modules/image/imageApi";
 import { fetchLearningpath } from "../../../modules/learningpath/learningpathApi";
 import { fetchRecentFavorited } from "../../../modules/myndla/myndlaApi";
-import { unreachable } from "../../../util/guards";
 import { toEditArticle, toEditAudio, toEditConcept, toEditImage, routes } from "../../../util/routeHelpers";
 import { useSession } from "../../Session/SessionProvider";
 

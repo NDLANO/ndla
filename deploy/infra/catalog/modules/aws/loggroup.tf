@@ -17,6 +17,7 @@ locals {
     taxonomy-api       = { json = true }
     concept-api        = { json = true }
     myndla-api         = { json = true }
+    mcp-server         = { json = true }
     kong               = { json = true } // TODO: Remove when log group is not needed anymore
     karpenter          = { json = true }
     kgateway           = { json = true }

@@ -118,11 +118,12 @@ module "kubernetes" {
   dns_root_domain = local.dns_root_domain
 
 
-  enable_bookstack = false
-  enable_matomo    = false
-  enable_nodebb    = false
-  elasticsearch    = false
-  enable_edlib     = false
+  enable_bookstack  = false
+  enable_matomo     = false
+  enable_nodebb     = false
+  elasticsearch     = false
+  enable_edlib      = false
+  enable_mcp_server = true
 
   kgateway = module.platform.kgateway
 
@@ -137,6 +138,7 @@ module "kubernetes" {
     graphql-api                = { min = 1, max = 1 }
     image-api                  = { min = 1, max = 1 }
     learningpath-api           = { min = 1, max = 1 }
+    mcp-server                 = { min = 1, max = 1 }
     myndla-api                 = { min = 1, max = 1 }
     ndla-frontend              = { min = 1, max = 1 }
     nodebb-replicas            = { min = 1, max = 1 }

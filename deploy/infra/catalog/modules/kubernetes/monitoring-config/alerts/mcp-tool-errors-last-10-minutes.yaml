@@ -1,0 +1,68 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: NDLA-MCP-Alerts
+    folder: Slack
+    interval: 30s
+    rules:
+      - uid: mcp-tool-errors-10m
+        title: Failed MCP tool calls in last 10 minutes
+        condition: C
+        data:
+          - refId: tool_errors
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: |-
+                floor(sum(increase(mcp_tool_calls_total{status="error"}[10m]))) OR on() vector(0)
+              hide: false
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: tool_errors
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 10
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: [ ]
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: tool_errors
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: KeepLast
+        execErrState: Error
+        for: 30s
+        annotations:
+          summary: >-
+            The MCP server failed more tool calls than we tolerate, because NDLA's APIs failed or timed out, or the
+            server hit an unexpected error. They are answered with HTTP 200, so the 5xx alert does not see them.
+        labels:
+          notify_slack: "true"
+        isPaused: false

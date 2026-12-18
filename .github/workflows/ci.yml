@@ -230,6 +230,9 @@ jobs:
       - name: "Build graphql-api"
         if: contains(fromJson(needs.frontend-plan.outputs.projects), 'graphql-api')
         run: pnpm exec nx build graphql-api
+      - name: "Build mcp-server"
+        if: contains(fromJson(needs.frontend-plan.outputs.projects), 'mcp-server')
+        run: pnpm exec nx build mcp-server
 
   e2e:
     name: "E2E"

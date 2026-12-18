@@ -6,8 +6,8 @@
  *
  */
 
+import { unreachable } from "@ndla/shared/unreachable";
 import type { PromptVariables, PromptType, PromptPayload } from "../interfaces";
-import { unreachable } from "../util/guards";
 import { DEBUG_INSTRUCTION, ERROR_INSTRUCTION, PROMPTS } from "./llmPrompts";
 import { isLlmLanguageCode, type LlmLanguageCode, type Prompt } from "./llmTypes";
 

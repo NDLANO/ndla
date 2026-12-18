@@ -6,7 +6,7 @@
  *
  */
 
-import { unreachable } from "../../../../util/guards";
+import { unreachable } from "@ndla/shared/unreachable";
 import type { TextType } from "./headingTypes";
 
 export const getHotKey = (textType: TextType) => {

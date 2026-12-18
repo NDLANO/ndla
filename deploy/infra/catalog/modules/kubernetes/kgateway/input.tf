@@ -33,6 +33,12 @@ variable "enable_edlib" {
   default     = false
 }
 
+variable "enable_mcp_server" {
+  type        = bool
+  nullable    = false
+  description = "Whether the MCP server is deployed in this environment — gates its HTTPRoute"
+}
+
 variable "environment" {
   type        = any
   nullable    = false

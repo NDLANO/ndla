@@ -8,11 +8,11 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { IncomingHttpHeaders } from "node:http2";
+import { unreachable } from "@ndla/shared/unreachable";
 import { isSpanContextValid, trace } from "@opentelemetry/api";
 import type { GraphQLFormattedError } from "graphql/error/GraphQLError";
 import { createLogger, transports, format, type Logger } from "winston";
 import { getContext } from "./context/contextStore";
-import { unreachable } from "./unreachable";
 
 export const loggerStorage = new AsyncLocalStorage<Logger>();
 

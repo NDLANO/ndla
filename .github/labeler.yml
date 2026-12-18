@@ -102,6 +102,10 @@ graphql-api:
   - changed-files:
       - any-glob-to-any-file: "frontend/graphql-api/**"
 
+mcp-server:
+  - changed-files:
+      - any-glob-to-any-file: "frontend/mcp-server/**"
+
 ndla-frontend:
   - changed-files:
       - any-glob-to-any-file: "frontend/ndla-frontend/**"
