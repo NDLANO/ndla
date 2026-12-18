@@ -49,7 +49,7 @@
     "com.beachape::enumeratum": "1.9.9",
     "com.beachape::enumeratum-circe": "1.9.9",
     "com.fasterxml.jackson.module::jackson-module-scala": "2.23.1",
-    "com.github.jwt-scala::jwt-circe": "12.0.0",
+    "com.github.jwt-scala::jwt-circe": "12.0.1",
     "com.indoorvivants::scala-uri": "4.2.0",
     "com.softwaremill.sttp.apispec::openapi-circe-yaml": "0.12.1",
     "com.softwaremill.sttp.client4::core": "4.1.6",
