@@ -7,7 +7,8 @@
  */
 
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { INVALID_SPAN_CONTEXT, type Span, SpanStatusCode, trace } from "@opentelemetry/api";
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { clearCache } from "../api/cache";
 import { anonymousFetch } from "../api/clients";
 import { buildServer } from "../mcpServer";
@@ -258,5 +259,33 @@ describe("tools", () => {
       expect(request.headers.get("authorization")).toBeNull();
       expect(request.headers.get("feideauthorization")).toBeNull();
     }
+  });
+});
+
+describe("tracing", () => {
+  test("names the request span after the tool and marks it failed only when NDLA fails", async () => {
+    const span = {
+      spanContext: () => INVALID_SPAN_CONTEXT,
+      updateName: vi.fn(),
+      setAttributes: vi.fn(),
+      setStatus: vi.fn(),
+      recordException: vi.fn(),
+    };
+    const getActiveSpan = vi.spyOn(trace, "getActiveSpan").mockReturnValue(span as unknown as Span);
+    onTestFinished(() => getActiveSpan.mockRestore());
+    routes["/taxonomy/v1/nodes"] = () => [];
+    routes["/article-api/v2/articles/1"] = () => json({ code: "UNAVAILABLE" }, 503);
+
+    expect((await callText("get_article", { id: 404 })).isError).toBe(true);
+    expect(span.updateName).toHaveBeenCalledWith("tools/call get_article");
+    expect(span.setAttributes).toHaveBeenCalledWith({
+      "mcp.method.name": "tools/call",
+      "gen_ai.tool.name": "get_article",
+    });
+    expect(span.setStatus).not.toHaveBeenCalled();
+
+    expect((await callText("get_article", { id: 1 })).text).toMatch(/temporarily unavailable/);
+    expect(span.setStatus).toHaveBeenCalledWith({ code: SpanStatusCode.ERROR, message: "Tool get_article failed" });
+    expect(span.recordException).toHaveBeenCalledOnce();
   });
 });

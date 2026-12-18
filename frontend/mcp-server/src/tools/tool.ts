@@ -8,6 +8,7 @@
 
 import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/server";
 import { isApiError } from "@ndla/shared/apiClient";
+import { SpanStatusCode, trace } from "@opentelemetry/api";
 import * as z from "zod";
 import { defaultLanguage, maxContentLength, maxPageSize } from "../config";
 import { logger } from "../utils/logger";
@@ -68,12 +69,21 @@ const describeError = (error: unknown): { outcome: Outcome; message: string } =>
   return { outcome: "error", message: "NDLA is temporarily unavailable. Try again shortly." };
 };
 
-/** Wraps a tool handler with logging, metrics and error-to-result conversion. Arguments are only logged at debug level, since they may contain user-written text. */
+/** Names the request's HTTP span after the tool, like the SDK's own (opt-in) MCP spans would, without adding a second server span. */
+const nameRequestSpan = (name: string) => {
+  const span = trace.getActiveSpan();
+  span?.updateName(`tools/call ${name}`);
+  span?.setAttributes({ "mcp.method.name": "tools/call", "gen_ai.tool.name": name });
+  return span;
+};
+
+/** Wraps a tool handler with logging, metrics, tracing and error-to-result conversion. Arguments are only logged at debug level, since they may contain user-written text. */
 export const withToolHandling =
   <Args>(name: string, handler: (args: Args) => Promise<string>) =>
   async (args: Args): Promise<CallToolResult> => {
     const start = performance.now();
     const endTimer = toolDuration.startTimer({ tool: name });
+    const span = nameRequestSpan(name);
     logger.debug(`Tool ${name} called`, { args });
     try {
       const text = await handler(args);
@@ -83,6 +93,10 @@ export const withToolHandling =
     } catch (error) {
       const { outcome, message } = describeError(error);
       toolCalls.inc({ tool: name, status: outcome });
+      if (outcome === "error") {
+        span?.setStatus({ code: SpanStatusCode.ERROR, message: `Tool ${name} failed` });
+        if (error instanceof Error) span?.recordException(error);
+      }
       logger.log(
         outcome === "error" ? "error" : "info",
         `Tool ${name} ${outcome} in ${Math.round(performance.now() - start)}ms`,

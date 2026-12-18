@@ -134,7 +134,7 @@
           "region": "default"
         },
         "refresh": 1,
-        "regex": "/^[a-z]+-(?:(?:article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(?:ndla|editorial)-frontend|oembed-proxy)$/",
+        "regex": "/^[a-z]+-(?:(?:article|audio|concept|draft|frontpage|graphql|image|learningpath|myndla|search|taxonomy)-api|(?:ndla|editorial)-frontend|oembed-proxy|mcp-server)$/",
         "sort": 1,
         "type": "query"
       }

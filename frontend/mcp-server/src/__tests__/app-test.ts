@@ -9,8 +9,10 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { getLoggerContextStore } from "@ndla/shared/server";
+import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { createApp } from "../app";
+import { logger } from "../utils/logger";
 
 let server: Server;
 let baseUrl: string;
@@ -75,6 +77,43 @@ test("tells caches not to store either answer to a GET", async () => {
 
   const stream = await fetch(`${baseUrl}/mcp`, { headers: { accept: "text/event-stream" } });
   expect(stream.headers.get("cache-control")).toBe("no-store");
+});
+
+test("answers an unparseable body as json-rpc and logs it without the body", async () => {
+  const text = "what my teacher said about me";
+  const correlationIds: (string | undefined)[] = [];
+  const info = vi.spyOn(logger, "info").mockImplementation((() => {
+    correlationIds.push(getLoggerContextStore()?.correlationID);
+    return logger;
+  }) as typeof logger.info);
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  onTestFinished(() => {
+    info.mockRestore();
+    consoleError.mockRestore();
+  });
+
+  const res = await fetch(`${baseUrl}/mcp`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-correlation-id": "abc-123" },
+    body: text,
+  });
+
+  expect(res.status).toBe(400);
+  expect(await res.json()).toEqual({
+    jsonrpc: "2.0",
+    id: null,
+    error: { code: -32700, message: "Parse error: the request body is not valid JSON" },
+  });
+  expect(info).toHaveBeenCalledExactlyOnceWith("Rejected request: entity.parse.failed", { status: 400 });
+  expect(correlationIds).toEqual(["abc-123"]);
+  expect(JSON.stringify(info.mock.calls)).not.toContain("teacher");
+  expect(consoleError).not.toHaveBeenCalled();
+});
+
+test("answers an oversized body as json-rpc", async () => {
+  const res = await post({ jsonrpc: "2.0", id: 1, method: "ping", params: { padding: "x".repeat(110_000) } });
+  expect(res.status).toBe(413);
+  expect((await res.json()).error.code).toBe(-32000);
 });
 
 test("exposes health and metrics", async () => {
