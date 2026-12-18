@@ -1,4 +1,4 @@
-# Ignores for the whole repository and for deploy/ and infra/. The backend and frontend projects keep their own .gitignore.
+# Ignores for the whole repository and for cli/ and infra/. The backend and frontend projects keep their own .gitignore.
 
 # OS / editor cruft
 .DS_Store
@@ -14,23 +14,23 @@
 # Local choice of mise environments
 .miserc.local.toml
 
-# deploy/
-deploy/**/*.iml
-/deploy/.history
-deploy/**/target
-deploy/**/*.pyc
-deploy/**/.cache
-deploy/**/.mypy_cache/
-deploy/**/.tmp/
-deploy/**/.decrypted_version
-/deploy/config/batch/*.zip
-/deploy/config/scripts/*.zip
-/deploy/config/scripts/index_searchapi/*
-/deploy/config/scripts/cloudwatch_rds_alarm/*
-/deploy/scripts/pyshare.egg-info/
+# cli/
+cli/**/*.iml
+/cli/.history
+cli/**/target
+cli/**/*.pyc
+cli/**/.cache
+cli/**/.mypy_cache/
+cli/**/.tmp/
+cli/**/.decrypted_version
+/cli/config/batch/*.zip
+/cli/config/scripts/*.zip
+/cli/config/scripts/index_searchapi/*
+/cli/config/scripts/cloudwatch_rds_alarm/*
+/cli/scripts/pyshare.egg-info/
 # Decrypted from the .op files by the ndla CLI
-/deploy/config/docker/local/all.yml
-/deploy/config/secrets/deploy_environment
+/cli/config/docker/local/all.yml
+/cli/config/secrets/deploy_environment
 
 # infra/
 infra/**/*.pyc

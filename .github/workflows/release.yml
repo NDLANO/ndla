@@ -25,7 +25,7 @@ env:
   NDLA_RELEASES: ${{ secrets.NDLA_RELEASES }}
   NDLA_ENVIRONMENT: local
   NDLA_HOME: ${{ github.workspace }}/ndla
-  NDLA_DEPLOY: ${{ github.workspace }}/ndla/ndla/deploy
+  CLI_PATH: ${{ github.workspace }}/ndla/ndla/cli
   SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
   AWS_ACCESS_KEY_ID: ${{ secrets.CI_AWS_CLIENT_ID }}
   AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_AWS_CLIENT_SECRET }}
@@ -43,9 +43,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: ndla/ndla
-      - uses: ./ndla/ndla/.github/actions/deploy-setup
+      - uses: ./ndla/ndla/.github/actions/cli-setup
         with:
-          path: ${{ env.NDLA_DEPLOY }}
+          path: ${{ env.CLI_PATH }}
       - uses: ./ndla/ndla/.github/actions/ndla-login
         with:
           aws-client-id: ${{ secrets.CI_AWS_CLIENT_ID }}
@@ -55,7 +55,7 @@ jobs:
           docker-hub-username: ${{ secrets.DOCKER_HUB_USERNAME }}
           docker-hub-password: ${{ secrets.DOCKER_HUB_PASSWORD }}
       - name: "Build kubernetes config"
-        run: uv --directory "$NDLA_DEPLOY" run ndla env kubeconfig test
+        run: uv --directory "$CLI_PATH" run ndla env kubeconfig test
       - name: "Log in to GHCR"
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
@@ -81,9 +81,9 @@ jobs:
           BUILDX_BUILDER: ${{ steps.builder.outputs.name }}
         run: |
           if [ "$SINGLE_RUNNER" = "true" ]; then
-            uv --directory "$NDLA_DEPLOY" run ndla release "$COMPONENT"
+            uv --directory "$CLI_PATH" run ndla release "$COMPONENT"
           else
-            uv --directory "$NDLA_DEPLOY" run ndla release "$COMPONENT" --platforms "$PLATFORM"
+            uv --directory "$CLI_PATH" run ndla release "$COMPONENT" --platforms "$PLATFORM"
           fi
 
   manifest:
@@ -96,9 +96,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: ndla/ndla
-      - uses: ./ndla/ndla/.github/actions/deploy-setup
+      - uses: ./ndla/ndla/.github/actions/cli-setup
         with:
-          path: ${{ env.NDLA_DEPLOY }}
+          path: ${{ env.CLI_PATH }}
       - uses: ./ndla/ndla/.github/actions/ndla-login
         with:
           aws-client-id: ${{ secrets.CI_AWS_CLIENT_ID }}
@@ -110,7 +110,7 @@ jobs:
       - name: "Create multi-arch manifest"
         env:
           COMPONENT: ${{ inputs.component }}
-        run: uv --directory "$NDLA_DEPLOY" run ndla release "$COMPONENT" --create-manifest --platforms linux/amd64,linux/arm64
+        run: uv --directory "$CLI_PATH" run ndla release "$COMPONENT" --create-manifest --platforms linux/amd64,linux/arm64
 
   deploy:
     name: "Deploy to ${{ inputs.deploy-to }}"
@@ -125,15 +125,15 @@ jobs:
           path: ndla/ndla
           fetch-depth: 0
           filter: blob:none
-      - uses: ./ndla/ndla/.github/actions/deploy-setup
+      - uses: ./ndla/ndla/.github/actions/cli-setup
         with:
-          path: ${{ env.NDLA_DEPLOY }}
+          path: ${{ env.CLI_PATH }}
       - name: "Build kubernetes config"
         env:
           ENVIRONMENT: ${{ inputs.deploy-to }}
-        run: uv --directory "$NDLA_DEPLOY" run ndla env kubeconfig "$ENVIRONMENT"
+        run: uv --directory "$CLI_PATH" run ndla env kubeconfig "$ENVIRONMENT"
       - name: "Deploy"
         env:
           COMPONENT: ${{ inputs.component }}
           ENVIRONMENT: ${{ inputs.deploy-to }}
-        run: uv --directory "$NDLA_DEPLOY" run ndla deploy "$ENVIRONMENT" "$COMPONENT" "$GITHUB_SHA" --fast-forward --yes --timeout 10m0s
+        run: uv --directory "$CLI_PATH" run ndla deploy "$ENVIRONMENT" "$COMPONENT" "$GITHUB_SHA" --fast-forward --yes --timeout 10m0s

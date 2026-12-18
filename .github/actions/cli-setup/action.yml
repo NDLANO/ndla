@@ -1,0 +1,18 @@
+name: "CLI setup"
+description: "Install the ndla CLI from the repository's cli/ directory, with the tools pinned in mise/config.cli.toml."
+inputs:
+  path:
+    description: "Absolute path to cli/ in a checkout that is not at the workspace root"
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
+      with:
+        working_directory: ${{ inputs.path }}
+        mise_env: cli
+    - name: "Install the ndla CLI"
+      shell: bash
+      env:
+        CLI_PATH: ${{ inputs.path }}
+      run: uv --directory "$CLI_PATH" sync --locked

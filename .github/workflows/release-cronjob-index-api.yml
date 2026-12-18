@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - "deploy/config/scripts/index_api/**"
+      - "cli/config/scripts/index_api/**"
 permissions:
   contents: read
 jobs:

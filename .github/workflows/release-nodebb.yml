@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - "deploy/config/scripts/nodebb/**"
+      - "cli/config/scripts/nodebb/**"
 permissions:
   contents: read
 jobs:
@@ -44,9 +44,9 @@ jobs:
       - name: "Compute released tag"
         id: tag
         run: |
-          # Same tag as `ndla release` uses (deploy/scripts/pyshare/release/release.py)
+          # Same tag as `ndla release` uses (cli/scripts/pyshare/release/release.py)
           echo "tag=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-          echo "version=$(head -n1 deploy/config/scripts/nodebb/version.txt)" >> "$GITHUB_OUTPUT"
+          echo "version=$(head -n1 cli/config/scripts/nodebb/version.txt)" >> "$GITHUB_OUTPUT"
       - name: "Open or update PR"
         env:
           GH_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
@@ -55,8 +55,8 @@ jobs:
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
           git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main
-          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/main" -- deploy/config/scripts/nodebb)" ]; then
-            echo "deploy/config/scripts/nodebb changed on main after $GITHUB_SHA; the newer release will open the PR"
+          if [ -n "$(git log --format=%h "$GITHUB_SHA..origin/main" -- cli/config/scripts/nodebb)" ]; then
+            echo "cli/config/scripts/nodebb changed on main after $GITHUB_SHA; the newer release will open the PR"
             exit 0
           fi
           git switch -C "$BRANCH" origin/main

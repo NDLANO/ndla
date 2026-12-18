@@ -228,8 +228,8 @@ jobs:
         with:
           prefix: nx-v1-
 
-  deploy-warm:
-    name: "Deploy: Warm cache"
+  cli-warm:
+    name: "CLI: Warm cache"
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.component == '(affected)')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -254,8 +254,8 @@ jobs:
       - if: steps.changed.outputs.changed == 'true'
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
-          working_directory: deploy
-          mise_env: deploy
+          working_directory: cli
+          mise_env: cli
 
   deploy:
     name: "Deploy"

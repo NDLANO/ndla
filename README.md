@@ -15,11 +15,11 @@ Typescript / React applications in a workspace.
 
 See [`frontend/README.md`](frontend/README.md)
 
-## Deploy (`deploy/`)
+## CLI (`cli/`)
 
 The `ndla` CLI that releases and deploys the components.
 
-See [`deploy/README.md`](deploy/README.md)
+See [`cli/README.md`](cli/README.md)
 
 ## Infrastructure (`infra/`)
 
@@ -30,7 +30,7 @@ See [`infra/README.md`](infra/README.md)
 ## Toolchain
 
 Language, runtime and tool versions are pinned in one file for each part of the repository, so you don't have to guess:
-[`mise/config.backend.toml`](mise/config.backend.toml), [`mise/config.deploy.toml`](mise/config.deploy.toml) and
+[`mise/config.backend.toml`](mise/config.backend.toml), [`mise/config.cli.toml`](mise/config.cli.toml) and
 [`mise/config.frontend.toml`](mise/config.frontend.toml).
 
 Using [mise](https://mise.jdx.dev) is the easiest way to get the right versions;
