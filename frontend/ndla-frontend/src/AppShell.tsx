@@ -9,6 +9,7 @@
 import type { ApolloClient } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
 import { LinkPathContext } from "@ndla/safelink";
+import { unreachable } from "@ndla/shared/unreachable";
 import type { i18n as I18n } from "i18next";
 import { StrictMode, type ReactNode, useMemo } from "react";
 import { I18nextProvider } from "react-i18next";
@@ -23,7 +24,6 @@ import { SiteThemeProvider } from "./components/SiteThemeContext";
 import { VersionHashProvider } from "./components/VersionHashContext";
 import type { LtiData, PathLocale, SiteTheme } from "./interfaces";
 import type { AppType } from "./util/appPath";
-import { unreachable } from "./util/guards";
 import { createLocalePathResolver } from "./util/localePath";
 
 interface Props {

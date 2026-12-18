@@ -6,8 +6,8 @@
  *
  */
 
+import { unreachable } from "@ndla/shared/unreachable";
 import type { PromptPayload, PromptType, PromptVariables } from "../interfaces";
-import { unreachable } from "../util/guards";
 
 const promptTypes: PromptType[] = [
   "summary",

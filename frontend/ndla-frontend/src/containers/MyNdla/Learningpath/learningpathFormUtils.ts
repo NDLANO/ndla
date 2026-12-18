@@ -6,9 +6,9 @@
  *
  */
 
+import { unreachable } from "@ndla/shared/unreachable";
 import { deserializeToRichText, serializeFromRichText } from "../../../components/RichTextEditor/richTextSerialization";
 import type { GQLMyNdlaLearningpathStepFragment } from "../../../graphqlTypes";
-import { unreachable } from "../../../util/guards";
 import type { FormValues } from "./types";
 
 export const toFormValues = <T extends FormValues["type"]>(

@@ -9,6 +9,7 @@
 import { CombinedGraphQLErrors, type ErrorLike } from "@apollo/client";
 import { isApiError } from "@ndla/shared/apiClient";
 import type { LoggerContext } from "@ndla/shared/server";
+import { unreachable } from "@ndla/shared/unreachable";
 import { captureException, setContext } from "@sentry/react";
 import type { GraphQLFormattedError } from "graphql";
 import { type ErrorResponse, isRouteErrorResponse } from "react-router";
@@ -17,7 +18,6 @@ import type { LogLevel } from "../interfaces";
 import { FORBIDDEN, GONE, NOT_FOUND, UNAUTHORIZED } from "../statusCodes";
 import { NDLAError } from "./error/NDLAError";
 import { StatusError } from "./error/StatusError";
-import { unreachable } from "./guards";
 import { getLoggerContext } from "./logger/getLoggerContext";
 import { log } from "./logger/logger";
 

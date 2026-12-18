@@ -6,6 +6,7 @@
  *
  */
 
+import { unreachable } from "@ndla/shared/unreachable";
 import type { ConceptDTO, ConceptSummaryDTO } from "@ndla/types-backend/concept-api";
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import type { ConceptVisualElementMeta, EmbedMetaData } from "@ndla/types-embed";
@@ -26,7 +27,6 @@ import type {
   GQLPodcastLicense,
 } from "../types/schema";
 import { licenseFixer, roleMapper } from "./apiHelpers";
-import { unreachable } from "./unreachable";
 
 type Success<T extends EmbedMetaData["resource"]> = Extract<EmbedMetaData, { resource: T; status: "success" }>;
 

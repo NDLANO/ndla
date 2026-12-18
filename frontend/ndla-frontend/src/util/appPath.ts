@@ -6,10 +6,10 @@
  *
  */
 
+import { unreachable } from "@ndla/shared/unreachable";
 import config from "../config";
 import { getHtmlLang, getLocaleInfoFromPath } from "../i18n";
 import type { LocaleType, PathLocale } from "../interfaces";
-import { unreachable } from "./guards";
 
 export type AppType = "default" | "iframe" | "lti";
 

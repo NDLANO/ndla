@@ -8,12 +8,12 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { resolveJsonOATS } from "@ndla/shared/apiClient";
+import { unreachable } from "@ndla/shared/unreachable";
 import * as z from "zod";
 import { taxonomyApi } from "../api/clients";
 import { defaultLanguage } from "../config";
 import { videoPageUrl } from "../format/links";
 import { type NdlaUrlTarget, parseNdlaUrl } from "../format/ndlaUrl";
-import { unreachable } from "../utils/unreachable";
 import { renderArticle } from "./article";
 import { renderConcepts } from "./concepts";
 import { renderLearningpath } from "./learningpath";

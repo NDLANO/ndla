@@ -21,6 +21,7 @@ import {
   RadioGroupItemText,
   RadioGroupRoot,
 } from "@ndla/primitives";
+import { unreachable } from "@ndla/shared/unreachable";
 import type {
   CopyrightDTO,
   LearningStepV2DTO,
@@ -40,7 +41,6 @@ import {
   patchLearningStepMutationOptions,
 } from "../../../modules/learningpath/learningpathMutations";
 import { blockContentToEditorValue, blockContentToHTML } from "../../../util/articleContentConverter";
-import { unreachable } from "../../../util/guards";
 import { AlertDialogWrapper } from "../../FormikForm";
 import { PreventWindowUnload } from "../../FormikForm/PreventWindowUnload";
 import { ExternalStepForm, externalStepRules } from "./ExternalStepForm";
