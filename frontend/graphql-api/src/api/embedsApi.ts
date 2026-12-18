@@ -30,6 +30,7 @@ import type {
   ConceptVisualElementMeta,
   CampaignBlockMetaData,
   ConceptData,
+  PageTeaserMetaData,
 } from "@ndla/types-embed";
 import { load } from "cheerio";
 import { decode } from "he";
@@ -295,13 +296,16 @@ const keyFigureMeta: Fetch<KeyFigureMetaData> = async ({ embedData, context }) =
   return { metaImage };
 };
 
-const campaignBlockMeta: Fetch<CampaignBlockMetaData> = async ({ embedData, context }) => {
-  const image = embedData.imageId
-    ? await fetchImageV3(embedData.imageId, context)
-    : await Promise.resolve<undefined>(undefined);
-
+const optionalImageMeta = async (imageId: string | undefined, context: Context) => {
+  const image = imageId ? await fetchImageV3(imageId, context) : undefined;
   return { image };
 };
+
+const campaignBlockMeta: Fetch<CampaignBlockMetaData> = ({ embedData, context }) =>
+  optionalImageMeta(embedData.imageId, context);
+
+const pageTeaserMeta: Fetch<PageTeaserMetaData> = ({ embedData, context }) =>
+  optionalImageMeta(embedData.imageId, context);
 
 const endsWithPunctuationRegex = /[.!?]$/;
 export const parseCaption = (caption: string, skipPunctuation: boolean = false): string => {
@@ -422,6 +426,8 @@ export const transformEmbed = async (
       meta = await keyFigureMeta({ embedData, context, index, opts });
     } else if (embedData.resource === "campaign-block") {
       meta = await campaignBlockMeta({ embedData, context, index, opts });
+    } else if (embedData.resource === "page-teaser") {
+      meta = await pageTeaserMeta({ embedData, context, index, opts });
     } else if (embedData.resource === "link-block") {
       meta = undefined;
     } else if (embedData.resource === "copyright") {
