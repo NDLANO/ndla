@@ -72,6 +72,7 @@ module "learningpath-api-autoscaler" {
 }
 
 module "mcp-server-autoscaler" {
+  count                 = var.enable_mcp_server ? 1 : 0
   source                = "./pod_autoscaler"
   service_name          = "mcp-server"
   target_cpu_avg_val    = "1"

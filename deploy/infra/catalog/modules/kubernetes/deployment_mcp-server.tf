@@ -1,4 +1,5 @@
 resource "kubernetes_config_map" "mcp_server_config" {
+  count = var.enable_mcp_server ? 1 : 0
   metadata {
     name      = "mcp-server-config"
     namespace = "default"
@@ -16,7 +17,7 @@ resource "kubernetes_config_map" "mcp_server_config" {
 
 module "deployment_mcp_server" {
   source                 = "./deployment"
-  count                  = local.deployment_count
+  count                  = var.enable_mcp_server ? local.deployment_count : 0
   env_name               = var.env_name
   instrumentation_inject = "sdk"
 
@@ -34,7 +35,7 @@ module "deployment_mcp_server" {
 
   env_from_config_maps = [
     "common",
-    kubernetes_config_map.mcp_server_config.metadata[0].name,
+    kubernetes_config_map.mcp_server_config[0].metadata[0].name,
   ]
 
   env = [
@@ -47,7 +48,7 @@ module "deployment_mcp_server" {
 }
 
 resource "kubernetes_service_v1" "mcp_server" {
-  count = local.deployment_service_count
+  count = var.enable_mcp_server ? local.deployment_service_count : 0
   metadata {
     name      = local.component_names.mcp_server
     namespace = "default"
