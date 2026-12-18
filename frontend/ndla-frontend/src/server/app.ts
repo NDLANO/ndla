@@ -130,7 +130,7 @@ export const createApp = ({ build, vite }: AppOptions) => {
     helmet({
       crossOriginEmbedderPolicy: false,
       referrerPolicy: {
-        policy: ["origin", "no-referrer-when-downgrade"],
+        policy: "strict-origin-when-cross-origin",
       },
       strictTransportSecurity: {
         maxAge: 31536000,

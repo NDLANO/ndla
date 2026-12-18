@@ -34,7 +34,6 @@ const connectSrc = (() => {
   if (import.meta.env.MODE === "development") {
     return [
       ...defaultConnectSrc,
-      "http://api-gateway.ndla-local",
       "https://devtools.apollodata.com/graphql",
       "http://localhost:*",
       "ws://localhost:*",
@@ -59,10 +58,8 @@ const scriptSrc = (() => {
     "https://h5p.org",
     "https://*.ndla.no",
     "https://players.brightcove.net",
-    "http://players.brightcove.net",
-    "https://players.brightcove.net",
     "*.nrk.no",
-    "http://nrk.no",
+    "https://nrk.no",
     "https://www.youtube.com",
     "https://s.ytimg.com",
     "https://cdn.auth0.com",
@@ -108,7 +105,7 @@ const scriptSrc = (() => {
     "https://*.hcaptcha.com",
   ];
   if (import.meta.env.MODE === "development") {
-    return [...defaultScriptSrc, "http://api-gateway.ndla-local", "http://localhost:*"];
+    return [...defaultScriptSrc, "http://localhost:*"];
   }
   // Temp for testing xapi
   if (config.ndlaEnvironment === "test") {
@@ -202,7 +199,7 @@ const frameSrc = (() => {
     "video.reddbarna.no",
   ];
   if (import.meta.env.MODE === "development") {
-    return [...defaultFrameSrc, "http://api-gateway.ndla-local", "http://localhost:*"];
+    return [...defaultFrameSrc, "http://localhost:*"];
   }
   return defaultFrameSrc;
 })();
@@ -227,9 +224,8 @@ const fontSrc = (() => {
 const imgSrc = (() => {
   const defaultImgSrc = [
     "'self'",
-    "http://api-gateway.ndla-local",
     "https://*.ndla.no",
-    "http://metrics.brightcove.com",
+    "https://metrics.brightcove.com",
     "https://httpsak-a.akamaihd.net",
     "https://i.ytimg.com",
     "https://*.boltdns.net",
