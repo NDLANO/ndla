@@ -286,6 +286,7 @@ const translations = {
   breadcrumb: {
     toFrontpage: "NDLA ovdasiidu",
     breadcrumb: "Láibemoallobálggis",
+    subject: "Fága",
   },
   codeBlock: {
     copiedCode: "Koda lea máŋgejuvvon vuorkátávvalii",

@@ -52,6 +52,7 @@ export const listItemRecipe = sva({
   },
   defaultVariants: {
     nonInteractive: false,
+    search: false,
   },
   variants: {
     nonInteractive: {
@@ -74,6 +75,24 @@ export const listItemRecipe = sva({
           textDecoration: "underline",
           _hover: {
             textDecoration: "none",
+          },
+        },
+      },
+    },
+    search: {
+      true: {
+        root: {
+          _highlighted: {
+            backgroundColor: "surface.hover",
+          },
+          _active: {
+            backgroundColor: "surface.active",
+          },
+        },
+        title: {
+          textDecoration: "none",
+          _hover: {
+            textDecoration: "underline",
           },
         },
       },
