@@ -7,7 +7,7 @@
  */
 
 import { Portal } from "@ark-ui/react/portal";
-import { PencilFill } from "@ndla/icons";
+import { AddLine, PencilFill } from "@ndla/icons";
 import {
   DialogBody,
   DialogContent,
@@ -62,11 +62,30 @@ export const SlateGrid = ({ element, editor, children, attributes }: Props) => {
     handleSave({ data });
   };
 
+  const onAddCell = () => {
+    const path = ReactEditor.findPath(editor, element);
+    const newCellPath = path.concat(element.children.length);
+    Transforms.insertNodes(editor, defaultGridCellBlock(), { at: newCellPath });
+    Transforms.select(editor, editor.start(newCellPath));
+    ReactEditor.focus(editor);
+  };
+
   return (
     <DialogRoot size="small" {...dialogProps}>
       <EmbedWrapper>
         <ButtonContainer>
           <DeleteButton aria-label={t("delete")} data-testid="remove-grid" onClick={handleRemove} />
+          <IconButton
+            variant="tertiary"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onAddCell}
+            aria-label={t("gridCellForm.add")}
+            title={t("gridCellForm.add")}
+            data-testid="add-grid-cell-button"
+            size="small"
+          >
+            <AddLine />
+          </IconButton>
           <DialogTrigger asChild>
             <IconButton
               variant="tertiary"
