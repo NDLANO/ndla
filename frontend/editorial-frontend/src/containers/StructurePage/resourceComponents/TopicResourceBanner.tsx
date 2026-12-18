@@ -23,6 +23,7 @@ import config from "../../../config";
 import { RESOURCE_FILTER_SUPPLEMENTARY } from "../../../constants";
 import type { Dictionary } from "../../../interfaces";
 import { matomoStatusQueryOptions } from "../../../modules/matomo/matomoQueries";
+import formatDate from "../../../util/formatDate";
 import { stripInlineContentHtmlTags } from "../../../util/formHelper";
 import { routes } from "../../../util/routeHelpers";
 import { useTaxonomyVersion } from "../../StructureVersion/TaxonomyVersionProvider";
@@ -155,6 +156,9 @@ const TopicResourceBanner = ({
   const elementCount = useMemo(() => Object.values(contentMetas).length, [contentMetas]);
   const workflowCount = useMemo(() => getWorkflowCount(contentMetas), [contentMetas]);
   const currentContentMeta = contentMetas[currentNode.contentUri ?? ""];
+  const publishedLabel = currentContentMeta?.published
+    ? t("taxonomy.publishedVersionWithDate", { date: formatDate(currentContentMeta.published) })
+    : t("taxonomy.publishedVersion");
 
   const {
     data: matomoStatsData,
@@ -276,8 +280,8 @@ const TopicResourceBanner = ({
               <SafeLinkIconButton
                 target="_blank"
                 to={`${config.ndlaFrontendDomain}${currentNode.url}?versionHash=${taxonomyVersion}`}
-                aria-label={t("taxonomy.publishedVersion")}
-                title={t("taxonomy.publishedVersion")}
+                aria-label={publishedLabel}
+                title={publishedLabel}
                 size="small"
                 variant="success"
               >

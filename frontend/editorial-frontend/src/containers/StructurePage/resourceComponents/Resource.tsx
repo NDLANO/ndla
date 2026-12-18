@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import MatomoStats from "../../../components/MatomoStats";
 import config from "../../../config";
 import { matomoStatusQueryOptions } from "../../../modules/matomo/matomoQueries";
+import formatDate from "../../../util/formatDate";
 import { useBadges } from "../../../util/getBadges";
 import { getContentTypeFromResourceTypes } from "../../../util/resourceHelpers";
 import { routes } from "../../../util/routeHelpers";
@@ -183,6 +184,9 @@ const Resource = ({
   const isVisible = useElementIsVisible(ref, showMatomoStats);
   const hasPublished =
     contentMeta?.status?.current === "PUBLISHED" || contentMeta?.status?.other?.includes("PUBLISHED");
+  const publishedLabel = contentMeta?.published
+    ? t("taxonomy.publishedVersionWithDate", { date: formatDate(contentMeta.published) })
+    : t("taxonomy.publishedVersion");
   const deleteDisabled = (resource.isPrimary && resource.contexts.length > 1) || !!hasPublished;
 
   const {
@@ -285,8 +289,8 @@ const Resource = ({
               <SafeLinkIconButton
                 target="_blank"
                 to={`${config.ndlaFrontendDomain}${resource.context?.url}?versionHash=${taxonomyVersion}`}
-                aria-label={t("taxonomy.publishedVersion")}
-                title={t("taxonomy.publishedVersion")}
+                aria-label={publishedLabel}
+                title={publishedLabel}
                 size="small"
                 variant="success"
               >

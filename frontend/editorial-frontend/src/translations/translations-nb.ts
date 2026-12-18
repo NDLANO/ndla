@@ -1844,6 +1844,7 @@ const translations = {
       remove: "Fjern favorittmerking av faget",
     },
     publishedVersion: "Se publisert versjon",
+    publishedVersionWithDate: "Se publisert versjon (sist publisert {{date}})",
     noValue: "Ikke satt",
     previewProgrammes: "Forhåndsvis utdanningsprogram i frontend",
     addNode: "Legg til {{nodeType}}",
