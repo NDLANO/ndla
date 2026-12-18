@@ -10,20 +10,21 @@ import { ArrowRightLine } from "@ndla/icons";
 import { Text } from "@ndla/primitives";
 import { SafeLinkButton } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { HeadingLevel } from "../types";
 
-export interface GoalCardProps {
-  label: ReactNode;
+export interface GoalCardProps extends Omit<ComponentPropsWithRef<"li">, "title"> {
+  label?: ReactNode;
   title: ReactNode;
-  points: ReactNode[];
+  children?: ReactNode;
   image?: ReactNode;
   link?: {
     url: string;
     text: ReactNode;
   };
   headingLevel?: HeadingLevel;
-  className?: string;
+  /** Marks the parts that aren't editable text when the card is shown in the editor. */
+  inEditor?: boolean;
 }
 
 const StyledListItem = styled("li", {
@@ -79,29 +80,38 @@ const Divider = styled("hr", {
   },
 });
 
-const PointList = styled("ul", {
+const Points = styled("div", {
   base: {
+    alignSelf: "stretch",
     display: "flex",
     flexDirection: "column",
     gap: "xsmall",
-    listStyle: "none",
-  },
-});
-
-const Point = styled("li", {
-  base: {
-    position: "relative",
-    paddingInlineStart: "medium",
     textStyle: "body.large",
-    _before: {
-      content: "''",
-      position: "absolute",
-      insetInlineStart: "0",
-      insetBlockStart: "[calc(0.5lh - token(sizes.xxsmall) / 2)]",
-      width: "xxsmall",
-      height: "xxsmall",
-      borderRadius: "full",
-      background: "icon.strong",
+    "& :is(p, ul, ol)": {
+      marginBlock: "0",
+    },
+    "& ul": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "xsmall",
+      listStyle: "none",
+      marginInlineStart: "0",
+      paddingInlineStart: "0",
+    },
+    "& ul > li": {
+      position: "relative",
+      marginBlock: "0",
+      paddingInlineStart: "medium",
+      _before: {
+        content: "''",
+        position: "absolute",
+        insetInlineStart: "0",
+        insetBlockStart: "[calc(0.5lh - token(sizes.xxsmall) / 2)]",
+        width: "xxsmall",
+        height: "xxsmall",
+        borderRadius: "full",
+        background: "icon.strong",
+      },
     },
   },
 });
@@ -116,29 +126,28 @@ const StyledSafeLinkButton = styled(SafeLinkButton, {
 export const GoalCard = ({
   label,
   title,
-  points,
+  children,
   image,
   link,
   headingLevel: InternalHeading = "h3",
-  className,
+  inEditor,
+  ...rest
 }: GoalCardProps) => (
-  <StyledListItem className={className} data-embed-type="goal-card">
-    {!!image && <ImageWrapper>{image}</ImageWrapper>}
+  <StyledListItem data-embed-type="goal-card" {...rest}>
+    {!!image && <ImageWrapper contentEditable={inEditor ? false : undefined}>{image}</ImageWrapper>}
     <Content>
-      <Label textStyle="label.small" fontWeight="bold">
-        {label}
-      </Label>
+      {!!label && (
+        <Label textStyle="label.small" fontWeight="bold" contentEditable={inEditor ? false : undefined}>
+          {label}
+        </Label>
+      )}
       <Text asChild consumeCss textStyle="title.medium" fontWeight="bold">
-        <InternalHeading>{title}</InternalHeading>
+        <InternalHeading contentEditable={inEditor ? false : undefined}>{title}</InternalHeading>
       </Text>
-      <Divider />
-      <PointList>
-        {points.map((point, index) => (
-          <Point key={index}>{point}</Point>
-        ))}
-      </PointList>
+      <Divider contentEditable={inEditor ? false : undefined} />
+      {!!children && <Points>{children}</Points>}
       {!!link?.url && (
-        <StyledSafeLinkButton to={link.url} variant="link">
+        <StyledSafeLinkButton to={link.url} variant="link" contentEditable={inEditor ? false : undefined}>
           {link.text}
           <ArrowRightLine />
         </StyledSafeLinkButton>
