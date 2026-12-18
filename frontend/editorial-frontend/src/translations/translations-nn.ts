@@ -894,6 +894,7 @@ const translations = {
       quoteSection: "Framheva sitat",
       callToActionSection: "Avslutningsblokk",
       contactSection: "Kontaktseksjon",
+      newsletterLinks: "Nyheitsbrevlenker",
       gloss: "Glose",
       disclaimer: "UU-åtvaring",
       comment: "Kommentar",
@@ -2469,6 +2470,16 @@ const translations = {
   contactCardForm: {
     title: "Rediger person",
     delete: "Fjern person",
+  },
+  newsletterLinksForm: {
+    title: "Rediger nyheitsbrevlenker",
+    delete: "Fjern nyheitsbrevlenker",
+    addLink: "Legg til nyheitsbrev",
+  },
+  newsletterLinkForm: {
+    title: "Rediger nyheitsbrev",
+    delete: "Fjern nyheitsbrev",
+    date: "Dato",
   },
   pageTeaserForm: {
     title: "Rediger sideteaser",

@@ -22,6 +22,7 @@ import {
   Quote,
   LineChartLine,
   LinkMedium,
+  MailLine,
   MegaphoneLine,
   MessageLine,
   MovieLine,
@@ -55,6 +56,7 @@ import { H5P_ELEMENT_TYPE } from "../h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
+import { NEWSLETTER_LINKS_ELEMENT_TYPE } from "../newsletterLinks/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
 import { QUOTE_SECTION_ELEMENT_TYPE } from "../quoteSection/types";
@@ -196,6 +198,10 @@ const landingPageSectionActions: Action[] = [
   {
     data: { type: CONTACT_SECTION_ELEMENT_TYPE, object: "contactSection" },
     icon: <GroupLine />,
+  },
+  {
+    data: { type: NEWSLETTER_LINKS_ELEMENT_TYPE, object: "newsletterLinks" },
+    icon: <MailLine />,
   },
 ];
 

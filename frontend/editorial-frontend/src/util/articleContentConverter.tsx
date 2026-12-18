@@ -58,6 +58,7 @@ import { linkBlockListSerializer } from "../components/SlateEditor/plugins/linkB
 import { listSerializer } from "../components/SlateEditor/plugins/list";
 import { markSerializer } from "../components/SlateEditor/plugins/mark";
 import { mathmlSerializer } from "../components/SlateEditor/plugins/mathml/mathSerializer";
+import { newsletterLinkSerializer, newsletterLinksSerializer } from "../components/SlateEditor/plugins/newsletterLinks";
 import { noEmbedSerializer } from "../components/SlateEditor/plugins/noEmbed";
 import { noopSerializer } from "../components/SlateEditor/plugins/noop";
 import { pageTeaserSerializer } from "../components/SlateEditor/plugins/pageTeaser";
@@ -149,6 +150,8 @@ const extendedRules: SlateSerializer<any>[] = [
   callToActionSectionSerializer,
   contactSectionSerializer,
   contactCardSerializer,
+  newsletterLinksSerializer,
+  newsletterLinkSerializer,
   linkBlockListSerializer,
   audioSerializer,
   imageSerializer,
