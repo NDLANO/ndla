@@ -17,10 +17,15 @@ See [`frontend/README.md`](frontend/README.md)
 
 ## Deploy (`deploy/`)
 
-The infrastructure, defined with OpenTofu and Terragrunt, and the `ndla` CLI that releases and deploys the
-components.
+The `ndla` CLI that releases and deploys the components.
 
 See [`deploy/README.md`](deploy/README.md)
+
+## Infrastructure (`infra/`)
+
+The infrastructure, defined with OpenTofu and Terragrunt.
+
+See [`infra/README.md`](infra/README.md)
 
 ## Toolchain
 

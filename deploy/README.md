@@ -11,7 +11,7 @@ Contains scripts used for administrative tasks for the ndla components.
 
 ### Add AWS user
 
-1. Someone with administrative access adds a new username in the file [account/test/main.tf](/infra/catalog/modules/account/test/main.tf) and [auth_config.tf](/infra/catalog/modules/platform/auth_config.tf)
+1. Someone with administrative access adds a new username in the file [account/test/main.tf](../infra/catalog/modules/account/test/main.tf) and [auth_config.tf](../infra/catalog/modules/platform/auth_config.tf)
 2. Run `ndla aws plan test`
 3. Run `ndla aws apply test`
 4. Give new user a password in iam-console [IAM Console](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-1#/users).
@@ -229,7 +229,7 @@ The configuration is applied with the rest of the environment by `ndla aws apply
 
 #### New OpenTofu infrastructure documentation
 
-See [infra/README.md](./infra/README.md)
+See [infra/README.md](../infra/README.md)
 
 ## Windows setup
 

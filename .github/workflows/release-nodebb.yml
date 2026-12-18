@@ -35,7 +35,7 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      TAG_FILE: deploy/infra/catalog/modules/kubernetes/nodebb/docker-tag.txt
+      TAG_FILE: infra/catalog/modules/kubernetes/nodebb/docker-tag.txt
       BRANCH: bot/nodebb-docker-tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -1,2 +1,2 @@
 #!/bin/bash
-uv run ruff format .
+uv run ruff format . ../infra

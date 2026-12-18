@@ -23,8 +23,7 @@ RUN ARCH=$(apk --print-arch) && \
     rm /tmp/op.zip
 
 RUN mkdir -p /ndla/deploy/config/secrets && \
-    mkdir -p /ndla/deploy/scripts/ && \
-    mkdir -p /ndla/deploy/infra
+    mkdir -p /ndla/deploy/scripts/
 
 WORKDIR /ndla/deploy
 
@@ -34,7 +33,6 @@ RUN touch README.md
 COPY config/scripts/sitemap/run-sitemap.sh ./
 COPY config/secrets/deploy_environment ./config/secrets
 COPY config/auth0-config.yml ./config
-COPY infra ./infra
 
 COPY scripts/ ./scripts
 

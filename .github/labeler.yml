@@ -8,7 +8,7 @@ backend:
 
 deploy:
   - changed-files:
-      - any-glob-to-any-file: "deploy/**"
+      - any-glob-to-any-file: ["deploy/**", "infra/**"]
 
 article-api:
   - changed-files:

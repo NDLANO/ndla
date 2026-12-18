@@ -19,7 +19,7 @@ source <(ndla aws assumerole $ENV)
 COMPS=('image-api' 'search-api' 'article-api' 'draft-api' 'concept-api' 'learningpath-api' 'audio-api')
 
 CURDIR=$(pwd)
-cd "$NDLA_DEPLOY/infra/live/$ENV"
+cd "$(dirname "$0")/../../../infra/live/$ENV"
 echo "executing in $(pwd)"
 
 for comp in "${COMPS[@]}"

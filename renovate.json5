@@ -13,11 +13,11 @@
   schedule: ["* 0-5 * * *"],
   prConcurrentLimit: 10,
   prHourlyLimit: 0,
-  // Many registries in deploy/ (ghcr, ECR, lscr, endoflife.date) don't report release timestamps
+  // Many registries in deploy/ and infra/ (ghcr, ECR, lscr, endoflife.date) don't report release timestamps
   minimumReleaseAgeBehaviour: "timestamp-optional",
   // ...so keep the warning Renovate logs about that off the Dependency Dashboard
   logLevelRemap: [{ matchMessage: "/^Some release\\(s\\) did not have a releaseTimestamp/", newLogLevel: "info" }],
-  // The default list without **/test/**, which would skip deploy/infra/live/test
+  // The default list without **/test/**, which would skip infra/live/test
   ignorePaths: [
     "**/node_modules/**",
     "**/bower_components/**",
@@ -97,8 +97,8 @@
       // Usage, on the line directly above the value (fields in this order):
       // # renovate: datasource=<ds> depName=<name> [packageName=…] [registryUrl=…] [versioning=…] [extractVersion=…]
       customType: "regex",
-      description: "Versions in deploy/ annotated with a '# renovate:' comment",
-      managerFilePatterns: ["deploy/**/*.tf"],
+      description: "Versions in infra/ annotated with a '# renovate:' comment",
+      managerFilePatterns: ["infra/**/*.tf"],
       matchStrings: [
         '#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+packageName=(?<packageName>\\S+))?(?:\\s+registryUrl=(?<registryUrl>\\S+))?(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?[^\\S\\n]*\\n\\s*"?[\\w.-]+"?\\s*=\\s*"(?<currentValue>[^"@\\s]+)"',
       ],
@@ -106,7 +106,7 @@
     {
       customType: "regex",
       description: "OpenTofu minor version in language.compatible_with",
-      managerFilePatterns: ["deploy/infra/**/*.tf"],
+      managerFilePatterns: ["infra/**/*.tf"],
       matchStrings: ['opentofu\\s*=\\s*"~>\\s*(?<currentValue>\\d+\\.\\d+)\\.0"'],
       depNameTemplate: "opentofu",
       packageNameTemplate: "opentofu/opentofu",
@@ -164,8 +164,8 @@
     { matchPackageNames: ["ws.schild:*"], groupName: "jave" },
     { matchPackageNames: ["com.beachape:*"], groupName: "enumeratum" },
 
-    // deploy/
-    { matchFileNames: ["deploy/**", "mise/config.deploy.toml"], minimumReleaseAge: "3 days" },
+    // deploy/ and infra/
+    { matchFileNames: ["deploy/**", "infra/**", "mise/config.deploy.toml"], minimumReleaseAge: "3 days" },
     { matchManagers: ["pep621"], rangeStrategy: "bump" },
     // NDLA's own images are released by their own pipelines
     { matchPackageNames: ["950645517739.dkr.ecr.eu-central-1.amazonaws.com/**", "ndla/**"], enabled: false },
@@ -175,7 +175,7 @@
       registryUrls: ["https://registry.opentofu.org"],
     },
     // OCI charts and annotated values have no digest to pin
-    { matchFileNames: ["deploy/**"], matchManagers: ["custom.regex"], pinDigests: false },
+    { matchFileNames: ["deploy/**", "infra/**"], matchManagers: ["custom.regex"], pinDigests: false },
     { matchManagers: ["terraform"], matchDepTypes: ["helm_release"], pinDigests: false },
     // Module blocks with `version = local.module_versions.<name>` are bumped through the annotated locals
     { matchManagers: ["terraform"], matchDepTypes: ["module"], matchCurrentValue: "/^\\$\\{/", enabled: false },
@@ -215,7 +215,7 @@
     { matchDatasources: ["endoflife-date"], matchPackageNames: ["amazon-rds-mariadb"], allowedVersions: "/^11\\.4\\./" },
     // Local dev databases follow the major versions running in AWS
     {
-      matchFileNames: ["deploy/**"],
+      matchFileNames: ["deploy/**", "infra/**"],
       matchDatasources: ["docker"],
       matchPackageNames: ["postgres", "valkey/valkey", "mariadb"],
       matchUpdateTypes: ["major"],
@@ -223,7 +223,7 @@
     },
     // Local Valkey follows ElastiCache, whose version is bumped by hand
     {
-      matchFileNames: ["deploy/**"],
+      matchFileNames: ["deploy/**", "infra/**"],
       matchDatasources: ["docker"],
       matchPackageNames: ["valkey/valkey"],
       matchUpdateTypes: ["minor"],
@@ -242,7 +242,7 @@
     },
     // Minor versions of these often contain breaking changes, so they are merged by hand
     {
-      matchFileNames: ["deploy/**"],
+      matchFileNames: ["deploy/**", "infra/**"],
       matchPackageNames: [
         "amazon-eks",
         "public.ecr.aws/karpenter/karpenter",

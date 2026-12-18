@@ -9,7 +9,7 @@ This directory contains the OpenTofu configuration used to recreate a production
 
 ## Bootstrapping the k3d cluster
 
-The helper commands live in `scripts/pyshare/k3d/k3d.py` and are exposed through the `ndla` CLI. If you have registered the CLI (`eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"`) you can run:
+The helper commands live in `deploy/scripts/pyshare/k3d/k3d.py` and are exposed through the `ndla` CLI. If you have registered the CLI (`eval "$($NDLA_DEPLOY/scripts/bin/ndla init -)"`) you can run:
 
 ```sh
 uv run ndla k3d bootstrap
@@ -20,7 +20,7 @@ This creates (or restarts) a K3s cluster named `ndlalocal` with:
 - Traefik disabled (the Gateway is managed with OpenTofu)
 - Host ports `80` and `443` forwarded from the k3d load balancer
 - Node ports `31000-31040` exposed for internal services (PostgreSQL, Valkey, etc.)
-- A custom resolver (`scripts/pyshare/k3d/k3d-resolv.conf`) that keeps pod DNS resolution working when CoreDNS rewrites `local.ndla.no`
+- A custom resolver (`deploy/scripts/pyshare/k3d/k3d-resolv.conf`) that keeps pod DNS resolution working when CoreDNS rewrites `local.ndla.no`
 
 Flags from `bootstrap.py` can be used to skip exposing the HTTP or HTTPS ports:
 
@@ -78,9 +78,9 @@ Behind the scenes this runs `k3d image import --mode direct ... -c k3d-ndlalocal
 ## Apply the OpenTofu state
 
 1. Make sure `kubectl config get-contexts` shows `k3d-ndlalocal`. OpenTofu providers in `provider.tf` expect that context.
-2. Change to the configuration directory:
+2. Change to the configuration directory from the repository root:
    ```sh
-   cd $NDLA_DEPLOY/infra/live/local/kubernetes
+   cd infra/live/local/kubernetes
    ```
 3. Initialise OpenTofu and apply the state:
    ```sh
@@ -106,10 +106,10 @@ If `tofu apply` fails while building or importing images, confirm that `$NDLA_HO
 
 ## Helper command summary
 
-| Command                          | Location                                                 | Purpose                                                                                                          |
-| -------------------------------- | -------------------------------------------------------- |------------------------------------------------------------------------------------------------------------------|
-| `ndla k3d bootstrap`             | `scripts/pyshare/k3d/subcommands/bootstrap.py`           | Creates or restarts the `ndlalocal` k3d cluster with required port mappings and resolver configuration.          |
-| `ndla k3d certificate-export`    | `scripts/pyshare/k3d/subcommands/export_certificates.py` | Fetches the root CA certificate from the cluster and writes it to disk so it can be trusted by your browsers/OS. |
-| `ndla k3d load-image <image...>` | `scripts/pyshare/k3d/subcommands/load_image.py`          | Imports one or more Docker images into the cluster (`k3d image import`) for rapid iteration.                     |
+| Command                          | Location                                                        | Purpose                                                                                                          |
+| -------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ndla k3d bootstrap`             | `deploy/scripts/pyshare/k3d/subcommands/bootstrap.py`           | Creates or restarts the `ndlalocal` k3d cluster with required port mappings and resolver configuration.          |
+| `ndla k3d certificate-export`    | `deploy/scripts/pyshare/k3d/subcommands/export_certificates.py` | Fetches the root CA certificate from the cluster and writes it to disk so it can be trusted by your browsers/OS. |
+| `ndla k3d load-image <image...>` | `deploy/scripts/pyshare/k3d/subcommands/load_image.py`          | Imports one or more Docker images into the cluster (`k3d image import`) for rapid iteration.                     |
 
 All helpers assume the cluster is called `ndlalocal` and therefore use the Kubernetes context `k3d-ndlalocal`.

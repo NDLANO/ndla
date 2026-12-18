@@ -3,7 +3,7 @@ import os
 import subprocess
 
 from ...command import Command
-from ...ndla_settings import ndla_deploy_path
+from ...ndla_settings import tofu_live_dir
 from ...ndla_utils import fail_with_message, info_message
 
 
@@ -11,13 +11,7 @@ class Apply(Command):
     def __init__(self, args: argparse.Namespace):
         super().__init__(args)
         self.cluster_name = "ndlalocal"
-        self.tofu_dir = os.path.join(
-            ndla_deploy_path,
-            "infra",
-            "live",
-            "local",
-            "kubernetes",
-        )
+        self.tofu_dir = os.path.join(tofu_live_dir, "local", "kubernetes")
 
     @staticmethod
     def add_args(parser: argparse.ArgumentParser) -> None:

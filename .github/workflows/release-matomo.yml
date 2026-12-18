@@ -35,7 +35,7 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      TF_FILE: deploy/infra/catalog/modules/kubernetes/matomo/matomo.tf
+      TF_FILE: infra/catalog/modules/kubernetes/matomo/matomo.tf
       BRANCH: bot/matomo-docker-tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

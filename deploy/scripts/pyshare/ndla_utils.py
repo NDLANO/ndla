@@ -56,13 +56,14 @@ def check_deploy_branch(args: Namespace) -> None:
                 "Could not fetch 'main' from origin, comparing with your local 'origin/main'."
             )
 
-    deploy_dir = os.path.relpath(
-        os.path.realpath(settings.ndla_deploy_path),
-        os.path.realpath(repo.working_tree_dir),
-    )
+    working_tree_dir = os.path.realpath(repo.working_tree_dir)
+    watched_dirs = [
+        os.path.relpath(os.path.realpath(path), working_tree_dir)
+        for path in (settings.ndla_deploy_path, settings.tofu_dir)
+    ]
     try:
         commits_behind = int(
-            repo.git.rev_list("--count", "HEAD..origin/main", "--", deploy_dir)
+            repo.git.rev_list("--count", "HEAD..origin/main", "--", *watched_dirs)
         )
     except GitCommandError:
         return
@@ -73,7 +74,11 @@ def check_deploy_branch(args: Namespace) -> None:
                 colored("WARNING: 'origin/main' has", "yellow"),
                 colored(str(commits_behind), "yellow", attrs=["bold"]),
                 colored("commit(s) in", "yellow"),
-                colored(f"{deploy_dir}/", "yellow", attrs=["bold"]),
+                colored(
+                    " and ".join(f"{d}/" for d in watched_dirs),
+                    "yellow",
+                    attrs=["bold"],
+                ),
                 colored("that your checkout doesn't have.", "yellow"),
             ]
         )

@@ -40,7 +40,7 @@ local_docker_config_file_path = os.path.join(config_path, "docker/local/all.yml"
 
 remote_docker_config_folder = os.path.join(config_path, "docker/remote")
 
-tofu_dir = os.path.join(ndla_deploy_path, "infra")
+tofu_dir = os.path.join(os.path.dirname(os.path.normpath(ndla_deploy_path)), "infra")
 tofu_live_dir = os.path.join(tofu_dir, "live")
 
 worker_ssh_private_key_file = os.path.join(
