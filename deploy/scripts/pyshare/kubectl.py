@@ -631,7 +631,10 @@ class Secrets(Kubectl):
             secret = stdout_to_json_dict(p)
             secret_name = secret["metadata"]["name"]
             if secret_name == name:
-                return {"name": secret_name, "data": Secrets.decode(secret["data"])}
+                return {
+                    "name": secret_name,
+                    "data": Secrets.decode(secret.get("data", {})),
+                }
         except json.decoder.JSONDecodeError:
             return {}
         return {}
