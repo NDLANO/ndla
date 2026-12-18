@@ -137,6 +137,7 @@ module "kubernetes" {
     graphql-api                = { min = 1, max = 1 }
     image-api                  = { min = 1, max = 1 }
     learningpath-api           = { min = 1, max = 1 }
+    mcp-server                 = { min = 1, max = 1 }
     myndla-api                 = { min = 1, max = 1 }
     ndla-frontend              = { min = 1, max = 1 }
     nodebb-replicas            = { min = 1, max = 1 }

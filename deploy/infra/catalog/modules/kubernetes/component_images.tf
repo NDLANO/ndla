@@ -12,6 +12,7 @@ locals {
     "graphql-api",
     "image-api",
     "learningpath-api",
+    "mcp-server",
     "myndla-api",
     "ndla-frontend",
     "oembed-proxy",

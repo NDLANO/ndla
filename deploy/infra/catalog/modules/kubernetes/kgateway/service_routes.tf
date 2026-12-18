@@ -13,6 +13,7 @@ locals {
     graphql-api         = { paths = ["/graphql-api"] }
     image-api           = { paths = ["/image-api"], openapi = true, extra_hosts = [var.host_helpers.images] }
     learningpath-api    = { paths = ["/learningpath-api"], openapi = true }
+    mcp-server          = { paths = ["/mcp"], jwt_auth = false }
     myndla-api          = { paths = ["/myndla-api"], openapi = true }
     ndla-frontend       = { paths = ["/"], hosts = [var.host_helpers.tld] }
     oembed-proxy        = { paths = ["/oembed-proxy"], openapi = true }

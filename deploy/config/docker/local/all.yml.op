@@ -405,6 +405,21 @@ services:
       # Application
       - PORT=80
 
+  mcp-server:
+    image: ndla/mcp-server:${MCP_SERVER_TAG}
+    container_name: mcp-server
+    restart: unless-stopped
+    ports:
+      - 30027:80
+    networks:
+      ndla-network:
+        aliases:
+          - mcp-server.ndla-local
+    environment:
+      - NDLA_ENVIRONMENT=local
+      # Application
+      - PORT=80
+
   frontpage-api:
     image: ndla/frontpage-api:${FRONTPAGE_API_TAG}
     container_name: frontpage-api

@@ -41,6 +41,9 @@ resource "kubectl_manifest" "gateway_policy" {
           "FeideAuthorization",
           "VersionHash",
           "Ndla-Bypass-Cache",
+          "Mcp-Protocol-Version",
+          "Mcp-Session-Id",
+          "Last-Event-ID",
         ]
         exposeHeaders = ["*"]
       }

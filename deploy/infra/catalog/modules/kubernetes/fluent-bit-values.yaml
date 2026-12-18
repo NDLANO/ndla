@@ -137,6 +137,11 @@ additionalFilters: |
 
   [FILTER]
       Name  modify
+      Match kube.var.log.containers.mcp-server*
+      Add   log_group mcp-server
+
+  [FILTER]
+      Name  modify
       Match kube.var.log.containers.myndla-api*
       Add   log_group myndla-api
 

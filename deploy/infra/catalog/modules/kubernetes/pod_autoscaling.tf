@@ -71,6 +71,14 @@ module "learningpath-api-autoscaler" {
   replica_override_map  = var.num_pod_replica_overrides
 }
 
+module "mcp-server-autoscaler" {
+  source                = "./pod_autoscaler"
+  service_name          = "mcp-server"
+  target_cpu_avg_val    = "1"
+  target_memory_avg_val = "4000Mi"
+  replica_override_map  = var.num_pod_replica_overrides
+}
+
 module "myndla-api-autoscaler" {
   source                = "./pod_autoscaler"
   service_name          = "myndla-api"

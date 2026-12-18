@@ -69,6 +69,14 @@ test("explains itself to browsers", async () => {
   expect(await res.text()).toMatch(/NDLA's MCP server/);
 });
 
+test("tells caches not to store either answer to a GET", async () => {
+  const browser = await fetch(`${baseUrl}/mcp`, { headers: { accept: "text/html" } });
+  expect(browser.headers.get("cache-control")).toBe("no-store");
+
+  const stream = await fetch(`${baseUrl}/mcp`, { headers: { accept: "text/event-stream" } });
+  expect(stream.headers.get("cache-control")).toBe("no-store");
+});
+
 test("exposes health and metrics", async () => {
   expect((await fetch(`${baseUrl}/health`)).status).toBe(200);
   const metrics = await (await fetch(`${baseUrl}/metrics`)).text();

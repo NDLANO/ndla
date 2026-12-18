@@ -46,6 +46,12 @@ const rateLimiter = (): RequestHandler => {
   });
 };
 
+/** CloudFront caches responses that say nothing about caching, and its cache key leaves out `Accept`. */
+const noStore: RequestHandler = (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+};
+
 /** Browsers opening the URL get a short explanation instead of a protocol error. */
 const browserInfo: RequestHandler = (req, res, next) => {
   if (req.method === "GET" && !req.headers.accept?.includes("text/event-stream")) {
@@ -72,6 +78,7 @@ export const createApp = () => {
 
   app.all(
     MCP_PATH,
+    noStore,
     cors({ origin: "*", exposedHeaders: ["Mcp-Protocol-Version", "Mcp-Session-Id", "WWW-Authenticate"] }),
     hostValidation(),
     browserInfo,

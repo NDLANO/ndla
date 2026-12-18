@@ -6,6 +6,8 @@
  *
  */
 
+// NOTE: Must be first so OpenTelemetry can instrument `http` and `fetch` before they are loaded/used.
+import "@ndla/shared/instrumentation";
 import { createServer } from "node:http";
 import { onBeforeFullReload } from "@ndla/shared/devReload";
 import { configureKeepAlive, waitForActiveRequests } from "@ndla/shared/server";

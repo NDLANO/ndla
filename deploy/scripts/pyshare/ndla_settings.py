@@ -108,6 +108,7 @@ monorepo_components: dict[str, list[str]] = {
         "api-documentation",
         "editorial-frontend",
         "graphql-api",
+        "mcp-server",
         "ndla-frontend",
     ],
 }
