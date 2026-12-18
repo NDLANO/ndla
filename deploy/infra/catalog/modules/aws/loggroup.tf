@@ -23,7 +23,6 @@ locals {
     elastic-operator   = { json = true, component_label = "app.kubernetes.io/name" }
     elasticsearch      = { json = true, component_label = "elasticsearch.k8s.elastic.co/cluster-name" }
 
-    api-gateway         = { json = false }
     kgateway-edge       = { json = false }
     kgateway-internal   = { json = false }
     ndla-ingress        = { json = false }
