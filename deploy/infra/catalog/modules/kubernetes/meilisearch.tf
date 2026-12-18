@@ -107,6 +107,12 @@ resource "kubernetes_deployment" "edlib_meilisearch" {
             value = "/meili_data/dumps"
           }
 
+          # Migrates the database in place when the version is bumped, instead of failing to start.
+          env {
+            name  = "MEILI_UPGRADE_DB"
+            value = "true"
+          }
+
           env_from {
             secret_ref {
               name = kubernetes_secret.edlib_meilisearch[0].metadata[0].name
