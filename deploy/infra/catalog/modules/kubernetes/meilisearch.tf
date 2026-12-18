@@ -1,6 +1,6 @@
 locals {
   # renovate: datasource=docker depName=getmeili/meilisearch
-  edlib_meilisearch_version    = "v1.12.0"
+  edlib_meilisearch_version    = "v1.60.1"
   edlib_meilisearch_image      = "getmeili/meilisearch:${local.edlib_meilisearch_version}"
   edlib_meilisearch_zone       = try(local.environment.edlib-data.meilisearch.availability_zone, null)
   edlib_meilisearch_volume_id  = try(local.environment.edlib-data.meilisearch.volume_id, null)
@@ -105,6 +105,12 @@ resource "kubernetes_deployment" "edlib_meilisearch" {
           env {
             name  = "MEILI_DUMP_DIR"
             value = "/meili_data/dumps"
+          }
+
+          # Migrates the database in place when the version is bumped, instead of failing to start.
+          env {
+            name  = "MEILI_UPGRADE_DB"
+            value = "true"
           }
 
           env_from {
