@@ -892,6 +892,7 @@ const translations = {
       linkBlockList: "Link block",
       pageTeaser: "Page teaser",
       goalsSection: "Goals section",
+      quoteSection: "Highlighted quote",
       gloss: "Gloss",
       disclaimer: "Accessability disclaimer",
       comment: "Comment",
@@ -2440,6 +2441,14 @@ const translations = {
     title: "Edit goal",
     delete: "Remove goal",
     label: "Label (e.g. Goal 1)",
+  },
+  quoteSectionForm: {
+    title: "Edit highlighted quote",
+    delete: "Remove highlighted quote",
+    quote: "Quote",
+    language: "Language of the quote",
+    sameAsArticle: "Same as the article",
+    caption: "Source",
   },
   pageTeaserForm: {
     title: "Edit page teaser",

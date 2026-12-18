@@ -41,6 +41,7 @@ import { mathRenderer } from "../../../../components/SlateEditor/plugins/mathml/
 import { pageTeaserRenderer } from "../../../../components/SlateEditor/plugins/pageTeaser/render";
 import { paragraphRenderer } from "../../../../components/SlateEditor/plugins/paragraph/render";
 import { pitchRenderer } from "../../../../components/SlateEditor/plugins/pitch/render";
+import { quoteSectionRenderer } from "../../../../components/SlateEditor/plugins/quoteSection/render";
 import { relatedRenderer } from "../../../../components/SlateEditor/plugins/related/relatedRenderer";
 import { rephraseRenderer } from "../../../../components/SlateEditor/plugins/rephrase/render";
 import { sectionRenderer } from "../../../../components/SlateEditor/plugins/section/render";
@@ -92,6 +93,7 @@ export const frontpageRenderers: SlatePlugin[] = [
   campaignBlockRenderer,
   pageTeaserRenderer,
   goalsSectionRenderer,
+  quoteSectionRenderer,
   linkBlockListRenderer,
   disclaimerRenderer,
   copyrightRenderer,
