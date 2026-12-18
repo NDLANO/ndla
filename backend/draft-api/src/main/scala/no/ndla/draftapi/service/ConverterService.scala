@@ -121,6 +121,7 @@ class ConverterService(using
         revisionMeta = revisionMeta,
         responsible = responsible,
         slug = newArticle.slug,
+        pageTemplate = newArticle.pageTemplate,
         comments = comments,
         priority = priority,
         started = false,
@@ -324,6 +325,7 @@ class ConverterService(using
           revisions = revisionMetas,
           responsible = responsible,
           slug = article.slug,
+          pageTemplate = article.pageTemplate,
           comments = article.comments.map(commonConverter.commentDomainToApi),
           priority = article.priority,
           started = article.started,
@@ -534,6 +536,7 @@ class ConverterService(using
         relatedContent = draft.relatedContent,
         revisionDate = draft.revisionMeta.getNextRevision.map(_.revisionDate),
         slug = draft.slug,
+        pageTemplate = draft.pageTemplate,
         disclaimer = draft.disclaimer,
         traits = draft.traits,
       )
@@ -760,6 +763,11 @@ class ConverterService(using
       revisionMeta = updatedRevision,
       responsible = responsible,
       slug = article.slug.orElse(toMergeInto.slug),
+      pageTemplate = article.pageTemplate match {
+        case Delete        => None
+        case UpdateWith(t) => Some(t)
+        case Missing       => toMergeInto.pageTemplate
+      },
       comments = updatedComments,
       priority = priority,
       started = toMergeInto.started,

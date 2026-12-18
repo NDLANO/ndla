@@ -17,7 +17,6 @@ import {
 } from "../../../components/NynorskTranslateProvider";
 import { PageSpinner } from "../../../components/PageSpinner";
 import { isNewArticleLanguage } from "../../../components/SlateEditor/IsNewArticleLanguageProvider";
-import { WideArticleEditorProvider } from "../../../components/WideArticleEditorProvider";
 import type { LocaleType } from "../../../interfaces";
 import { LocaleNavigate } from "../../../util/localePath";
 import { toEditArticle } from "../../../util/routeHelpers";
@@ -103,7 +102,7 @@ const EditFrontpageArticle = () => {
   const newLanguage = isNewArticleLanguage(selectedLanguage, article);
 
   return (
-    <WideArticleEditorProvider initialValue={false}>
+    <>
       <title>{`${article.title?.title} ${t("htmlTitles.titleTemplate")}`}</title>
       <FrontpageArticleForm
         articleLanguage={selectedLanguage}
@@ -113,7 +112,7 @@ const EditFrontpageArticle = () => {
         updateArticle={updateArticle}
         translatedFieldsToNN={translatedFields}
       />
-    </WideArticleEditorProvider>
+    </>
   );
 };
 

@@ -182,6 +182,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       revisionMeta = Seq.empty,
       responsible = None,
       slug = None,
+      pageTemplate = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -231,6 +232,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       revisionMeta = Seq.empty,
       responsible = None,
       slug = None,
+      pageTemplate = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -270,6 +272,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       revisionMeta = Seq.empty,
       responsible = None,
       slug = None,
+      pageTemplate = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -342,6 +345,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       revisionMeta = Seq.empty,
       responsible = None,
       slug = None,
+      pageTemplate = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -389,6 +393,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       revisionMeta = Seq.empty,
       responsible = None,
       slug = None,
+      pageTemplate = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -557,6 +562,33 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     res1.metaImage should be(Seq(ArticleMetaImage("2", "Hej", "nn")))
     res2.metaImage should be(Seq(ArticleMetaImage("2", "Hej", "nn"), ArticleMetaImage("1", "Hola", "nb")))
     res3.metaImage should be(beforeUpdate.metaImage)
+  }
+
+  test("toDomainArticle(UpdateArticle) should update pageTemplate correctly") {
+    val withTemplate    = TestData.sampleDomainArticle.copy(pageTemplate = Some(PageTemplate.Landing))
+    val withoutTemplate = TestData.sampleDomainArticle.copy(pageTemplate = None)
+
+    val Success(deleted) = service.toDomainArticle(
+      withTemplate,
+      TestData.sampleApiUpdateArticle.copy(pageTemplate = Delete),
+      TestData.userWithWriteAccess,
+    ): @unchecked
+
+    val Success(updated) = service.toDomainArticle(
+      withoutTemplate,
+      TestData.sampleApiUpdateArticle.copy(pageTemplate = UpdateWith(PageTemplate.Landing)),
+      TestData.userWithWriteAccess,
+    ): @unchecked
+
+    val Success(unchanged) = service.toDomainArticle(
+      withTemplate,
+      TestData.sampleApiUpdateArticle.copy(pageTemplate = Missing),
+      TestData.userWithWriteAccess,
+    ): @unchecked
+
+    deleted.pageTemplate should be(None)
+    updated.pageTemplate should be(Some(PageTemplate.Landing))
+    unchanged.pageTemplate should be(Some(PageTemplate.Landing))
   }
 
   test("toDomainArticle should clone files if existing files appear in new language") {
@@ -764,6 +796,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       revisionMeta = Seq.empty,
       responsible = None,
       slug = Some("kjempe-slug"),
+      pageTemplate = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -804,6 +837,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
         relatedContent = Seq.empty,
         revisionDate = None,
         slug = Some("kjempe-slug"),
+        pageTemplate = None,
         disclaimer = OptLanguageFields.withValue("articleDisclaimer", "nb"),
         traits = List.empty,
       )
