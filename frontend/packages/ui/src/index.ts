@@ -133,6 +133,7 @@ export type { QuoteSectionProps } from "./QuoteSection/QuoteSection";
 export { QuoteSectionEmbed } from "./QuoteSection/QuoteSectionEmbed";
 export { CallToActionSection } from "./CallToActionSection/CallToActionSection";
 export type { CallToActionSectionProps } from "./CallToActionSection/CallToActionSection";
+export { CallToActionSectionEmbed } from "./CallToActionSection/CallToActionSectionEmbed";
 
 export { Gloss } from "./Gloss/Gloss";
 export { GlossExample } from "./Gloss/GlossExample";
