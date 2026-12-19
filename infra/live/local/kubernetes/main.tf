@@ -111,6 +111,12 @@ module "platform" {
   dns_root_domain = local.dns_root_domain
 }
 
+variable "enable_monolith" {
+  description = "Run the backend apis as one monolith pod. Build its image first with `ndla deploy k3d-ndlalocal monolith`."
+  type        = bool
+  default     = false
+}
+
 module "kubernetes" {
   source          = "../../../catalog/modules/kubernetes"
   depends_on      = [module.platform]
@@ -124,6 +130,7 @@ module "kubernetes" {
   elasticsearch     = false
   enable_edlib      = false
   enable_mcp_server = true
+  enable_monolith   = var.enable_monolith
 
   kgateway = module.platform.kgateway
 

@@ -1,6 +1,6 @@
 module "deployment_image_api" {
   source                 = "./deployment"
-  count                  = local.deployment_count
+  count                  = var.enable_monolith ? 0 : local.deployment_count
   env_name               = var.env_name
   instrumentation_inject = "java"
 
@@ -41,16 +41,14 @@ resource "kubernetes_service_v1" "image_api" {
   }
 
   spec {
-    selector = {
-      name = local.component_names.image_api
-    }
+    selector = var.enable_monolith ? { component = local.monolith_component } : { name = local.component_names.image_api }
 
     type = "ClusterIP"
 
     port {
       name        = "http"
       port        = 80
-      target_port = "http"
+      target_port = var.enable_monolith ? tostring(local.monolith_ports[local.component_names.image_api]) : "http"
     }
   }
 }
