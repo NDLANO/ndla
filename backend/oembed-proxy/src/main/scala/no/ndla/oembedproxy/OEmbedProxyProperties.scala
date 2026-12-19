@@ -12,8 +12,6 @@ import no.ndla.common.auth.Permission
 import no.ndla.common.configuration.BaseProps
 import no.ndla.network.Domains
 
-import scala.util.Properties.{propOrElse, propOrNone}
-
 type Props = OEmbedProxyProperties
 
 class OEmbedProxyProperties extends BaseProps {

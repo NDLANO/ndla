@@ -23,22 +23,26 @@ class DBUtilityTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnviron
     dataSource.connectToDatabase()
 
     val schemaSql = SQLSyntax.createUnsafely(schemaName)
-    DB.autoCommit { implicit session =>
-      sql"""
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        sql"""
             create schema if not exists $schemaSql;
             create table if not exists test (id int primary key, data text);
             create table if not exists test_json (id int primary key, payload jsonb);""".execute()
-    }
+      }
   }
 
   override def beforeEach(): Unit = {
     super.beforeEach()
 
-    DB.autoCommit { implicit session =>
-      sql"""
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        sql"""
             delete from test;
             delete from test_json;""".execute()
-    }
+      }
   }
 
   test("rollbackOnFailure rolls back changes on Failure") {

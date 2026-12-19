@@ -32,7 +32,7 @@ class TapirHealthController(using errorHelpers: ErrorHelpers, errorHandling: Err
 
   protected def checkAppReadiness(): Either[String, String] = Right("Ready")
 
-  private def checkReadiness(): Either[String, String] = serverStatus.get().toOption match {
+  def checkReadiness(): Either[String, String] = serverStatus.get().toOption match {
     case Some(ServerStatus.Starting) => Left("Service is starting up")
     case Some(ServerStatus.Running)  => checkAppReadiness()
     case None                        => Left("Service status is unknown")

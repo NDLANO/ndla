@@ -11,8 +11,11 @@ package no.ndla.audioapi
 import no.ndla.common.Warmup
 import no.ndla.network.tapir.NdlaTapirMain
 
-class MainClass(val props: AudioApiProperties) extends NdlaTapirMain[ComponentRegistry] {
-  val componentRegistry = new ComponentRegistry(props)
+class MainClass(
+    val props: AudioApiProperties,
+    makeRegistry: AudioApiProperties => ComponentRegistry = new ComponentRegistry(_),
+) extends NdlaTapirMain[ComponentRegistry] {
+  val componentRegistry: ComponentRegistry = makeRegistry(props)
 
   private def warmupRequest = (path, params) => Warmup.warmupRequest(props.ApplicationPort, path, params)
   def warmup(): Unit        = {

@@ -16,8 +16,6 @@ import no.ndla.database.DatabaseProps
 import no.ndla.network.Domains
 import no.ndla.search.IndexName
 
-import scala.util.Properties.*
-
 type Props = ConceptApiProperties
 
 class ConceptApiProperties extends BaseProps with DatabaseProps with StrictLogging {

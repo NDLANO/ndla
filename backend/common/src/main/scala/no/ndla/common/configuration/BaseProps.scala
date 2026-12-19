@@ -14,10 +14,20 @@ import sttp.client4.UriContext
 import sttp.model.Uri
 
 import scala.collection.mutable
-import scala.util.Properties.{propOrElse, propOrNone}
-import scala.util.{Failure, Success, Try}
+import scala.util.{Failure, Properties, Success, Try}
 
 trait BaseProps extends StrictLogging {
+
+  /** Prefix that scopes a property to this application, e.g. `ARTICLE_API__` for article-api. A scoped property wins
+    * over the unscoped one, so applications sharing a JVM (see the monolith module) can be configured differently.
+    */
+  def propScope: String = s"${ApplicationName.toUpperCase.nn.replace('-', '_')}__"
+
+  protected def propOrNone(key: String): Option[String] = Properties
+    .propOrNone(s"$propScope$key")
+    .orElse(Properties.propOrNone(key))
+
+  protected def propOrElse(key: String, default: => String): String = propOrNone(key).getOrElse(default)
 
   /** Mutable variable to store state of properties, enables loading properties and crashing _optionally_ at startup.
     * Since applications can start with configurations that doesn't require all required properties (ex: generating

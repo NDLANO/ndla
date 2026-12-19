@@ -10,7 +10,7 @@ package no.ndla.frontpageapi.model.domain
 
 import io.circe.{Decoder, Encoder}
 import io.circe.generic.semiauto.*
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.frontpageapi.Props
 import scalikejdbc.*
 
@@ -31,7 +31,7 @@ object FrontPage {
 
 class DBFrontPage(using props: Props) {
 
-  object DBFrontPageData extends SQLSyntaxSupport[FrontPage] {
+  object DBFrontPageData extends NdlaSQLSyntaxSupport[FrontPage] {
     override def tableName                  = "mainfrontpage"
     override def schemaName: Option[String] = Some(props.MetaSchema)
 

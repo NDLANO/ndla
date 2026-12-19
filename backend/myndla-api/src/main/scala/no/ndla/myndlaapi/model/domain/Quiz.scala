@@ -13,7 +13,7 @@ import io.circe.{Decoder, Encoder}
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.{Description, Title}
 import no.ndla.language.Language.getSupportedLanguages
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
 import scalikejdbc.*
 
@@ -46,7 +46,7 @@ object Quiz {
   implicit val decoder: Decoder[Quiz] = deriveDecoder
 }
 
-class DBQuiz(using props: Props) extends SQLSyntaxSupport[Quiz] {
+class DBQuiz(using props: Props) extends NdlaSQLSyntaxSupport[Quiz] {
   override def tableName: String          = "quizzes"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 

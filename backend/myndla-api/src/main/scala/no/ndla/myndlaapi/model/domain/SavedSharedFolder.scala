@@ -10,7 +10,7 @@ package no.ndla.myndlaapi.model.domain
 
 import io.circe.{Decoder, Encoder}
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
-import no.ndla.database.Row
+import no.ndla.database.{NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
 import no.ndla.network.model.FeideID
 import scalikejdbc.*
@@ -34,7 +34,7 @@ object SavedSharedFolder {
   }
 }
 
-class DBSavedSharedFolder(using props: Props) extends SQLSyntaxSupport[SavedSharedFolder] {
+class DBSavedSharedFolder(using props: Props) extends NdlaSQLSyntaxSupport[SavedSharedFolder] {
   override def tableName: String          = "saved_shared_folder"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

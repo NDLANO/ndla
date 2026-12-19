@@ -21,7 +21,6 @@ class DataSource(hikariConfig: HikariConfig)(using props: DatabaseProps)
     logger.info(s"Connecting to database: ${this.getJdbcUrl}")
     val connectionPool = new DataSourceConnectionPool(this)
     ConnectionPool.add(props.ApplicationName, connectionPool)
-    ConnectionPool.singleton(connectionPool)
     SqlMetrics.install()
   }
 }

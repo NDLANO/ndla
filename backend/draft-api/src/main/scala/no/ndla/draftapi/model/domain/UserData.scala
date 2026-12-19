@@ -10,7 +10,7 @@ package no.ndla.draftapi.model.domain
 
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.draftapi.Props
 import no.ndla.draftapi.model.api.SavedSearchDTO
 import scalikejdbc.*
@@ -39,7 +39,7 @@ object UserData {
   } yield userData.copy(id = Some(id))
 }
 
-class DBUserData(using props: Props) extends SQLSyntaxSupport[UserData] {
+class DBUserData(using props: Props) extends NdlaSQLSyntaxSupport[UserData] {
   override def tableName: String          = "userdata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

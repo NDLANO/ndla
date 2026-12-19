@@ -16,8 +16,6 @@ import no.ndla.imageapi.model.domain.ImageContentType
 import no.ndla.network.Domains
 import no.ndla.search.IndexName
 
-import scala.util.Properties.*
-
 type Props = ImageApiProperties
 
 class ImageApiProperties extends BaseProps with DatabaseProps with StrictLogging {

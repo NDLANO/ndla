@@ -14,8 +14,6 @@ import no.ndla.database.DatabaseProps
 import no.ndla.network.Domains
 import no.ndla.network.clients.matomo.MatomoProps
 
-import scala.util.Properties.*
-
 type Props = FrontpageApiProperties
 
 class FrontpageApiProperties extends BaseProps with DatabaseProps with MatomoProps {
