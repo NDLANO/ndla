@@ -404,8 +404,8 @@ catalogs:
       specifier: 24.1.1
       version: 24.1.1
     open-graph-scraper:
-      specifier: ^6.14.0
-      version: 6.14.0
+      specifier: ^6.14.1
+      version: 6.14.1
     openapi-fetch:
       specifier: ^0.17.0
       version: 0.17.0
@@ -998,7 +998,7 @@ importers:
         version: 3.3.2
       open-graph-scraper:
         specifier: 'catalog:'
-        version: 6.14.0
+        version: 6.14.1
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
@@ -1230,7 +1230,7 @@ importers:
         version: 18.4.2
       open-graph-scraper:
         specifier: 'catalog:'
-        version: 6.14.0
+        version: 6.14.1
       openapi-fetch:
         specifier: 'catalog:'
         version: 0.17.0
@@ -9900,8 +9900,8 @@ packages:
     resolution: {integrity: sha512-VXJjc87FScF88uafS3JllDgvAm+c/Slfz06lorj2uAY34rlUu0Nt+v8wreiImcrgAjjIHp1rXpTDlLOGw29WwQ==}
     engines: {node: '>=18'}
 
-  open-graph-scraper@6.14.0:
-    resolution: {integrity: sha512-T9IIzx9zDAxEiRNh74Bu5+4WUYhDUs0jj438TkBYonMIRIABPf8ukoHsRlWdScdt73srGXHeeB3Alzk11AqELA==}
+  open-graph-scraper@6.14.1:
+    resolution: {integrity: sha512-sWQmrnCvN9OyVP5ttcFf/DJ2nyGilZLBZwZUm1RAecUGKzYpK/ozvDsm0DbX0HiNahZHZ74KE4U8mNafpbFfKQ==}
     engines: {node: '>=22.19.0'}
 
   openapi-fetch@0.17.0:
@@ -20613,7 +20613,7 @@ snapshots:
     dependencies:
       mimic-function: 5.0.1
 
-  open-graph-scraper@6.14.0:
+  open-graph-scraper@6.14.1:
     dependencies:
       chardet: 2.2.0
       cheerio: 1.2.0
