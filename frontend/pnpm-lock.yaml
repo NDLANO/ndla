@@ -1320,7 +1320,7 @@ importers:
   mcp-server:
     dependencies:
       '@modelcontextprotocol/node':
-        specifier: ^2.1.0
+        specifier: ^2.1.2
         version: 2.1.2(@modelcontextprotocol/server@2.5.0)
       '@modelcontextprotocol/server':
         specifier: ^2.5.0
