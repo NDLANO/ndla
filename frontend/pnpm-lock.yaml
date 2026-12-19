@@ -1347,7 +1347,7 @@ importers:
         specifier: ^8.7.6
         version: 8.7.6(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
       hono:
-        specifier: ^4.13.9
+        specifier: ^4.13.27
         version: 4.13.27
       lru-cache:
         specifier: 'catalog:'

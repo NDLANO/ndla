@@ -28,7 +28,7 @@
     "cors": "catalog:",
     "express": "catalog:",
     "express-rate-limit": "^8.7.6",
-    "hono": "^4.13.9",
+    "hono": "^4.13.27",
     "lru-cache": "catalog:",
     "openapi-fetch": "catalog:",
     "turndown": "^7.2.4",
