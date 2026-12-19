@@ -10,7 +10,12 @@ export { fetchArticle, fetchArticles } from "./articleApi";
 export { searchConcepts, fetchConcept } from "./conceptApi";
 export { fetchImageV3 } from "./imageApi";
 export { fetchFrontpage, fetchSubjectPage, fetchFilmFrontpage } from "./frontpageApi";
-export { fetchLearningpaths, fetchMyLearningpaths, fetchLearningpath } from "./learningpathApi";
+export {
+  fetchLearningpaths,
+  fetchMyLearningpaths,
+  fetchLearningpath,
+  fetchSavedLearningpathIds,
+} from "./learningpathApi";
 export { fetchOembed } from "./oembedApi";
 export { search, searchWithoutPagination } from "./searchApi";
 export {

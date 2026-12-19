@@ -352,6 +352,14 @@ export const typeDefs = gql`
     coverphoto: ImageMetaInformationV3
     madeAvailable: String
     isMyNDLAOwner: Boolean!
+    isSaved: Boolean!
+  }
+
+  type SavedLearningpathSearchResult {
+    totalCount: Int!
+    page: Int!
+    pageSize: Int!
+    results: [Learningpath!]!
   }
 
   type MyNdlaLearningpath implements BaseLearningpath {
@@ -1607,6 +1615,7 @@ export const typeDefs = gql`
     learningpath(pathId: String!): Learningpath
     myNdlaLearningpath(pathId: String!): MyNdlaLearningpath
     myLearningpaths(page: Int, pageSize: Int, sort: String): MyNdlaLearningpathSearchResult!
+    savedLearningpaths(page: Int, pageSize: Int): SavedLearningpathSearchResult!
     programmes: [ProgrammePage!]
     programme(path: String, contextId: String): ProgrammePage
     subjects(metadataFilterKey: String, metadataFilterValue: String, filterVisible: Boolean, ids: [String!]): [Subject!]
@@ -1787,6 +1796,8 @@ export const typeDefs = gql`
     ): MyNdlaLearningpathStep!
     deleteLearningpathStep(learningpathId: Int!, learningstepId: Int!): Boolean
     copyLearningpath(learningpathId: Int!, params: LearningpathCopyInput!): MyNdlaLearningpath!
+    saveLearningpath(learningpathId: Int!): Int!
+    unsaveLearningpath(learningpathId: Int!): Int!
     updateLearningpathStepSeqNo(learningpathId: Int!, learningpathStepId: Int!, seqNo: Int!): LearningpathSeqNo!
   }
 `;
