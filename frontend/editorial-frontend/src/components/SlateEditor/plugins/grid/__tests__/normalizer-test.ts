@@ -14,154 +14,102 @@ import { GRID_ELEMENT_TYPE, GRID_CELL_ELEMENT_TYPE } from "../types";
 
 const editor = createSlate({ plugins: frontpagePlugins });
 
-describe("normalizing grid tests", () => {
-  test("column of two should have only two cells", () => {
-    const editorValue: Descendant[] = [
-      {
-        type: SECTION_ELEMENT_TYPE,
-        children: [
-          { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-          {
-            type: GRID_ELEMENT_TYPE,
-            data: {
-              columns: "2",
-            },
-            children: [
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
-              },
-            ],
-          },
-          { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-        ],
-      },
-    ];
+const cell = (text: string) => ({
+  type: GRID_CELL_ELEMENT_TYPE,
+  data: {},
+  children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text }] }],
+});
 
-    const expectedValue: Descendant[] = [
-      {
-        type: SECTION_ELEMENT_TYPE,
-        id: anySlateElementId,
-        children: [
-          { type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] },
-          {
-            type: GRID_ELEMENT_TYPE,
-            id: anySlateElementId,
-            data: {
-              columns: "2",
-            },
-            children: [
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                id: anySlateElementId,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                id: anySlateElementId,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "a" }] }],
-              },
-            ],
-          },
-          { type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] },
-        ],
-      },
-    ];
+const expectedCell = (text: string) => ({
+  type: GRID_CELL_ELEMENT_TYPE,
+  id: anySlateElementId,
+  data: {},
+  children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text }] }],
+});
+
+const wrap = (grid: any): Descendant[] => [
+  {
+    type: SECTION_ELEMENT_TYPE,
+    children: [
+      { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+      grid,
+      { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
+    ],
+  } as Descendant,
+];
+
+const expectedWrap = (grid: any): Descendant[] => [
+  {
+    type: SECTION_ELEMENT_TYPE,
+    id: anySlateElementId,
+    children: [
+      { type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] },
+      { ...grid, id: anySlateElementId },
+      { type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] },
+    ],
+  } as Descendant,
+];
+
+describe("normalizing grid tests", () => {
+  test("grid with more cells than columns keeps all cells", () => {
+    const editorValue = wrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "2" },
+      children: [cell("a"), cell("b"), cell("c"), cell("d")],
+    });
+    const expectedValue = expectedWrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "2" },
+      children: [expectedCell("a"), expectedCell("b"), expectedCell("c"), expectedCell("d")],
+    });
 
     editor.reinitialize({ value: editorValue, shouldNormalize: true });
     expect(editor.children).toEqual(expectedValue);
   });
 
-  test("four cell column should have four cells", () => {
-    const editorValue: Descendant[] = [
-      {
-        type: SECTION_ELEMENT_TYPE,
-        children: [
-          { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-          {
-            type: GRID_ELEMENT_TYPE,
-            data: {
-              columns: "4",
-            },
-            children: [
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "a" }] }],
-              },
-            ],
-          },
-          { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-        ],
-      },
-    ];
+  test("grid with fewer cells than columns is left alone", () => {
+    const editorValue = wrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "4" },
+      children: [cell("a"), cell("b")],
+    });
+    const expectedValue = expectedWrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "4" },
+      children: [expectedCell("a"), expectedCell("b")],
+    });
 
-    const expectedValue: Descendant[] = [
-      {
-        type: SECTION_ELEMENT_TYPE,
-        id: anySlateElementId,
-        children: [
-          { type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] },
-          {
-            type: GRID_ELEMENT_TYPE,
-            id: anySlateElementId,
-            data: {
-              columns: "4",
-            },
-            children: [
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                id: anySlateElementId,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                id: anySlateElementId,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "a" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                id: anySlateElementId,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] }],
-              },
-              {
-                type: GRID_CELL_ELEMENT_TYPE,
-                id: anySlateElementId,
-                data: {},
-                children: [{ type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] }],
-              },
-            ],
-          },
-          { type: PARAGRAPH_ELEMENT_TYPE, id: anySlateElementId, children: [{ text: "" }] },
-        ],
-      },
-    ];
+    editor.reinitialize({ value: editorValue, shouldNormalize: true });
+    expect(editor.children).toEqual(expectedValue);
+  });
+
+  test("grid without cells gets one empty cell", () => {
+    const editorValue = wrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "2" },
+      children: [],
+    });
+    const expectedValue = expectedWrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "2" },
+      children: [expectedCell("")],
+    });
+
+    editor.reinitialize({ value: editorValue, shouldNormalize: true });
+    expect(editor.children).toEqual(expectedValue);
+  });
+
+  test("legacy 2x2 grid is converted to 2 columns", () => {
+    const editorValue = wrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "2x2" },
+      children: [cell("a"), cell("b"), cell("c"), cell("d")],
+    });
+    const expectedValue = expectedWrap({
+      type: GRID_ELEMENT_TYPE,
+      data: { columns: "2" },
+      children: [expectedCell("a"), expectedCell("b"), expectedCell("c"), expectedCell("d")],
+    });
 
     editor.reinitialize({ value: editorValue, shouldNormalize: true });
     expect(editor.children).toEqual(expectedValue);

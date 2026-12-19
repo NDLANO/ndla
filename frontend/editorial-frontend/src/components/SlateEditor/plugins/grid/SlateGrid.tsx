@@ -7,7 +7,7 @@
  */
 
 import { Portal } from "@ark-ui/react/portal";
-import { PencilFill } from "@ndla/icons";
+import { AddLine, PencilFill } from "@ndla/icons";
 import {
   DialogBody,
   DialogContent,
@@ -20,14 +20,15 @@ import {
 import { styled } from "@ndla/styled-system/jsx";
 import { EmbedWrapper, Grid } from "@ndla/ui";
 import { useTranslation } from "react-i18next";
-import type { Editor } from "slate";
-import type { RenderElementProps } from "slate-react";
+import { type Editor, Transforms } from "slate";
+import { ReactEditor, type RenderElementProps } from "slate-react";
 import DeleteButton from "../../../DeleteButton";
 import { DialogCloseButton } from "../../../DialogCloseButton";
 import { useEditableElement } from "../../utils/useEditableElement";
 import { GridProvider } from "./GridContext";
 import GridForm from "./GridForm";
 import type { GridElement } from "./types";
+import { defaultGridCellBlock } from "./utils";
 
 interface Props extends RenderElementProps {
   element: GridElement;
@@ -48,11 +49,43 @@ export const SlateGrid = ({ element, editor, children, attributes }: Props) => {
   const { t } = useTranslation();
   const { handleRemove, handleSave, handleEditingChange, dialogProps } = useEditableElement(element, editor);
 
+  const onSave = (data: GridElement["data"]) => {
+    const missingCells = Number(data.columns) - element.children.length;
+    if (missingCells > 0) {
+      const path = ReactEditor.findPath(editor, element);
+      Transforms.insertNodes(
+        editor,
+        Array.from({ length: missingCells }, () => defaultGridCellBlock()),
+        { at: path.concat(element.children.length) },
+      );
+    }
+    handleSave({ data });
+  };
+
+  const onAddCell = () => {
+    const path = ReactEditor.findPath(editor, element);
+    const newCellPath = path.concat(element.children.length);
+    Transforms.insertNodes(editor, defaultGridCellBlock(), { at: newCellPath });
+    Transforms.select(editor, editor.start(newCellPath));
+    ReactEditor.focus(editor);
+  };
+
   return (
     <DialogRoot size="small" {...dialogProps}>
       <EmbedWrapper>
         <ButtonContainer>
           <DeleteButton aria-label={t("delete")} data-testid="remove-grid" onClick={handleRemove} />
+          <IconButton
+            variant="tertiary"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onAddCell}
+            aria-label={t("gridCellForm.add")}
+            title={t("gridCellForm.add")}
+            data-testid="add-grid-cell-button"
+            size="small"
+          >
+            <AddLine />
+          </IconButton>
           <DialogTrigger asChild>
             <IconButton
               variant="tertiary"
@@ -71,11 +104,7 @@ export const SlateGrid = ({ element, editor, children, attributes }: Props) => {
                 <DialogCloseButton />
               </DialogHeader>
               <DialogBody>
-                <GridForm
-                  onCancel={() => handleEditingChange(false)}
-                  initialData={element.data}
-                  onSave={(data) => handleSave({ data })}
-                />
+                <GridForm onCancel={() => handleEditingChange(false)} initialData={element.data} onSave={onSave} />
               </DialogBody>
             </DialogContent>
           </Portal>

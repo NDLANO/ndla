@@ -757,7 +757,9 @@ const translations = {
     unsetSticky: "Unlock content from adjacent grid cell",
   },
   gridCellForm: {
+    add: "Add grid cell",
     edit: "Edit grid cell",
+    delete: "Delete grid cell",
   },
   pitchForm: {
     title: "Edit pitch",
