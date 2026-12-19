@@ -1,7 +1,7 @@
 locals {
   goldilocks_repository = "https://charts.fairwinds.com/stable"
   # renovate: datasource=helm depName=goldilocks registryUrl=https://charts.fairwinds.com/stable
-  goldilocks_version = "11.3.2"
+  goldilocks_version = "11.3.3"
   goldilocks_values = [{
     name  = "vpa.enabled"
     value = "true"
