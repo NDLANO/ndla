@@ -27,7 +27,7 @@
     "cheerio": "catalog:",
     "cors": "catalog:",
     "express": "catalog:",
-    "express-rate-limit": "^8.7.0",
+    "express-rate-limit": "^8.7.6",
     "hono": "^4.13.9",
     "lru-cache": "catalog:",
     "openapi-fetch": "catalog:",
