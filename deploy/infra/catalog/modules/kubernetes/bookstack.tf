@@ -6,7 +6,7 @@ locals {
   persistent_volume_id = try(local.environment.bookstack-data.bookstack_persistent_volume[0], null)
 
   # renovate: datasource=docker depName=lscr.io/linuxserver/bookstack versioning=regex:^version-v(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$
-  bookstack_upstream_tag = "version-v26.12"
+  bookstack_upstream_tag = "version-v26.12.1"
 
   META_PASSWORD    = try(local.environment.bookstack-data.database[0].password, null)
   META_PORT        = try(local.environment.bookstack-data.database[0].port, null)
