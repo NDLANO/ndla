@@ -13,12 +13,28 @@ import no.ndla.common.implicits.toOption
 import no.ndla.common.model.api.CommaSeparatedList.*
 import no.ndla.common.model.api.LanguageCode
 import no.ndla.common.model.domain.AiGenerated
-import no.ndla.imageapi.controller.multipart.{CopyMetaDataAndFileForm, MetaDataAndFileForm, UpdateMetaDataAndFileForm}
+import no.ndla.common.implicits.toTry
+import no.ndla.common.errors.ValidationException
+import no.ndla.imageapi.controller.multipart.{
+  CopyMetaDataAndFileForm,
+  MetaDataAndFileWithOriginalsForm,
+  UpdateMetaDataAndFileWithOriginalsForm,
+}
+import no.ndla.imageapi.model.ImageNotFoundException
 import no.ndla.imageapi.model.api.*
-import no.ndla.imageapi.model.domain.{ImageContentType, ImageSearchField, ModelReleasedStatus, SearchSettings, Sort}
+import no.ndla.imageapi.model.domain.{
+  ImageContentType,
+  ImageSearchField,
+  ImageStream,
+  ModelReleasedStatus,
+  OriginalImageFile,
+  ProcessableImage,
+  SearchSettings,
+  Sort,
+}
 import no.ndla.imageapi.repository.ImageRepository
 import no.ndla.imageapi.service.search.{ImageSearchService, SearchConverterService}
-import no.ndla.imageapi.service.{ConverterService, ReadService, WriteService}
+import no.ndla.imageapi.service.{ConverterService, ImageConverter, ImageStorageService, ReadService, WriteService}
 import no.ndla.imageapi.Props
 import no.ndla.language.Language
 import no.ndla.network.tapir.NoNullJsonPrinter.*
@@ -30,6 +46,7 @@ import sttp.tapir.*
 import sttp.tapir.generic.auto.*
 import sttp.tapir.server.ServerEndpoint
 
+import java.util.UUID
 import scala.util.{Failure, Success, Try}
 
 class ImageControllerV3(using
@@ -43,6 +60,8 @@ class ImageControllerV3(using
     errorHelpers: ErrorHelpers,
     errorHandling: ErrorHandling,
     ndlaAuth: NdlaAuth,
+    imageStorage: ImageStorageService,
+    imageConverter: ImageConverter,
 ) extends TapirController
     with BaseImageController {
   import errorHelpers.*
@@ -355,27 +374,31 @@ class ImageControllerV3(using
   def newImageV3: ServerEndpoint[Any, Eff] = endpoint
     .post
     .summary("Upload a new image with meta information.")
-    .description("Upload a new image file with meta data.")
+    .description(
+      "Upload a new image file with meta data. Original versions of the image can be uploaded as `originalFiles` parts."
+    )
     .out(jsonBody[ImageMetaInformationV3DTO])
     .in {
       import scala.language.unsafeNulls
-      multipartBody[MetaDataAndFileForm]
+      multipartBody[MetaDataAndFileWithOriginalsForm]
     }
     .errorOut(errorOutputsFor(400))
     .requirePermission(IMAGE_API_WRITE)
     .serverLogicPure(user =>
       formData =>
         doWithStream(formData.file) { uploadedFile =>
-          writeService
-            .storeNewImage(formData.metadata.body, uploadedFile, user)
-            .map { storedImage =>
-              converterService.asApiImageMetaInformationV3(
-                storedImage,
-                Some(formData.metadata.body.language),
-                Some(user),
-              )
-            }
-        }.flatten.handleErrorsOrOk
+          doWithStreams(formData.originalFiles) { originalFiles =>
+            writeService
+              .storeNewImage(formData.metadata.body, uploadedFile, originalFiles, user)
+              .flatMap { storedImage =>
+                converterService.asApiImageMetaInformationV3(
+                  storedImage,
+                  Some(formData.metadata.body.language),
+                  Some(user),
+                )
+              }
+          }
+        }.handleErrorsOrOk
     )
 
   def deleteImageV3: ServerEndpoint[Any, Eff] = endpoint
@@ -412,21 +435,68 @@ class ImageControllerV3(using
   def editImageV3: ServerEndpoint[Any, Eff] = endpoint
     .patch
     .summary("Update an existing image with meta information.")
-    .description("Updates an existing image with meta data.")
+    .description(
+      "Updates an existing image with meta data. New original versions of the image can be uploaded as `originalFiles` parts."
+    )
     .in(pathImageId)
     .out(jsonBody[ImageMetaInformationV3DTO])
     .in {
       import scala.language.unsafeNulls
-      multipartBody[UpdateMetaDataAndFileForm]
+      multipartBody[UpdateMetaDataAndFileWithOriginalsForm]
     }
     .errorOut(errorOutputsFor(400, 401, 403))
     .requirePermission(IMAGE_API_WRITE)
     .serverLogicPure { user => input =>
       val (imageId, formData) = input
       doWithMaybeStream(formData.file) { uploadedFile =>
-        writeService.updateImageV3(imageId, formData.metadata.body, uploadedFile, user)
+        doWithStreams(formData.originalFiles) { originalFiles =>
+          writeService.updateImageV3(imageId, formData.metadata.body, uploadedFile, originalFiles, user)
+        }
       }.handleErrorsOrOk
     }
+
+  def getOriginalFile: ServerEndpoint[Any, Eff] = endpoint
+    .get
+    .summary("Fetch an original file of an image.")
+    .description("Fetches an original version of the image file. Only available to editors.")
+    .in(pathImageId / "originals" / pathOriginalFileId)
+    .in(query[Option[Int]]("width").description("Scale the file down to this width in pixels, e.g. for previews."))
+    .out(ImageResponse.privateEndpointOutput)
+    .errorOut(errorOutputsFor(400, 401, 403, 404))
+    .requirePermission(IMAGE_API_WRITE)
+    .serverLogicPure { _ =>
+      { case (imageId, fileId, width) =>
+        getOriginalFileResponse(imageId, fileId, width).handleErrorsOrOk
+      }
+    }
+
+  private def getOriginalFileResponse(imageId: Long, fileId: UUID, width: Option[Int]): Try[ImageResponse] = for {
+    image        <- imageRepository.withId(imageId)
+    originalFile <- image
+      .flatMap(_.originalFiles.find(_.id == fileId))
+      .toTry(ImageNotFoundException(s"Original file with id $fileId was not found for image with id $imageId"))
+    stream   <- width.traverse(resizedWidth(originalFile, _))
+    response <- stream match {
+      case Some(stream) =>
+        Success(ImageResponse(stream.stream, stream.contentType.toString, stream.contentLength.toString, None))
+      case None => imageStorage
+          .getRaw(originalFile.bucketKey)
+          .map(s3Object => ImageResponse(s3Object.stream, s3Object.contentType, s3Object.contentLength.toString, None))
+    }
+  } yield response
+
+  private def resizedWidth(originalFile: OriginalImageFile, width: Int): Try[ImageStream] = {
+    if (width < 1) return Failure(ValidationException("width", "Width must be a positive number."))
+    imageStorage
+      .get(originalFile.bucketKey)
+      .flatMap {
+        case stream: ImageStream.Processable => ProcessableImage
+            .fromStream(stream)
+            .flatMap(imageConverter.resizeWidth(_, width))
+            .flatMap(_.toProcessableImageStream)
+        case stream => Success(stream)
+      }
+  }
 
   def getTagsSearchableV3: ServerEndpoint[Any, Eff] = endpoint
     .get
@@ -503,6 +573,7 @@ class ImageControllerV3(using
     deleteImageV3,
     deleteLanguageV3,
     editImageV3,
+    getOriginalFile,
     copyImageMeta,
     getUserIds,
   )

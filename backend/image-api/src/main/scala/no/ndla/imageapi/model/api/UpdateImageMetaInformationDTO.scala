@@ -35,6 +35,12 @@ case class UpdateImageMetaInformationDTO(
     inactive: Option[Boolean],
     @description("Describes whether the image is AI generated")
     aiGenerated: Option[AiGenerated],
+    @description(
+      "The existing original files to keep, with their notes. Files left out are deleted. Leave out to keep all"
+    )
+    originalFiles: Option[Seq[UpdateOriginalImageFileDTO]],
+    @description("Notes for the uploaded `originalFiles` file parts, in the same order. Leave out if no notes")
+    newOriginalFiles: Option[Seq[NewOriginalImageFileDTO]],
 )
 
 object UpdateImageMetaInformationDTO {

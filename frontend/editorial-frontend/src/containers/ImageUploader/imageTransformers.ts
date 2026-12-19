@@ -14,9 +14,11 @@ import type {
   LicenseDTO,
   AiGenerated,
   ModelReleasedStatus,
+  OriginalImageFileDTO,
 } from "@ndla/types-backend/image-api";
 import type { Descendant } from "slate";
 import type { RulesType } from "../../components/formikValidationSchema";
+import type { NewOriginalImageFile, OriginalImageFilesUpdate } from "../../modules/image/imageApi";
 import { editorValueToPlainText, plainTextToEditorValue } from "../../util/articleContentConverter";
 
 export const imageRules: RulesType<ImageFormikType, ImageMetaInformationV3DTO> = {
@@ -68,6 +70,10 @@ export const imageRules: RulesType<ImageFormikType, ImageMetaInformationV3DTO> =
   },
 };
 
+export type OriginalFileFormValue =
+  | { type: "existing"; key: string; original: OriginalImageFileDTO; note: string }
+  | { type: "new"; key: string; file: File; note: string };
+
 export interface ImageFormikType {
   id?: number;
   supportedLanguages: string[];
@@ -87,6 +93,7 @@ export interface ImageFormikType {
   modelReleased: ModelReleasedStatus;
   inactive: boolean;
   aiGenerated?: AiGenerated;
+  originalFiles: OriginalFileFormValue[];
 }
 
 export const imageApiTypeToFormType = (
@@ -111,7 +118,33 @@ export const imageApiTypeToFormType = (
     modelReleased: image?.modelRelease ?? "not-set",
     inactive: image?.inactive ?? false,
     aiGenerated: image?.aiGenerated,
+    originalFiles:
+      image?.originalFiles?.map((original) => ({
+        type: "existing",
+        key: original.id,
+        original,
+        note: original.note ?? "",
+      })) ?? [],
   };
+};
+
+const noteOrUndefined = (note: string) => note.trim() || undefined;
+
+export const newOriginalFiles = (values: OriginalFileFormValue[]): NewOriginalImageFile[] =>
+  values.flatMap((value) => (value.type === "new" ? [{ file: value.file, note: noteOrUndefined(value.note) }] : []));
+
+/** Only lists the existing original files to keep if the editor removed one or changed a note. */
+export const originalFilesUpdate = (
+  values: OriginalFileFormValue[],
+  existing: OriginalImageFileDTO[] | undefined,
+): OriginalImageFilesUpdate => {
+  const keep = values.flatMap((value) =>
+    value.type === "existing" ? [{ id: value.original.id, note: noteOrUndefined(value.note) }] : [],
+  );
+  const unchanged =
+    keep.length === (existing?.length ?? 0) &&
+    keep.every((kept) => existing?.some((original) => original.id === kept.id && original.note === kept.note));
+  return { keep: unchanged ? undefined : keep, added: newOriginalFiles(values) };
 };
 
 export const imageFormTypeToApiType = (

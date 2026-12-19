@@ -14,7 +14,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ImageSearch } from "../../components/ImageSearch";
 import { MetaImagePicker } from "../../components/MetaImagePicker";
-import { postImage, fetchImage } from "../../modules/image/imageApi";
+import { type OriginalImageFilesUpdate, postImage, fetchImage } from "../../modules/image/imageApi";
 import ImageForm from "../ImageUploader/components/ImageForm";
 import MetaImageField from "./components/MetaImageField";
 
@@ -80,11 +80,12 @@ const MetaImageSearch = ({
   const onCreateImage = async (
     image: NewImageMetaInformationV2DTO,
     file: string | Blob | undefined,
+    originalFiles: OriginalImageFilesUpdate,
     close: VoidFunction,
   ) => {
     let apiImage: ImageMetaInformationV3DTO;
     if (file instanceof Blob) {
-      apiImage = await postImage(image, file);
+      apiImage = await postImage(image, file, originalFiles.added);
     } else {
       throw new Error("Invalid state when creating / updating image");
     }
@@ -112,7 +113,7 @@ const MetaImageSearch = ({
           <ImageForm
             language={i18n.language}
             inDialog
-            onSubmitFunc={(image, blob) => onCreateImage(image, blob, close)}
+            onSubmitFunc={(image, blob, originalFiles) => onCreateImage(image, blob, originalFiles, close)}
             closeDialog={close}
             translatedFieldsToNN={[]}
           />

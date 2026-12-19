@@ -8,7 +8,7 @@
 
 package no.ndla.imageapi.model.domain
 
-import io.circe.{Decoder, Encoder}
+import io.circe.{Decoder, Encoder, Json}
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.{AiGenerated, Tag}
@@ -35,12 +35,22 @@ case class ImageMetaInformation(
     editorNotes: Seq[EditorNote],
     inactive: Boolean,
     aiGenerated: Option[AiGenerated],
+    originalFiles: Seq[OriginalImageFile],
 )
 
 object ImageMetaInformation {
 
   implicit val encoder: Encoder[ImageMetaInformation] = deriveEncoder[ImageMetaInformation]
-  implicit val decoder: Decoder[ImageMetaInformation] = deriveDecoder[ImageMetaInformation]
+
+  // Rows and search documents written before `originalFiles` existed do not have the field.
+  implicit val decoder: Decoder[ImageMetaInformation] = deriveDecoder[ImageMetaInformation].prepare(
+    _.withFocus(
+      _.mapObject(obj =>
+        if (obj.contains("originalFiles")) obj
+        else obj.add("originalFiles", Json.arr())
+      )
+    )
+  )
 
   def fromResultSet(im: SyntaxProvider[ImageMetaInformation])(row: Row): Try[ImageMetaInformation] =
     fromResultSet(im.resultName)(row)
