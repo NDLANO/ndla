@@ -26,7 +26,7 @@ import no.ndla.learningpathapi.service.*
 import no.ndla.learningpathapi.service.search.{SearchConverterServiceComponent, SearchIndexService, SearchService}
 import no.ndla.learningpathapi.validation.*
 import no.ndla.network.NdlaClient
-import no.ndla.network.clients.MyNDLAApiClient
+import no.ndla.network.clients.{HttpMyNDLAApiClient, MyNDLAApiClient}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.auth.{CombinedAuth, FeideAuth, NdlaAuth}
 import no.ndla.network.tapir.*
@@ -53,13 +53,13 @@ class ComponentRegistry(properties: LearningpathApiProperties) extends TapirAppl
   given errorHelpers: ErrorHelpers                          = new ErrorHelpers
   given errorHandling: ErrorHandling                        = new ControllerErrorHandling
   implicit lazy val taxonomyApiClient: TaxonomyApiClient    = new TaxonomyApiClient
-  implicit lazy val myndlaApiClient: MyNDLAApiClient        = new MyNDLAApiClient
+  implicit lazy val myndlaApiClient: MyNDLAApiClient        = new HttpMyNDLAApiClient
   implicit val jwsKeySelectorFactory: JwsKeySelectorFactory = DefaultJwsKeySelectorFactory
   implicit lazy val ndlaAuth: NdlaAuth                      = NdlaAuth()
   implicit lazy val feideAuth: FeideAuth                    = FeideAuth()
   implicit lazy val combinedAuth: CombinedAuth              = CombinedAuth()
-  given searchApiClient: SearchApiClient                    = new SearchApiClient
-  given oembedProxyClient: OembedProxyClient                = new OembedProxyClient
+  implicit lazy val searchApiClient: SearchApiClient        = new HttpSearchApiClient
+  implicit lazy val oembedProxyClient: OembedProxyClient    = new HttpOembedProxyClient
 
   given learningPathRepository: LearningPathRepository          = new LearningPathRepository
   given languageValidator: LanguageValidator                    = new LanguageValidator

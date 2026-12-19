@@ -21,7 +21,7 @@ import no.ndla.common.brightcove.NdlaBrightcoveClient
 import no.ndla.common.job.StandaloneJob
 import no.ndla.database.{DBMigrator, DBUtility, DataSource}
 import no.ndla.network.NdlaClient
-import no.ndla.network.clients.MyNDLAApiClient
+import no.ndla.network.clients.{HttpMyNDLAApiClient, MyNDLAApiClient}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.*
 import no.ndla.network.tapir.auth.NdlaAuth
@@ -49,7 +49,7 @@ class ComponentRegistry(properties: AudioApiProperties) extends TapirApplication
   given seriesRepository: SeriesRepository = new SeriesRepository
 
   given ndlaClient: NdlaClient                       = new NdlaClient
-  given myndlaApiClient: MyNDLAApiClient             = new MyNDLAApiClient
+  implicit lazy val myndlaApiClient: MyNDLAApiClient = new HttpMyNDLAApiClient
   given jwsKeySelectorFactory: JwsKeySelectorFactory = DefaultJwsKeySelectorFactory
   given ndlaAuth: NdlaAuth                           = NdlaAuth()
 

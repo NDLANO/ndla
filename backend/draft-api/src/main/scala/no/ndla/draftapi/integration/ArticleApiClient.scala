@@ -37,7 +37,62 @@ import scala.concurrent.duration.{Duration, DurationInt}
 import scala.util.{Failure, Try}
 import common.getNextRevision
 
-class ArticleApiClient(ArticleBaseUrl: String)(using ndlaClient: NdlaClient, converterService: ConverterService) {
+/** Client for article-api's internal endpoints. Each abstract method is one endpoint, so it can be called over HTTP or
+  * in-process; what draft-api does with the responses is shared.
+  */
+trait ArticleApiClient(using converterService: ConverterService) {
+
+  /** `PATCH intern/partial-publish/{id}` */
+  def partialPublishArticle(id: Long, article: PartialPublishArticleDTO, user: TokenUser): Try[Long]
+
+  /** `POST intern/article/{id}` */
+  protected def postArticle(
+      id: Long,
+      article: common.article.Article,
+      useSoftValidation: Boolean,
+      user: TokenUser,
+  ): Try[common.article.Article]
+
+  /** `POST intern/article/{id}/unpublish/` */
+  protected def postUnpublishArticle(id: Long, user: TokenUser): Try[ContentIdDTO]
+
+  /** `DELETE intern/article/{id}/` */
+  def deleteArticle(id: Long, user: TokenUser): Try[ContentIdDTO]
+
+  /** `POST intern/validate/article` */
+  protected def postValidateArticle(
+      article: common.article.Article,
+      importValidate: Boolean,
+      user: Option[TokenUser],
+  ): Try[common.article.Article]
+
+  /** `PATCH intern/partial-publish` */
+  def bulkPartialPublishArticles(ids: Map[Long, PartialPublishArticleDTO], user: TokenUser): Try[Unit]
+
+  def updateArticle(id: Long, draft: Draft, useSoftValidation: Boolean, user: TokenUser): Try[Draft] = for {
+    converted <- converterService.toArticleApiArticle(draft, false)
+    _         <- postArticle(id, converted, useSoftValidation, user)
+  } yield draft
+
+  def unpublishArticle(article: Draft, user: TokenUser): Try[Draft] =
+    postUnpublishArticle(article.id.get, user).map(_ => article)
+
+  def validateArticle(
+      article: common.article.Article,
+      importValidate: Boolean,
+      user: Option[TokenUser],
+  ): Try[common.article.Article] = {
+    postValidateArticle(article, importValidate, user) match {
+      case Failure(ex: HttpRequestException) =>
+        val validationError = CirceUtil.unsafeParseAs[ArticleApiValidationErrorDTO](ex.httpResponse.body)
+        Failure(new ValidationException("Failed to validate article in article-api", validationError.messages))
+      case x => x
+    }
+  }
+}
+
+class HttpArticleApiClient(ArticleBaseUrl: String)(using ndlaClient: NdlaClient, converterService: ConverterService)
+    extends ArticleApiClient {
   def this()(using ndlaClient: NdlaClient, converterService: ConverterService, props: Props) =
     this(s"http://${props.ArticleApiHost}")
 
@@ -45,52 +100,45 @@ class ArticleApiClient(ArticleBaseUrl: String)(using ndlaClient: NdlaClient, con
   private val deleteTimeout    = 10.seconds
   private val timeout          = 15.seconds
 
-  def partialPublishArticle(id: Long, article: PartialPublishArticleDTO, user: TokenUser): Try[Long] = {
+  override def partialPublishArticle(id: Long, article: PartialPublishArticleDTO, user: TokenUser): Try[Long] = {
     patchWithData[ArticleApiId, PartialPublishArticleDTO](s"$InternalEndpoint/partial-publish/$id", article, Some(user))
       .map(res => res.id)
   }
 
-  def updateArticle(id: Long, draft: Draft, useSoftValidation: Boolean, user: TokenUser): Try[Draft] = {
+  override protected def postArticle(
+      id: Long,
+      article: common.article.Article,
+      useSoftValidation: Boolean,
+      user: TokenUser,
+  ): Try[common.article.Article] = {
     val params = Seq("use-import-validation" -> false.toString, "use-soft-validation" -> useSoftValidation.toString)
-    for {
-      converted <- converterService.toArticleApiArticle(draft, false)
-      _         <- postWithData[common.article.Article, common.article.Article](
-        s"$InternalEndpoint/article/$id",
-        converted,
-        Some(user),
-        params*
-      )
-    } yield draft
+    postWithData[common.article.Article, common.article.Article](
+      s"$InternalEndpoint/article/$id",
+      article,
+      Some(user),
+      params*
+    )
   }
 
-  def unpublishArticle(article: Draft, user: TokenUser): Try[Draft] = {
-    val id = article.id.get
-    post[ContentIdDTO](s"$InternalEndpoint/article/$id/unpublish/", Some(user)).map(_ => article)
-  }
+  override protected def postUnpublishArticle(id: Long, user: TokenUser): Try[ContentIdDTO] =
+    post[ContentIdDTO](s"$InternalEndpoint/article/$id/unpublish/", Some(user))
 
-  def deleteArticle(id: Long, user: TokenUser): Try[ContentIdDTO] = {
+  override def deleteArticle(id: Long, user: TokenUser): Try[ContentIdDTO] = {
     delete[ContentIdDTO](s"$InternalEndpoint/article/$id/", Some(user))
   }
 
-  def validateArticle(
+  override protected def postValidateArticle(
       article: common.article.Article,
       importValidate: Boolean,
       user: Option[TokenUser],
-  ): Try[common.article.Article] = {
-    postWithData[common.article.Article, common.article.Article](
-      s"$InternalEndpoint/validate/article",
-      article,
-      user,
-      ("import_validate", importValidate.toString),
-    ) match {
-      case Failure(ex: HttpRequestException) =>
-        val validationError = CirceUtil.unsafeParseAs[ArticleApiValidationErrorDTO](ex.httpResponse.body)
-        Failure(new ValidationException("Failed to validate article in article-api", validationError.messages))
-      case x => x
-    }
-  }
+  ): Try[common.article.Article] = postWithData[common.article.Article, common.article.Article](
+    s"$InternalEndpoint/validate/article",
+    article,
+    user,
+    ("import_validate", importValidate.toString),
+  )
 
-  def bulkPartialPublishArticles(ids: Map[Long, PartialPublishArticleDTO], user: TokenUser): Try[Unit] = {
+  override def bulkPartialPublishArticles(ids: Map[Long, PartialPublishArticleDTO], user: TokenUser): Try[Unit] = {
     val articles = PartialPublishArticlesBulkDTO(idTo = ids)
     patchWithDataRaw[PartialPublishArticlesBulkDTO](
       s"$InternalEndpoint/partial-publish",

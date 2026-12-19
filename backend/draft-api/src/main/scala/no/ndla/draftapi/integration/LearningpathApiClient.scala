@@ -18,10 +18,16 @@ import sttp.client4.quick.*
 
 import scala.util.Try
 
-class LearningpathApiClient(using ndlaClient: NdlaClient, props: Props) {
+trait LearningpathApiClient {
+
+  /** `GET learningpath-api/v2/learningpaths/contains-article/{id}` */
+  def getLearningpathsWithId(articleId: Long, user: TokenUser): Try[Seq[LearningPath]]
+}
+
+class HttpLearningpathApiClient(using ndlaClient: NdlaClient, props: Props) extends LearningpathApiClient {
   private val Endpoint = s"http://${props.LearningpathApiHost}/learningpath-api/v2/learningpaths"
 
-  def getLearningpathsWithId(articleId: Long, user: TokenUser): Try[Seq[LearningPath]] = {
+  override def getLearningpathsWithId(articleId: Long, user: TokenUser): Try[Seq[LearningPath]] = {
     get[Seq[LearningPath]](s"$Endpoint/contains-article/$articleId", user)
   }
 

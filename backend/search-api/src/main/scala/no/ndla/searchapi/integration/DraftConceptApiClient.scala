@@ -12,9 +12,12 @@ import no.ndla.common.model.domain.concept.Concept
 import no.ndla.network.NdlaClient
 import no.ndla.searchapi.Props
 
-class DraftConceptApiClient(val baseUrl: String)(using ndlaClient: NdlaClient, props: Props)
-    extends SearchApiClient[Concept] {
-  override val searchPath     = "concept-api/v1/drafts"
-  override val name           = "concepts"
-  override val dumpDomainPath = "intern/dump/draft-concept"
+trait DraftConceptApiClient extends SearchApiClient[Concept] {
+  override val name = "concepts"
+}
+
+class HttpDraftConceptApiClient(val baseUrl: String)(using ndlaClient: NdlaClient, props: Props)
+    extends DraftConceptApiClient,
+      HttpSearchApiClient[Concept] {
+  override def dumpDomainPath: String = "intern/dump/draft-concept"
 }
