@@ -168,11 +168,6 @@ class ComponentInfo:
             )
 
     @property
-    def docker_compose_file(self) -> str:
-        environment_dir = os.path.join(settings.environments_path, self._environment)
-        return os.path.join(environment_dir, f"{self._component}.yml")
-
-    @property
     def all_compose_file(self) -> str:
         return local_docker_config_file.decrypted_path
 

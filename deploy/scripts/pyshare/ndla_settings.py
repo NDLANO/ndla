@@ -34,10 +34,6 @@ aws_accounts: dict[str, str] = {
     "test": get_env("TEST_AWS_ACCOUNT_ID"),
 }
 
-environments_path = os.path.join(ndla_deploy_path, "environments")
-if not os.path.exists(environments_path):
-    os.makedirs(environments_path)
-
 config_path = os.path.join(ndla_deploy_path, "config")
 secrets_path = os.path.join(config_path, "secrets")
 local_docker_config_file_path = os.path.join(config_path, "docker/local/all.yml")

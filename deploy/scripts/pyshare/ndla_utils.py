@@ -95,10 +95,6 @@ def env_folders(include_local: bool = False) -> list[str]:
     return envs
 
 
-def environment_state_path(environment: str) -> str:
-    return os.path.join(settings.environments_path, environment)
-
-
 def get_all_local_components() -> list[str]:
     components_config = local_docker_config_file.yaml_content
     return list(components_config["services"].keys())
