@@ -1,4 +1,4 @@
-FROM jdxcode/mise:2026.12.9@sha256:043011abd1cfdbcab5e657f625b3ec3867b694a0ebe15da9a140e80ab84b0f9c AS mise
+FROM jdxcode/mise:2026.12.12@sha256:3119e488a7f5f3b7eee6d31dda8ce7f78709bdc3c84c17619ee8c9dbcc59cd3e AS mise
 FROM frontend-base
 
 RUN apt-get update \
