@@ -102,7 +102,7 @@
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/express": "catalog:",
-    "@types/express-serve-static-core": "^5.1.4",
+    "@types/express-serve-static-core": "^5.1.5",
     "@types/is-hotkey": "catalog:",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "catalog:",
