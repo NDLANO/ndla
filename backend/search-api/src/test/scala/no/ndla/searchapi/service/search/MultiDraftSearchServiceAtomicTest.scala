@@ -12,6 +12,7 @@ import com.sksamuel.elastic4s.ElasticApi.indexInto
 import com.sksamuel.elastic4s.requests.indexes.IndexRequest
 import no.ndla.common.CirceUtil
 import no.ndla.common.configuration.Constants.EmbedTagName
+import no.ndla.common.model.domain.concept.VisualElement
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.api.search.*
 import no.ndla.common.model.domain.*
@@ -106,14 +107,14 @@ class MultiDraftSearchServiceAtomicTest extends ElasticsearchIntegrationSuite wi
     blockUntil(() => draftIndexService.countDocuments == 3)
 
     val Success(search1) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(embedId = Some("3"), embedResource = List("content-link"))
+      multiDraftSearchSettings.copy(embedIds = List("3"), embedResource = List("content-link"))
     ): @unchecked
 
     search1.totalCount should be(1)
     search1.summaryResults.map(_.id) should be(List(2))
 
     val Success(search2) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(embedId = Some("3"), embedResource = List("content-link", "related-content"))
+      multiDraftSearchSettings.copy(embedIds = List("3"), embedResource = List("content-link", "related-content"))
     ): @unchecked
 
     search2.totalCount should be(2)
@@ -858,7 +859,7 @@ class MultiDraftSearchServiceAtomicTest extends ElasticsearchIntegrationSuite wi
     blockUntil(() => draftIndexService.countDocuments == 1)
 
     val Success(search1) = multiDraftSearchService.matchingQuery(
-      multiDraftSearchSettings.copy(embedId = Some(videoId), embedResource = List("brightcove"))
+      multiDraftSearchSettings.copy(embedIds = List(videoId), embedResource = List("brightcove"))
     ): @unchecked
 
     search1.totalCount should be(1)
@@ -1057,6 +1058,34 @@ class MultiDraftSearchServiceAtomicTest extends ElasticsearchIntegrationSuite wi
       )
     )
   }
+  test("that concepts can be found by embed ids in visual element and list matched ids") {
+    val visualElement2 =
+      Seq(VisualElement(s"""<$EmbedTagName data-resource_id="2" data-resource="image"></$EmbedTagName>""", "nb"))
+    val concept1 = TestData.sampleNbDomainConcept.copy(id = Some(1))
+    val concept2 = TestData.sampleNbDomainConcept.copy(id = Some(2), visualElement = visualElement2)
+    val concept3 = TestData.sampleNbDomainConcept.copy(id = Some(3), visualElement = Seq.empty)
+    draftConceptIndexService.indexDocument(concept1, indexingBundle).get
+    draftConceptIndexService.indexDocument(concept2, indexingBundle).get
+    draftConceptIndexService.indexDocument(concept3, indexingBundle).get
+
+    blockUntil(() => draftConceptIndexService.countDocuments == 3)
+
+    val results = multiDraftSearchService
+      .matchingQuery(
+        multiDraftSearchSettings.copy(
+          sort = Sort.ByIdAsc,
+          language = "*",
+          embedIds = List("1", "2", "99"),
+          embedResource = List("image"),
+          resultTypes = Some(List(SearchType.Concepts)),
+        )
+      )
+      .get
+      .summaryResults
+
+    results.map(r => r.id -> r.matchedEmbedIds) should be(Seq(1 -> Some(List("1")), 2 -> Some(List("2"))))
+  }
+
   test("that concepts are indexed with content and are searchable") {
     val draft1 = TestData.draft1.copy(id = Some(1))
     val draft2 = TestData.draft1.copy(id = Some(2))
