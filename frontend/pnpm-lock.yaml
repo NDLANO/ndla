@@ -488,7 +488,7 @@ catalogs:
       specifier: npm:typescript@^7.0.2
       version: 7.0.2
     vite:
-      specifier: ^8.4.3
+      specifier: ^8.4.4
       version: 8.4.4
     vite-node:
       specifier: ^6.0.0
