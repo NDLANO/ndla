@@ -64,8 +64,8 @@ class SwaggerConfiguration {
   private fun servers(): List<Server> {
     val url =
         when (environment) {
-          "local" -> "http://api-gateway.ndla-local/taxonomy"
           "prod" -> "https://api.ndla.no/taxonomy"
+          "local",
           "test",
           "staging" -> String.format("https://api.%s.ndla.no/taxonomy", environment)
           else -> "/"

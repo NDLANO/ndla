@@ -10,8 +10,8 @@ package no.ndla.network
 
 class DomainsTest extends UnitSuite {
 
-  test("That local env returns localhost") {
-    Domains.get("local") should equal("http://api-gateway.ndla-local")
+  test("That local env returns the local api") {
+    Domains.get("local") should equal("https://api.local.ndla.no")
   }
 
   test("That prod env returns prod") {

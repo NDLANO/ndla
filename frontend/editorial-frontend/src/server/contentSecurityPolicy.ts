@@ -11,7 +11,6 @@ import config from "../config";
 const connectSrc = (() => {
   const defaultConnectSrc = [
     " 'self' ",
-    "http://api-gateway.ndla-local",
     "https://*.ndla.no",
     "https://edge.api.brightcove.com",
     "https://*.brightcove.com",
@@ -47,7 +46,6 @@ const scriptSrc = (() => {
     "'unsafe-inline'",
     " 'unsafe-eval'",
     "blob:",
-    "http://api-gateway.ndla-local",
     "https://*.ndlah5p.com",
     "https://h5p.org",
     "https://*.ndla.no",
@@ -101,7 +99,6 @@ const scriptSrc = (() => {
 
 const frameSrc = (() => {
   const defaultFrameSrc = [
-    "http://api-gateway.ndla-local",
     "*.nrk.no",
     "nrk.no",
     "*.vg.no",
@@ -224,7 +221,6 @@ const contentSecurityPolicy = {
     fontSrc: fontSrc,
     imgSrc: [
       "'self'",
-      "http://api-gateway.ndla-local",
       "https://*.ndla.no",
       "http://metrics.brightcove.com",
       "https://httpsak-a.akamaihd.net",
@@ -237,14 +233,7 @@ const contentSecurityPolicy = {
       "https://*.clarity.ms",
       "*.kaltura.com",
     ],
-    mediaSrc: [
-      "'self'",
-      "blob:",
-      "http://api-gateway.ndla-local",
-      "https://*.ndla.no",
-      "*.brightcove.com",
-      "brightcove.com",
-    ],
+    mediaSrc: ["'self'", "blob:", "https://*.ndla.no", "*.brightcove.com", "brightcove.com"],
     connectSrc,
     reportUri: "/csp-report",
     reportTo: "csp-endpoint",

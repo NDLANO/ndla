@@ -115,8 +115,8 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
   test("That asApiImageMetaInformationWithDomainUrlAndSingleLanguage returns links with domain urls") {
     val Success(apiImage) =
       converterService.asApiImageMetaInformationWithDomainUrlV2(DefaultImageMetaInformation, None, None): @unchecked
-    apiImage.metaUrl should equal("http://api-gateway.ndla-local/image-api/v2/images/1")
-    apiImage.imageUrl should equal("http://api-gateway.ndla-local/image-api/raw/123.png")
+    apiImage.metaUrl should equal("https://api.local.ndla.no/image-api/v2/images/1")
+    apiImage.imageUrl should equal("https://api.local.ndla.no/image-api/raw/123.png")
   }
 
   test(
@@ -138,8 +138,8 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       Some("RandomLangauge"),
       None,
     ): @unchecked
-    apiImage.metaUrl should equal("http://api-gateway.ndla-local/image-api/v2/images/1")
-    apiImage.imageUrl should equal("http://api-gateway.ndla-local/image-api/raw/123.png")
+    apiImage.metaUrl should equal("https://api.local.ndla.no/image-api/v2/images/1")
+    apiImage.imageUrl should equal("https://api.local.ndla.no/image-api/raw/123.png")
   }
 
   test("that asImageMetaInformationV2 properly") {

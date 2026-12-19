@@ -101,7 +101,7 @@ trait BaseProps extends StrictLogging {
   def ContactEmail: String = propOrElse("CONTACT_EMAIL", "hjelp+api@ndla.no")
   def TermsUrl: String     = propOrElse("TERMS_URL", "https://om.ndla.no/tos")
 
-  def ApiGatewayHost: String      = propOrElse("API_GATEWAY_HOST", "api-gateway.ndla-local")
+  def ApiGatewayHost: String      = propOrElse("API_GATEWAY_HOST", "api.local.ndla.no")
   def ArticleApiHost: String      = propOrElse("ARTICLE_API_HOST", "article-api.ndla-local")
   def AudioApiHost: String        = propOrElse("AUDIO_API_HOST", "audio-api.ndla-local")
   def ConceptApiHost: String      = propOrElse("CONCEPT_API_HOST", "concept-api.ndla-local")

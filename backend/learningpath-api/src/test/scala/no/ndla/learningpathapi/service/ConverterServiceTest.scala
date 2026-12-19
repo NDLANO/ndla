@@ -167,9 +167,9 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         None,
         TitleDTO("tittel", props.DefaultLanguage),
         DescriptionDTO("deskripsjon", props.DefaultLanguage),
-        "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1",
+        "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1",
         List.empty,
-        "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps",
+        "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1/learningsteps",
         None,
         Some(60),
         LearningPathStatus.PRIVATE,
@@ -225,9 +225,9 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         None,
         TitleDTO("tittel", props.DefaultLanguage),
         DescriptionDTO("deskripsjon", props.DefaultLanguage),
-        "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1",
+        "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1",
         List.empty,
-        "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps",
+        "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1/learningsteps",
         None,
         Some(60),
         LearningPathStatus.PRIVATE,
@@ -281,7 +281,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         `type` = StepType.TEXT,
         license = None,
         copyright = None,
-        metaUrl = "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps/1",
+        metaUrl = "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1/learningsteps/1",
         canEdit = true,
         status = StepStatus.ACTIVE,
         created = today,
@@ -333,7 +333,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         `type` = StepType.TEXT,
         license = None,
         copyright = None,
-        metaUrl = "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps/1",
+        metaUrl = "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1/learningsteps/1",
         canEdit = true,
         status = StepStatus.ACTIVE,
         created = today,
@@ -358,7 +358,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         1,
         TitleDTO("tittel", props.DefaultLanguage),
         "TEXT",
-        "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps/1",
+        "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1/learningsteps/1",
       )
     )
 
@@ -373,7 +373,7 @@ class ConverterServiceTest extends UnitSuite with UnitTestEnvironment {
         1,
         TitleDTO("tittel", props.DefaultLanguage),
         "TEXT",
-        "http://api-gateway.ndla-local/learningpath-api/v2/learningpaths/1/learningsteps/1",
+        "https://api.local.ndla.no/learningpath-api/v2/learningpaths/1/learningsteps/1",
       )
     )
 
