@@ -29,7 +29,7 @@ locals {
     enable_bookstack = false
     enable_matomo    = false
     enable_edlib     = true
-    edlib_version    = "65817eae6fdb7e3c7eee62cb84e91b4f89846073"
+    edlib_version    = "4cb9127b7b2886e05471b8136f2dd2ef70ac8681"
   }
 }
 
