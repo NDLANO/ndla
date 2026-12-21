@@ -17,7 +17,7 @@ locals {
   // cert-manager: https://cert-manager.io/docs/releases/
   // As well as the installed EKS addons.
   # renovate: datasource=endoflife-date depName=amazon-eks extractVersion=^(?<version>\d+\.\d+)
-  kubernetes_version  = "1.36"
+  kubernetes_version  = "1.37"
   karpenter_namespace = "karpenter"
 
   vpc_name = "${var.env_name}-vpc"
