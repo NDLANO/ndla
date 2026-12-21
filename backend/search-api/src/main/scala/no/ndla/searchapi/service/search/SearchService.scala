@@ -19,8 +19,8 @@ import com.sksamuel.elastic4s.requests.searches.{SearchHit, SearchResponse}
 import SortOrder.{Asc, Desc}
 import com.sksamuel.elastic4s.RequestSuccess
 import com.sksamuel.elastic4s.requests.explain.Explanation
+import com.sksamuel.elastic4s.requests.common.FetchSourceContext
 import com.typesafe.scalalogging.StrictLogging
-import no.ndla.common.CirceUtil
 import no.ndla.common.model.api.search.{
   MultiSearchSuggestionDTO,
   MultiSearchSummaryDTO,
@@ -33,8 +33,7 @@ import no.ndla.language.Language
 import no.ndla.language.model.Iso639
 import no.ndla.network.tapir.NonEmptyString
 import no.ndla.search.AggregationBuilder.getAggregationsFromResult
-import no.ndla.search.model.domain.EmbedValues
-import no.ndla.search.{BaseIndexService, EmbedFilter, NdlaE4sClient, NdlaSearchException, SearchLanguage}
+import no.ndla.search.{BaseIndexService, NdlaE4sClient, NdlaSearchException, SearchLanguage}
 import no.ndla.searchapi.Props
 import no.ndla.searchapi.model.api.ResultWindowTooLargeException
 import no.ndla.searchapi.model.domain.Sort.*
@@ -170,19 +169,40 @@ abstract class SearchService(using
     }
   }
 
+  private val MatchedEmbedsInnerHitName = "matchedEmbeds"
+  private val MatchedEmbedIdPrefix      = "embedId:"
+
   private def buildTermQueryForEmbed(
       path: String,
       resource: List[String],
       ids: List[String],
       language: String,
       fallback: Boolean,
+      nameIdQueries: Boolean,
   ): List[Query] = {
     val resourceQueries = boolQuery().should(resource.map(q => termQuery(s"$path.resource", q)))
-    val idQuery         = Option.when(ids.nonEmpty)(termsQuery(s"$path.id", ids))
+    val idQuery         = Option.when(ids.nonEmpty) {
+      if (nameIdQueries)
+        boolQuery().should(ids.map(id => termQuery(s"$path.id", id).queryName(s"$MatchedEmbedIdPrefix$id")))
+      else termsQuery(s"$path.id", ids)
+    }
 
     val queries = idQuery.toList :+ resourceQueries
     if (queries.isEmpty || language == Language.AllLanguages || fallback) queries
     else queries :+ termQuery(s"$path.language", language)
+  }
+
+  private def nestedEmbedQuery(
+      resource: List[String],
+      ids: List[String],
+      language: String,
+      fallback: Boolean,
+      nameIdQueries: Boolean,
+  ): Option[NestedQuery] = Option.when(resource.nonEmpty || ids.nonEmpty) {
+    nestedQuery(
+      "embedResourcesAndIds",
+      boolQuery().must(buildTermQueryForEmbed("embedResourcesAndIds", resource, ids, language, fallback, nameIdQueries)),
+    ).ignoreUnmapped(true)
   }
 
   protected def buildNestedEmbedField(
@@ -190,18 +210,35 @@ abstract class SearchService(using
       ids: List[String],
       language: String,
       fallback: Boolean,
-  ): Option[NestedQuery] = {
-    if (resource.isEmpty && ids.isEmpty) {
-      None
-    } else {
-      Some(
-        nestedQuery(
-          "embedResourcesAndIds",
-          boolQuery().must(buildTermQueryForEmbed("embedResourcesAndIds", resource, ids, language, fallback)),
-        ).ignoreUnmapped(true)
-      )
-    }
+  ): Option[NestedQuery] = nestedEmbedQuery(resource, ids, language, fallback, nameIdQueries = false)
+
+  /** Same as [[buildNestedEmbedField]], but when ids are given, each id query is named and the matching embeds are
+    * returned as inner hits, so each search hit can report which of the requested ids it contains (see
+    * [[matchedEmbedIds]]). Only use this once per request, since inner hit names must be unique.
+    */
+  protected def buildNestedEmbedFilter(
+      resource: List[String],
+      ids: List[String],
+      language: String,
+      fallback: Boolean,
+  ): Option[NestedQuery] = nestedEmbedQuery(resource, ids, language, fallback, nameIdQueries = ids.nonEmpty).map {
+    query =>
+      if (ids.isEmpty) query
+      else query.inner(innerHits(MatchedEmbedsInnerHitName).size(100).fetchSource(FetchSourceContext(false)))
   }
+
+  private def matchedEmbedIds(hit: SearchHit): Option[List[String]] = hit
+    .innerHits
+    .get(MatchedEmbedsInnerHitName)
+    .map(
+      _.hits
+        .flatMap(_.matchedQueries)
+        .collect {
+          case name if name.startsWith(MatchedEmbedIdPrefix) => name.stripPrefix(MatchedEmbedIdPrefix)
+        }
+        .distinct
+        .toList
+    )
 
   protected def supportedLanguagesFilter(supportedLanguages: List[String]): Option[BoolQuery] = {
     Option.when(supportedLanguages.nonEmpty) {
@@ -209,17 +246,10 @@ abstract class SearchService(using
     }
   }
 
-  private def embedValuesFromHit(hit: SearchHit): List[EmbedValues] = CirceUtil
-    .tryParse(hit.sourceAsString)
-    .toOption
-    .flatMap(_.hcursor.downField("embedResourcesAndIds").as[List[EmbedValues]].toOption)
-    .getOrElse(List.empty)
-
   protected def getHits(
       response: SearchResponse,
       language: String,
       filterInactive: Boolean,
-      embedFilter: Option[EmbedFilter] = None,
   ): Try[Seq[MultiSummaryBaseDTO]] = {
     response.totalHits match {
       case count if count > 0 =>
@@ -231,9 +261,8 @@ abstract class SearchService(using
             case _                     => language
           }
           hitToApiModel(result, matchedLanguage, filterInactive).map {
-            case summary: MultiSearchSummaryDTO =>
-              summary.copy(matchedEmbedIds = embedFilter.map(_.matchingIds(embedValuesFromHit(result))))
-            case other => other
+            case summary: MultiSearchSummaryDTO => summary.copy(matchedEmbedIds = matchedEmbedIds(result))
+            case other                          => other
           }
         })
       case _ => Success(Seq.empty)
