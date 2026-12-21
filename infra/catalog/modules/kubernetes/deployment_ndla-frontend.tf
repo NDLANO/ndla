@@ -1,18 +1,3 @@
-resource "kubernetes_config_map" "ndla_frontend_runtime" {
-  metadata {
-    name      = "ndla-frontend-config-runtime"
-    namespace = "default"
-    labels = {
-      component = local.component_names.ndla_frontend
-      name      = local.component_names.ndla_frontend
-    }
-  }
-
-  data = {
-    NDLA_FRONTEND_PORT = "3000"
-  }
-}
-
 module "deployment_ndla_frontend" {
   source                 = "./deployment"
   count                  = local.deployment_count
@@ -41,8 +26,7 @@ module "deployment_ndla_frontend" {
 
   env_from_config_maps = [
     "common",
-    kubernetes_config_map.ndla_frontend_runtime.metadata[0].name,
-    "ndla-frontend-config",
+    kubernetes_config_map.ndla-frontend-config-map.metadata[0].name,
   ]
 
   env_from_secrets = [

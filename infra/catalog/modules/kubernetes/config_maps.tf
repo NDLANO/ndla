@@ -124,6 +124,8 @@ resource "kubernetes_config_map" "editorial-frontend-config-map" {
 
   data = merge(
     {
+      EDITORIAL_FRONTEND_PORT   = "3000"
+      NORGESFILM_NEW_URL        = "true"
       ENABLE_H5P_COPY           = "true"
       NDLA_AI_MODEL_REGION      = local.environment.aws_region
       NDLA_AI_MODEL_ID          = local.environment.bedrock-model.model_id
@@ -179,6 +181,7 @@ resource "kubernetes_config_map" "ndla-frontend-config-map" {
 
   data = merge(
     {
+      NDLA_FRONTEND_PORT           = "3000"
       NDLA_RESTRICTED_REGION_CIDRS = local.restricted_region_to_cidr_list_json
       ARENA_DOMAIN                 = local.environment.nodebb-url
       AUTOLOGIN_COOKIE_ENABLED     = "false"
@@ -227,8 +230,7 @@ resource "kubernetes_config_map" "taxonomy-api-config-map" {
   }
 
   data = {
-    // TODO: Remove this once the image in prod is updated to use `JAVA_OPTS`
-    HEAPSPACE_MAX = "4G"
+    SERVICE = "ndla-taxonomy-${var.env_name}"
   }
 }
 

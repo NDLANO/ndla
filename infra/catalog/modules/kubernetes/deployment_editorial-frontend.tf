@@ -1,19 +1,3 @@
-resource "kubernetes_config_map" "editorial_frontend_runtime" {
-  metadata {
-    name      = "editorial-frontend-config-runtime"
-    namespace = "default"
-    labels = {
-      component = local.component_names.editorial_frontend
-      name      = local.component_names.editorial_frontend
-    }
-  }
-
-  data = {
-    EDITORIAL_FRONTEND_PORT = "3000"
-    NORGESFILM_NEW_URL      = "true"
-  }
-}
-
 module "deployment_editorial_frontend" {
   source                 = "./deployment"
   count                  = local.deployment_count
@@ -44,8 +28,7 @@ module "deployment_editorial_frontend" {
 
   env_from_config_maps = [
     "common",
-    kubernetes_config_map.editorial_frontend_runtime.metadata[0].name,
-    "editorial-frontend-config",
+    kubernetes_config_map.editorial-frontend-config-map.metadata[0].name,
   ]
 
   env_from_secrets = [

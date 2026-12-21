@@ -1,6 +1,6 @@
 resource "kubernetes_config_map" "search_api_config" {
   metadata {
-    name      = "search-api-config-runtime"
+    name      = "search-api-config"
     namespace = "default"
     labels = {
       component = local.component_names.search_api

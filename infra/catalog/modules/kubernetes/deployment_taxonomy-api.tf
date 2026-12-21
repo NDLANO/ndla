@@ -1,18 +1,3 @@
-resource "kubernetes_config_map" "taxonomy_api_runtime" {
-  metadata {
-    name      = "taxonomy-api-config-runtime"
-    namespace = "default"
-    labels = {
-      component = local.component_names.taxonomy_api
-      name      = local.component_names.taxonomy_api
-    }
-  }
-
-  data = {
-    SERVICE = "ndla-taxonomy-${var.env_name}"
-  }
-}
-
 module "deployment_taxonomy_api" {
   source                 = "./deployment"
   count                  = local.deployment_count
@@ -38,8 +23,7 @@ module "deployment_taxonomy_api" {
   env_from_config_maps = [
     "common",
     kubernetes_config_map_v1.common_java_opts.metadata[0].name,
-    kubernetes_config_map.taxonomy_api_runtime.metadata[0].name,
-    "taxonomy-api-config",
+    kubernetes_config_map.taxonomy-api-config-map.metadata[0].name,
   ]
 
   env_from_secrets = [
