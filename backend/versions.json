@@ -39,8 +39,8 @@
     "org.testcontainers:testcontainers-postgresql": "2.0.5",
     "redis.clients:jedis": "8.1.0",
     "software.amazon.awssdk:cloudfront": "2.61.2",
-    "software.amazon.awssdk:s3": "2.61.3",
-    "software.amazon.awssdk:sesv2": "2.61.3",
+    "software.amazon.awssdk:s3": "2.61.4",
+    "software.amazon.awssdk:sesv2": "2.61.4",
     "software.amazon.awssdk:transcribe": "2.61.2",
     "ws.schild:jave-all-deps": "4.2.0",
     "ws.schild:jave-core": "4.2.0"
