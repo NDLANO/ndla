@@ -109,7 +109,7 @@ export const SearchResult = ({ searchResult }: Props) => {
     <StyledListItemRoot asChild consumeCss search>
       <li>
         {!!context?.breadcrumbs[0] && (
-          <Text color="text.subtle" textStyle="label.small" fontSize="xxsmall">
+          <Text color="text.subtle" textStyle="label.small">
             <span className={visuallyHidden()}>{`${t("breadcrumb.subject")}: ${context.breadcrumbs[0]}`}</span>
             <span aria-hidden>{context.breadcrumbs[0]}</span>
             {searchResult.contexts.length > 1 && (
@@ -158,7 +158,7 @@ export const SearchResult = ({ searchResult }: Props) => {
             </SafeLink>
           </ListItemHeading>
           {!!searchResult.metaDescription && (
-            <Text textStyle="label.small" fontWeight="normal" fontSize="xxsmall">
+            <Text textStyle="label.small" fontWeight="normal" color="text.subtle">
               {searchResult.metaDescription}
             </Text>
           )}
