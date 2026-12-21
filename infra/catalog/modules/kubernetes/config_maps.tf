@@ -249,9 +249,11 @@ resource "kubernetes_config_map" "edlib-hub-config-map" {
 
     CONTENTAUTHOR_HOST = local.host_helpers.edlib_ca
 
-    LOG_CHANNEL        = "stack"
-    LOG_STACK_CHANNELS = "single"
-    LOG_LEVEL          = var.env_name == "prod" ? "info" : "debug"
+    LOG_CHANNEL             = "stack"
+    LOG_STACK_CHANNELS      = "single,syslog,stderr"
+    LOG_LEVEL               = var.env_name == "prod" ? "info" : "debug"
+    LOG_STDERR_FORMATTER    = "App\\Logging\\JsonFormatter"
+    NGINX_ACCESS_LOG_FORMAT = "json"
 
     DB_CONNECTION = "pgsql"
 
@@ -296,9 +298,11 @@ resource "kubernetes_config_map" "edlib-contentauthor-config-map" {
     AWS_DEFAULT_REGION = "eu-west-1"
     CDN_WITH_PREFIX    = replace("https://cdn.${var.env_name}.ndla.no", "prod.", "")
 
-    LOG_CHANNEL        = "stack"
-    LOG_STACK_CHANNELS = "single,syslog,stderr"
-    LOG_LEVEL          = var.env_name == "prod" ? "info" : "debug"
+    LOG_CHANNEL             = "stack"
+    LOG_STACK_CHANNELS      = "single,syslog,stderr"
+    LOG_LEVEL               = var.env_name == "prod" ? "info" : "debug"
+    LOG_STDERR_FORMATTER    = "App\\Logging\\JsonFormatter"
+    NGINX_ACCESS_LOG_FORMAT = "json"
 
     DB_CONNECTION     = "mysql"
     CACHE_DRIVER      = "redis"
