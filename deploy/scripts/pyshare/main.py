@@ -40,6 +40,7 @@ available_commands: CommandDict = {
     "benchmark":          CmdRef("pyshare.benchmark", "Benchmark", "Benchmarking commands"),
     "concepts":           CmdRef("pyshare.concept", "Concepts", "Concepts command"),
     "deploy":             CmdRef("pyshare.deploy", "Deploy", "Deploy a component to the given environment"),
+    "dev":                CmdRef("pyshare.dev.dev", "Dev", "Point the test environment at a server running on your laptop"),
     "diff":               CmdRef("pyshare.diff", "Diff", "Perform diffing including encrypted files"),
     "env":                CmdRef("pyshare.env", "Env", "Get environment variables for component"),
     "filepublish":        CmdRef("pyshare.publishArticlesFromFile", "PublishArticlesFromFile", "Publish article ids in provided file"),

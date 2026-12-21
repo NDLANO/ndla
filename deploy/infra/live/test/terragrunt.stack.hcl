@@ -27,6 +27,7 @@ locals {
     enable_edlib      = true
     enable_mcp_server = true
     edlib_version     = "65817eae6fdb7e3c7eee62cb84e91b4f89846073"
+    enable_dev_tunnel = true
   }
 }
 
