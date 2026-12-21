@@ -1,5 +1,5 @@
 locals {
-  edlib_ca_image = "ghcr.io/cerpus/edlib-contentauthor"
+  edlib_ca_image = "ghcr.io/ndlano/edlib-contentauthor"
   edlib_ca_tag   = var.edlib_version != null ? var.edlib_version : trimspace(file("${path.module}/edlib-version.txt"))
 
   edlib_ca_images = { for k, v in data.docker_registry_image.edlib_ca : k => "${v.name}@${v.sha256_digest}" }

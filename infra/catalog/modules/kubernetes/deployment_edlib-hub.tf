@@ -1,5 +1,5 @@
 locals {
-  edlib_hub_image = "ghcr.io/cerpus/edlib-hub"
+  edlib_hub_image = "ghcr.io/ndlano/edlib-hub"
   edlib_hub_tag   = var.edlib_version != null ? var.edlib_version : trimspace(file("${path.module}/edlib-version.txt"))
 
   edlib_hub_images = { for k, v in data.docker_registry_image.edlib_hub : k => "${v.name}@${v.sha256_digest}" }

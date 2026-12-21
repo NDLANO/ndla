@@ -1,37 +1,37 @@
 locals {
   retention_in_days = 365
   log_group_map = {
-    draft-api          = { json = true }
-    graphql-api        = { json = true }
-    article-api        = { json = true }
-    image-api          = { json = true }
-    search-api         = { json = true }
-    ndla-frontend      = { json = true }
-    cronjob-sitemap    = { json = true }
-    frontpage-api      = { json = true }
-    learningpath-api   = { json = true }
-    editorial-frontend = { json = true }
-    api-documentation  = { json = true }
-    audio-api          = { json = true }
-    oembed-proxy       = { json = true }
-    taxonomy-api       = { json = true }
-    concept-api        = { json = true }
-    myndla-api         = { json = true }
-    mcp-server         = { json = true }
-    kong               = { json = true } // TODO: Remove when log group is not needed anymore
-    karpenter          = { json = true }
-    kgateway           = { json = true }
-    elastic-operator   = { json = true, component_label = "app.kubernetes.io/name" }
-    elasticsearch      = { json = true, component_label = "elasticsearch.k8s.elastic.co/cluster-name" }
+    draft-api           = { json = true }
+    graphql-api         = { json = true }
+    article-api         = { json = true }
+    image-api           = { json = true }
+    search-api          = { json = true }
+    ndla-frontend       = { json = true }
+    cronjob-sitemap     = { json = true }
+    frontpage-api       = { json = true }
+    learningpath-api    = { json = true }
+    editorial-frontend  = { json = true }
+    api-documentation   = { json = true }
+    audio-api           = { json = true }
+    oembed-proxy        = { json = true }
+    taxonomy-api        = { json = true }
+    concept-api         = { json = true }
+    myndla-api          = { json = true }
+    mcp-server          = { json = true }
+    kong                = { json = true } // TODO: Remove when log group is not needed anymore
+    karpenter           = { json = true }
+    kgateway            = { json = true }
+    elastic-operator    = { json = true, component_label = "app.kubernetes.io/name" }
+    elasticsearch       = { json = true, component_label = "elasticsearch.k8s.elastic.co/cluster-name" }
+    edlib-hub           = { json = true }
+    edlib-contentauthor = { json = true }
 
-    kgateway-edge       = { json = false }
-    kgateway-internal   = { json = false }
-    ndla-ingress        = { json = false }
-    nodebb              = { json = false }
-    matomo              = { json = false }
-    edlib-hub           = { json = false }
-    edlib-contentauthor = { json = false }
-    kubernetes-rest     = { json = false }
+    kgateway-edge     = { json = false }
+    kgateway-internal = { json = false }
+    ndla-ingress      = { json = false }
+    nodebb            = { json = false }
+    matomo            = { json = false }
+    kubernetes-rest   = { json = false }
   }
 
   json_log_groups = { for k, v in local.log_group_map : k => v if v.json }
