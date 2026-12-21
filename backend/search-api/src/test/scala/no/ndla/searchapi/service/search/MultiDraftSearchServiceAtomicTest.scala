@@ -1086,6 +1086,31 @@ class MultiDraftSearchServiceAtomicTest extends ElasticsearchIntegrationSuite wi
     results.map(r => r.id -> r.matchedEmbedIds) should be(Seq(1 -> Some(List("1")), 2 -> Some(List("2"))))
   }
 
+  test("that matched embed ids are listed even when another requested id is embedded many times") {
+    val manyEmbeds = (1 to 150).map(_ =>
+      s"""<$EmbedTagName data-resource_id="1" data-resource="image"></$EmbedTagName>"""
+    )
+    val lastEmbed     = s"""<$EmbedTagName data-resource_id="2" data-resource="image"></$EmbedTagName>"""
+    val visualElement = Seq(VisualElement((manyEmbeds :+ lastEmbed).mkString, "nb"))
+    val concept       = TestData.sampleNbDomainConcept.copy(id = Some(1), visualElement = visualElement)
+    draftConceptIndexService.indexDocument(concept, indexingBundle).get
+
+    blockUntil(() => draftConceptIndexService.countDocuments == 1)
+
+    val results = multiDraftSearchService
+      .matchingQuery(
+        multiDraftSearchSettings.copy(
+          language = "*",
+          embedIds = List("1", "2"),
+          resultTypes = Some(List(SearchType.Concepts)),
+        )
+      )
+      .get
+      .summaryResults
+
+    results.map(r => r.id -> r.matchedEmbedIds) should be(Seq(1 -> Some(List("1", "2"))))
+  }
+
   test("that concepts are indexed with content and are searchable") {
     val draft1 = TestData.draft1.copy(id = Some(1))
     val draft2 = TestData.draft1.copy(id = Some(2))

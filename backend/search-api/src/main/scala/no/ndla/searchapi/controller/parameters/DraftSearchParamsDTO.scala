@@ -85,7 +85,7 @@ case class DraftSearchParamsDTO(
     @description("Return only results with embed data-resource_id, data-videoid or data-url with the specified id.")
     embedId: Option[String],
     @description(
-      "Return only results with embed data-resource_id, data-videoid or data-url matching one of the specified ids. Combined with embedId if both are given. Each result will list the matching ids in matchedEmbedIds."
+      "Return only results with embed data-resource_id, data-videoid or data-url matching one of the specified ids. Combined with embedId if both are given. Each result will list the matching ids in matchedEmbedIds. At most 100 ids."
     )
     embedIds: Option[List[String]],
     @description("Whether or not to include the 'other' status field when filtering with 'status' param.")

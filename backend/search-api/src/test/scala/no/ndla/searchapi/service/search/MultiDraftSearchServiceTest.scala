@@ -8,6 +8,7 @@
 
 package no.ndla.searchapi.service.search
 
+import no.ndla.common.errors.ValidationException
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.api.search.{LearningResourceType, MetaImageDTO, SearchType}
 import no.ndla.common.model.domain.ArticleType
@@ -1120,6 +1121,12 @@ class MultiDraftSearchServiceTest extends ElasticsearchIntegrationSuite with Uni
     val Success(results) =
       multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedResource = List("concept"))): @unchecked
     results.summaryResults.flatMap(_.matchedEmbedIds) should be(Seq.empty)
+  }
+
+  test("That searching for more than the max number of embed ids fails validation") {
+    val tooMany = (0 to multiDraftSearchService.MaxEmbedIds).map(_.toString).toList
+    val result  = multiDraftSearchService.matchingQuery(multiDraftSearchSettings.copy(embedIds = tooMany))
+    result.failed.get shouldBe a[ValidationException]
   }
 
   test("That exact word search works for special characters") {

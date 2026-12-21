@@ -189,6 +189,7 @@ class MultiSearchService(using
   }
 
   def executeSearch(settings: SearchSettings, filteredSearch: BoolQuery): Try[SearchResult] = permitTry {
+    validateEmbedIds(settings.embedIds).?
     val searchLanguage = settings.language match {
       case lang if Iso639.get(lang).isSuccess && !settings.fallback => lang
       case _                                                        => AllLanguages

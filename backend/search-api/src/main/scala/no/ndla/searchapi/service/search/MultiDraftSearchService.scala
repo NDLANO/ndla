@@ -232,6 +232,7 @@ class MultiDraftSearchService(using
   }
 
   def executeSearch(settings: MultiDraftSearchSettings, baseQuery: BoolQuery): Try[SearchResult] = permitTry {
+    validateEmbedIds(settings.embedIds).?
     val searchLanguage = settings.language match {
       case lang if Iso639.get(lang).isSuccess && !settings.fallback => lang
       case _                                                        => AllLanguages
