@@ -25,24 +25,23 @@ import no.ndla.learningpathapi.*
 import no.ndla.learningpathapi.integration.{Node, TaxonomyApiClient}
 import no.ndla.network.tapir.auth.{FeideAuth, NdlaAuth}
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, ElasticsearchIntegrationSuite}
-import no.ndla.tapirtesting.{FeideAuthTest, NdlaAuthTest, NdlaAuthTestTokens}
+import no.ndla.tapirtesting.{ApiServerSuite, FeideAuthTest, NdlaAuthTest, NdlaAuthTestTokens}
 import no.ndla.testbase.NullSafeMockito.{any, when, withSettings}
 import org.mockito.quality.Strictness
 import sttp.client4.{Request, Response}
 import sttp.client4.quick.*
 
-import java.util.concurrent.Executors
 import scala.concurrent.duration.DurationInt
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 import scala.util.Success
 
 class LearningPathAndStepCreationTests
     extends ElasticsearchIntegrationSuite
     with DatabaseIntegrationSuite
     with UnitSuite
+    with ApiServerSuite
     with TestEnvironment {
 
-  val learningpathApiPort: Int                             = findFreePort
+  lazy val learningpathApiPort: Int                        = findFreePort
   val pgc: PgConnectionInfo                                = pgConnectionInfo.get
   val learningpathApiProperties: LearningpathApiProperties = new LearningpathApiProperties {
     override def ApplicationPort: Int       = learningpathApiPort
@@ -80,17 +79,12 @@ class LearningPathAndStepCreationTests
 
   lazy val testClock: Clock = learningpathApi.componentRegistry.clock
 
-  val learningpathApiBaseUrl: String = s"http://localhost:$learningpathApiPort"
-  val learningpathApiLPUrl: String   = s"$learningpathApiBaseUrl/learningpath-api/v2/learningpaths"
+  lazy val learningpathApiBaseUrl: String = s"http://localhost:$learningpathApiPort"
+  lazy val learningpathApiLPUrl: String   = s"$learningpathApiBaseUrl/learningpath-api/v2/learningpaths"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
-    Future {
-      learningpathApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$learningpathApiBaseUrl/health/readiness")
+    startServer(learningpathApi)
   }
 
   override def beforeEach(): Unit = {

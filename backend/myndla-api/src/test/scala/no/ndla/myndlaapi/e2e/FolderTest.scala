@@ -28,17 +28,20 @@ import scalikejdbc.DBSession
 import sttp.client4.quick.*
 
 import java.util.UUID
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 import scala.util.Success
 import no.ndla.myndlaapi.integration.SearchApiClient
 import no.ndla.network.model.FeideUserWrapper
 import no.ndla.network.tapir.auth.FeideAuth
-import no.ndla.tapirtesting.{FeideAuthTest, FeideAuthTestData}
+import no.ndla.tapirtesting.{ApiServerSuite, FeideAuthTest, FeideAuthTestData}
 
-class FolderTest extends DatabaseIntegrationSuite with RedisIntegrationSuite with UnitSuite with TestEnvironment {
+class FolderTest
+    extends DatabaseIntegrationSuite
+    with RedisIntegrationSuite
+    with UnitSuite
+    with ApiServerSuite
+    with TestEnvironment {
 
-  val myndlaApiPort: Int                    = findFreePort
+  lazy val myndlaApiPort: Int               = findFreePort
   val pgc: PgConnectionInfo                 = pgConnectionInfo.get
   val myndlaproperties: MyNdlaApiProperties = new MyNdlaApiProperties {
     override def ApplicationPort: Int = myndlaApiPort
@@ -81,18 +84,13 @@ class FolderTest extends DatabaseIntegrationSuite with RedisIntegrationSuite wit
 
   val testClock: Clock = myndlaApi.componentRegistry.clock
 
-  val myndlaApiBaseUrl: String   = s"http://localhost:$myndlaApiPort"
-  val myndlaApiFolderUrl: String = s"$myndlaApiBaseUrl/myndla-api/v1/folders"
-  val myndlaApiUserUrl: String   = s"$myndlaApiBaseUrl/myndla-api/v1/users"
+  lazy val myndlaApiBaseUrl: String   = s"http://localhost:$myndlaApiPort"
+  lazy val myndlaApiFolderUrl: String = s"$myndlaApiBaseUrl/myndla-api/v1/folders"
+  lazy val myndlaApiUserUrl: String   = s"$myndlaApiBaseUrl/myndla-api/v1/users"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
-    Future {
-      myndlaApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$myndlaApiBaseUrl/health/readiness")
+    startServer(myndlaApi)
   }
 
   override def beforeEach(): Unit = {

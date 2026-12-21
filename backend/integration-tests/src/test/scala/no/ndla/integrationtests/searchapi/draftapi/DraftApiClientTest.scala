@@ -22,14 +22,14 @@ import no.ndla.searchapi.model.domain.IndexingBundle
 import no.ndla.searchapi.service.search.SearchConverterService
 import no.ndla.{draftapi, searchapi}
 import no.ndla.testbase.NullSafeMockito.{any, when}
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
+import no.ndla.tapirtesting.ApiServerSuite
 import scala.util.Success
 
 class DraftApiClientTest
     extends DatabaseIntegrationSuite
     with ElasticsearchIntegrationSuite
     with UnitSuite
+    with ApiServerSuite
     with searchapi.TestEnvironment
     with HasDatabaseProps {
   override implicit lazy val ndlaClient: NdlaClient                         = new NdlaClient
@@ -37,7 +37,7 @@ class DraftApiClientTest
   override implicit lazy val searchConverterService: SearchConverterService = new SearchConverterService
   override implicit lazy val DBUtil: DBUtility                              = new DBUtility
 
-  val draftApiPort: Int                      = findFreePort
+  lazy val draftApiPort: Int                 = findFreePort
   val pgc: PgConnectionInfo                  = pgConnectionInfo.get
   val esHost: String                         = elasticSearchHost
   val draftApiProperties: DraftApiProperties = new DraftApiProperties {
@@ -59,18 +59,13 @@ class DraftApiClientTest
   }
 
   var draftApi: draftapi.MainClass = scala.compiletime.uninitialized
-  val draftApiBaseUrl: String      = s"http://localhost:$draftApiPort"
+  lazy val draftApiBaseUrl: String = s"http://localhost:$draftApiPort"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
     when(myndlaApiClient.getStatsFor(any, any)).thenReturn(Success(List.empty))
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
     draftApi = new draftapi.MainClass(draftApiProperties)
-    Future {
-      draftApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$draftApiBaseUrl/health/readiness")
+    startServer(draftApi)
   }
 
   override def afterAll(): Unit = {

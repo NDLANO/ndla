@@ -19,8 +19,11 @@ import no.ndla.scalatestsuite.UnitTestSuite
 import no.ndla.testbase.NullSafeMockito.{any, when}
 import sttp.tapir.server.netty.sync.NettySyncServerBinding
 
+import scala.concurrent.Promise
+import scala.util.Try
+
 trait TapirControllerTest extends UnitTestSuite {
-  val serverPort: Int = findFreePort
+  lazy val serverPort: Int = findFreePort
 
   implicit lazy val props: BaseProps
   implicit lazy val clock: Clock                 = new Clock
@@ -69,15 +72,22 @@ trait TapirControllerTest extends UnitTestSuite {
 
   override def beforeAll(): Unit = {
     super.beforeAll()
+    val started = Promise[Unit]()
     Thread
       .ofVirtual()
       .nn
       .start(() => {
-        ndlaServer.startServerAndWait(s"TapirControllerTest:${this.getClass.getName}", serverPort) { s =>
-          server = Some(s)
-        }
+        Try(
+          ndlaServer.startServerAndWait(s"TapirControllerTest:${this.getClass.getName}", serverPort) { s =>
+            server = Some(s)
+            started.trySuccess(()): Unit
+          }
+        ).failed.foreach(started.tryFailure)
       })
 
+    // Any other server on the port would answer the health check, so first wait for this one to bind
+    blockUntil(() => started.isCompleted)
+    started.future.value.foreach(_.failed.foreach(ex => fail(s"Server failed to start on port $serverPort", ex)))
     blockUntilHealthy(s"http://localhost:$serverPort/metrics")
   }
 

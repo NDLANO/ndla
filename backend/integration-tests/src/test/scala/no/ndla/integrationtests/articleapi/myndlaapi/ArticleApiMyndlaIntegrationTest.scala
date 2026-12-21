@@ -21,19 +21,22 @@ import no.ndla.network.clients.{FeideApiClient, FeideExtendedUserInfo}
 import no.ndla.network.model.FeideUserWrapper
 import no.ndla.network.tapir.auth.FeideAuth
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, RedisIntegrationSuite}
-import no.ndla.tapirtesting.{FeideAuthTest, FeideAuthTestData}
+import no.ndla.tapirtesting.{ApiServerSuite, FeideAuthTest, FeideAuthTestData}
 import no.ndla.{articleapi, myndlaapi}
 import no.ndla.testbase.NullSafeMockito.{eqTo, when, withSettings}
 import org.mockito.quality.Strictness
 import org.scalatestplus.mockito.MockitoSugar
 import sttp.client4.quick.*
 
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 import scala.util.control.NonFatal
 import scala.util.{Failure, Success, Try}
 
-class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisIntegrationSuite, UnitSuite, MockitoSugar {
+class ArticleApiMyndlaIntegrationTest
+    extends DatabaseIntegrationSuite,
+      RedisIntegrationSuite,
+      UnitSuite,
+      ApiServerSuite,
+      MockitoSugar {
   override def setPropEnv(key: String, value: String): String = {
     sys.props.put(key, value)
     value
@@ -41,10 +44,10 @@ class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisInt
 
   implicit lazy val ndlaClient: NdlaClient = new NdlaClient
 
-  val myndlaApiPort: Int    = findFreePort
-  val articleApiPort: Int   = findFreePort
-  val articleSchema: String = "article_testschema"
-  val myndlaSchema: String  = "myndla_testschema"
+  lazy val myndlaApiPort: Int  = findFreePort
+  lazy val articleApiPort: Int = findFreePort
+  val articleSchema: String    = "article_testschema"
+  val myndlaSchema: String     = "myndla_testschema"
 
   override lazy val schemaName: String = articleSchema
   val pgc: PgConnectionInfo            = pgConnectionInfo.get
@@ -83,8 +86,8 @@ class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisInt
 
   var articleApi: articleapi.MainClass = scala.compiletime.uninitialized
   var myndlaApi: myndlaapi.MainClass   = scala.compiletime.uninitialized
-  val articleApiBaseUrl: String        = s"http://localhost:${articleApiProperties.ApplicationPort}"
-  val myndlaApiBaseUrl: String         = s"http://localhost:${myndlaApiProperties.ApplicationPort}"
+  lazy val articleApiBaseUrl: String   = s"http://localhost:${articleApiProperties.ApplicationPort}"
+  lazy val myndlaApiBaseUrl: String    = s"http://localhost:${myndlaApiProperties.ApplicationPort}"
 
   val studentFeide: FeideUserWrapper  = FeideAuthTestData.AsbjornElev
   val studentFeideAccessToken: String = "access-token-1"
@@ -93,7 +96,6 @@ class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisInt
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    println(s"Article API port: $articleApiPort, MyNDLA API port: $myndlaApiPort")
     try articleApiProperties.throwIfFailedProps()
     catch {
       case NonFatal(ex) =>
@@ -106,9 +108,6 @@ class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisInt
         println(s"myndlaApiProperties.throwIfFailedProps failed: ${ex.getMessage}");
         ex.printStackTrace()
     }
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newFixedThreadPool(2))
-
     myndlaApi = new myndlaapi.MainClass(myndlaApiProperties) {
       override val componentRegistry: ComponentRegistry = new ComponentRegistry(myndlaApiProperties) {
         override implicit lazy val feideApiClient: FeideApiClient =
@@ -117,31 +116,12 @@ class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisInt
       }
     }
 
-    Future {
-      val result = myndlaApi.run(Array.empty)
-      result
-        .failed
-        .foreach(ex => {
-          println(s"Failed to start myndla-api: ${ex.getMessage}")
-          ex.printStackTrace()
-        })
-    }: Unit
     articleApi = new articleapi.MainClass(articleApiProperties) {
       override val componentRegistry: articleapi.ComponentRegistry =
         new articleapi.ComponentRegistry(articleApiProperties) {
           override implicit lazy val feideAuth: FeideAuth = FeideAuthTest()
         }
     }
-    Future {
-      val result = articleApi.run(Array.empty)
-      result
-        .failed
-        .foreach(ex => {
-          println(s"Failed to start article-api: ${ex.getMessage}")
-          ex.printStackTrace()
-        })
-    }: Unit
-
     when(myndlaApi.componentRegistry.feideApiClient.getFeideExtendedUser(eqTo(teacherFeideAccessToken))).thenReturn(
       Success(FeideExtendedUserInfo("", Seq("employee"), Some("employee"), "email@ndla.no", Some(Seq("email@ndla.no"))))
     )
@@ -154,8 +134,9 @@ class ArticleApiMyndlaIntegrationTest extends DatabaseIntegrationSuite, RedisInt
     when(myndlaApi.componentRegistry.feideApiClient.getFeideGroupsAndOrganization(eqTo(studentFeideAccessToken)))
       .thenReturn(Success((Seq.empty, "org")))
 
-    blockUntilHealthy(s"$myndlaApiBaseUrl/health/readiness")
-    blockUntilHealthy(s"$articleApiBaseUrl/health/readiness")
+    startServer(myndlaApi)
+    startServer(articleApi)
+    println(s"Article API port: $articleApiPort, MyNDLA API port: $myndlaApiPort")
   }
 
   override def afterAll(): Unit = {

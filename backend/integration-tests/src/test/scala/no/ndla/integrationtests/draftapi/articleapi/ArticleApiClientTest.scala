@@ -21,21 +21,20 @@ import no.ndla.integrationtests.UnitSuite
 import no.ndla.network.tapir.auth.{FeideAuth, NdlaAuth, TokenUser}
 import no.ndla.network.NdlaClient
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, ElasticsearchIntegrationSuite}
-import no.ndla.tapirtesting.{FeideAuthTest, NdlaAuthTest, TokenUserTestData}
+import no.ndla.tapirtesting.{ApiServerSuite, FeideAuthTest, NdlaAuthTest, TokenUserTestData}
 import no.ndla.validation.HtmlTagRules
 import no.ndla.{articleapi, draftapi}
 import no.ndla.testbase.NullSafeMockito.when
 
 import java.util.UUID
-import java.util.concurrent.Executors
 import scala.annotation.unused
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 import scala.util.{Failure, Success, Try}
 
 class ArticleApiClientTest
     extends ElasticsearchIntegrationSuite
     with DatabaseIntegrationSuite
     with UnitSuite
+    with ApiServerSuite
     with draftapi.TestEnvironment {
   override implicit lazy val ndlaClient: NdlaClient = new NdlaClient
 
@@ -45,7 +44,7 @@ class ArticleApiClientTest
   @unused
   val WeNeedThisToMakeTheTestsWorkNoIdeaWhyReadTheComment: Set[String] = HtmlTagRules.PermittedHTML.tags
 
-  val articleApiPort: Int                        = findFreePort
+  lazy val articleApiPort: Int                   = findFreePort
   val pgc: PgConnectionInfo                      = pgConnectionInfo.get
   val esHost: String                             = elasticSearchHost
   val articleApiProperties: ArticleApiProperties = new ArticleApiProperties {
@@ -67,16 +66,11 @@ class ArticleApiClientTest
       override implicit lazy val feideAuth: FeideAuth = FeideAuthTest()
     }
   }
-  val articleApiBaseUrl: String = s"http://localhost:$articleApiPort"
+  lazy val articleApiBaseUrl: String = s"http://localhost:$articleApiPort"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
-    Future {
-      articleApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$articleApiBaseUrl/health/readiness")
+    startServer(articleApi)
   }
 
   override def afterAll(): Unit = {

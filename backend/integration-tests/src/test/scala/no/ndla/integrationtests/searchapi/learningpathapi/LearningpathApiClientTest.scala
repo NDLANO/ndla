@@ -22,21 +22,21 @@ import no.ndla.searchapi.service.ConverterService
 import no.ndla.searchapi.service.search.SearchConverterService
 import no.ndla.{learningpathapi, searchapi}
 import no.ndla.testbase.NullSafeMockito.{any, when}
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
+import no.ndla.tapirtesting.ApiServerSuite
 import scala.util.Success
 
 class LearningpathApiClientTest
     extends ElasticsearchIntegrationSuite
     with DatabaseIntegrationSuite
     with UnitSuite
+    with ApiServerSuite
     with searchapi.TestEnvironment
     with HasDatabaseProps {
   override implicit lazy val ndlaClient: NdlaClient                         = new NdlaClient
   override implicit lazy val converterService: ConverterService             = new ConverterService
   override implicit lazy val searchConverterService: SearchConverterService = new SearchConverterService
 
-  val learningpathApiPort: Int                             = findFreePort
+  lazy val learningpathApiPort: Int                        = findFreePort
   val pgc: PgConnectionInfo                                = pgConnectionInfo.get
   val esHost: String                                       = elasticSearchHost
   val learningpathApiProperties: LearningpathApiProperties = new LearningpathApiProperties {
@@ -52,18 +52,13 @@ class LearningpathApiClientTest
   }
 
   var learningpathApi: learningpathapi.MainClass = scala.compiletime.uninitialized
-  val learningpathApiBaseUrl: String             = s"http://localhost:$learningpathApiPort"
+  lazy val learningpathApiBaseUrl: String        = s"http://localhost:$learningpathApiPort"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
     when(myndlaApiClient.getStatsFor(any, any)).thenReturn(Success(List.empty))
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
     learningpathApi = new learningpathapi.MainClass(learningpathApiProperties)
-    Future {
-      learningpathApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$learningpathApiBaseUrl/health/readiness")
+    startServer(learningpathApi)
   }
 
   override def afterAll(): Unit = {
