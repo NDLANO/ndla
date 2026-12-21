@@ -755,7 +755,9 @@ const translations = {
     unsetSticky: "Frigjør innhold fra cellen ved siden av",
   },
   gridCellForm: {
+    add: "Legg til grid-celle",
     edit: "Rediger grid-celle",
+    delete: "Slett grid-celle",
   },
   pitchForm: {
     title: "Rediger pitch",
