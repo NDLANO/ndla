@@ -218,10 +218,16 @@ class ComponentInfo:
         return variables
 
     def bake_command(
-        self, *, tags: list[str], output: str, platforms: list[str] | None = None
+        self,
+        *,
+        tags: list[str],
+        output: str,
+        platforms: list[str] | None = None,
+        sbom: bool = True,
     ) -> list[str]:
         """Bakes this component from the monorepo root. Platforms are set on every
-        target, since the stages a target links in do not inherit its platform."""
+        target, since the stages a target links in do not inherit its platform.
+        With sbom=False the SBOM attestation set in docker-bake.hcl is skipped."""
         if not self.bake_file:
             raise RuntimeError("Component has no docker-bake.hcl")
         target = self.bake_target
@@ -231,6 +237,8 @@ class ComponentInfo:
         if platforms:
             cmd += ["--set", f"*.platform={','.join(platforms)}"]
         cmd += ["--set", f"{target}.output={output}"]
+        if not sbom:
+            cmd += ["--sbom=false"]
         return cmd
 
     @property
