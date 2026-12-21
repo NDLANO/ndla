@@ -6,18 +6,12 @@
  *
  */
 
-import { gql, type TypedDocumentNode } from "@apollo/client";
-import { useMutation } from "@apollo/client/react";
+import { gql } from "@apollo/client";
 import { Button, DialogRoot, DialogTrigger } from "@ndla/primitives";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  GQLSaveLearningpath_LearningpathFragment,
-  GQLSaveLearningpathMutation,
-  GQLSaveLearningpathMutationVariables,
-  GQLUnsaveLearningpathMutation,
-  GQLUnsaveLearningpathMutationVariables,
-} from "../../../graphqlTypes";
+import type { GQLSaveLearningpath_LearningpathFragment } from "../../../graphqlTypes";
+import { useSaveLearningpathMutation, useUnsaveLearningpathMutation } from "../../../mutations/learningpathMutations";
 import { AuthContext } from "../../AuthenticationContext";
 import { FavoriteButton } from "../../MyNdla/FavoriteButton";
 import { LoginModalContent } from "../../MyNdla/LoginModalContent";
@@ -28,45 +22,13 @@ interface Props {
   variant?: "button" | "icon";
 }
 
-const saveLearningpathMutation: TypedDocumentNode<GQLSaveLearningpathMutation, GQLSaveLearningpathMutationVariables> =
-  gql`
-    mutation saveLearningpath($learningpathId: Int!) {
-      saveLearningpath(learningpathId: $learningpathId)
-    }
-  `;
-
-const unsaveLearningpathMutation: TypedDocumentNode<
-  GQLUnsaveLearningpathMutation,
-  GQLUnsaveLearningpathMutationVariables
-> = gql`
-  mutation unsaveLearningpath($learningpathId: Int!) {
-    unsaveLearningpath(learningpathId: $learningpathId)
-  }
-`;
-
 export const SaveLearningpath = ({ learningpath, variant = "button" }: Props) => {
   const { t } = useTranslation();
   const toast = useToast();
   const { authenticated } = useContext(AuthContext);
 
-  const [saveLearningpath, { loading: saving }] = useMutation(saveLearningpathMutation, {
-    update: (cache, _result, { variables }) => {
-      cache.modify({
-        id: cache.identify({ __typename: "Learningpath", id: variables?.learningpathId }),
-        fields: { isSaved: () => true },
-      });
-      cache.evict({ fieldName: "savedLearningpaths" });
-    },
-  });
-  const [unsaveLearningpath, { loading: unsaving }] = useMutation(unsaveLearningpathMutation, {
-    update: (cache, _result, { variables }) => {
-      cache.modify({
-        id: cache.identify({ __typename: "Learningpath", id: variables?.learningpathId }),
-        fields: { isSaved: () => false },
-      });
-      cache.evict({ fieldName: "savedLearningpaths" });
-    },
-  });
+  const [saveLearningpath, { loading: saving }] = useSaveLearningpathMutation();
+  const [unsaveLearningpath, { loading: unsaving }] = useUnsaveLearningpathMutation();
 
   if (!authenticated) {
     return (

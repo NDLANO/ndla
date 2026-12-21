@@ -393,12 +393,20 @@ const translations = {
       shared: "Shared: {{ shared }}",
       createLearningpath: "Create new learning path",
       pagination: "Learning path pages",
+      savedLearningpaths: {
+        title: "Learning paths shared by others",
+        pagination: "Pages of learning paths shared by others",
+        author: "Author: {{ author }}",
+        authorFallback: "NDLA user",
+      },
       menu: {
         edit: "Edit",
         delete: "Delete",
         share: "Share",
         unShare: "Stop Sharing",
         goTo: "Go to",
+        goToLearningpath: "Go to learning path",
+        unsave: "Remove link to shared learning path",
         copy: "Copy Link",
         clone: "Copy Learning Path",
       },
@@ -847,6 +855,10 @@ const translations = {
       learningpaths: {
         title: "You haven't created any learning paths yet",
         description: "When you create a new learning path, it will show up in the list here.",
+      },
+      savedLearningpaths: {
+        title: "No shared learning paths",
+        description: "When you save a learning path someone else has shared, it will appear in the list here.",
       },
       quizzes: {
         title: "You haven't created a quiz yet",

@@ -392,12 +392,20 @@ const translations = {
       shared: "Delt {{ shared }}",
       createLearningpath: "Opprett ny læringssti",
       pagination: "Sider med læringsstiar",
+      savedLearningpaths: {
+        title: "Læringsstiar andre har delt",
+        pagination: "Sider med læringsstiar andre har delt",
+        author: "Forfattar: {{ author }}",
+        authorFallback: "NDLA-brukar",
+      },
       menu: {
         edit: "Endre",
         delete: "Slett",
         share: "Del",
         unShare: "Avslutt deling",
         goTo: "Gå til",
+        goToLearningpath: "Gå til læringssti",
+        unsave: "Fjern lenkje til delt læringssti",
         copy: "Kopier lenke",
         clone: "Kopier sti",
       },
@@ -844,6 +852,10 @@ const translations = {
       learningpaths: {
         title: "Du har ikkje laga nokon læringsstiar enno",
         description: "Når du lagar ein ny læringssti, dukkar han opp i lista her.",
+      },
+      savedLearningpaths: {
+        title: "Ingen delte læringsstiar",
+        description: "Når du lagrar ein læringssti nokon andre har delt, dukkar han opp i lista her.",
       },
       quizzes: {
         title: "Du har ikkje laga nokon kviss enno",

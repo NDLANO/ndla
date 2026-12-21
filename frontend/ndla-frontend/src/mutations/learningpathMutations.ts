@@ -11,6 +11,10 @@ import { useMutation, useApolloClient } from "@apollo/client/react";
 import { learningpathFragment, learningpathStepFragment } from "../fragments/learningpathFragments";
 import type {
   GQLDeleteLearningpathMutation,
+  GQLSaveLearningpathMutation,
+  GQLSaveLearningpathMutationVariables,
+  GQLUnsaveLearningpathMutation,
+  GQLUnsaveLearningpathMutationVariables,
   GQLUpdateLearningpathStatusMutation,
   GQLDeleteLearningpathStepMutation,
   GQLDeleteLearningpathStepMutationVariables,
@@ -293,6 +297,46 @@ export const useUpdateLearningpathStepSeqNo = () => {
         },
       });
       client.cache.gc();
+    },
+  });
+};
+
+const saveLearningpathMutation: TypedDocumentNode<GQLSaveLearningpathMutation, GQLSaveLearningpathMutationVariables> =
+  gql`
+    mutation saveLearningpath($learningpathId: Int!) {
+      saveLearningpath(learningpathId: $learningpathId)
+    }
+  `;
+
+export const useSaveLearningpathMutation = () => {
+  return useMutation(saveLearningpathMutation, {
+    update: (cache, _result, { variables }) => {
+      cache.modify({
+        id: cache.identify({ __typename: "Learningpath", id: variables?.learningpathId }),
+        fields: { isSaved: () => true },
+      });
+      cache.evict({ fieldName: "savedLearningpaths" });
+    },
+  });
+};
+
+const unsaveLearningpathMutation: TypedDocumentNode<
+  GQLUnsaveLearningpathMutation,
+  GQLUnsaveLearningpathMutationVariables
+> = gql`
+  mutation unsaveLearningpath($learningpathId: Int!) {
+    unsaveLearningpath(learningpathId: $learningpathId)
+  }
+`;
+
+export const useUnsaveLearningpathMutation = () => {
+  return useMutation(unsaveLearningpathMutation, {
+    update: (cache, _result, { variables }) => {
+      cache.modify({
+        id: cache.identify({ __typename: "Learningpath", id: variables?.learningpathId }),
+        fields: { isSaved: () => false },
+      });
+      cache.evict({ fieldName: "savedLearningpaths" });
     },
   });
 };
