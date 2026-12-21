@@ -85,8 +85,6 @@ const withTimedFeatureFlags = (config: Omit<ConfigType, keyof TimedFeatureFlags>
 const apiDomain = (ndlaEnvironment: string): string => {
   const ndlaEnvironmentHostname = ndlaEnvironment.replace("_", "-");
   switch (ndlaEnvironment) {
-    case "local":
-      return "http://api-gateway.ndla-local";
     case "dev":
       return "https://api.test.ndla.no";
     case "prod":

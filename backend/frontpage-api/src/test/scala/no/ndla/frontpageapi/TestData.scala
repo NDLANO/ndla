@@ -72,7 +72,7 @@ object TestData {
         AboutSubjectDTO(
           "Om Samfunnsfag",
           "Dette er samfunnsfag",
-          VisualElementDTO("image", "http://api-gateway.ndla-local/image-api/raw/id/123", Some("alt text")),
+          VisualElementDTO("image", "https://api.local.ndla.no/image-api/raw/id/123", Some("alt text")),
         )
       ),
       Some("meta"),

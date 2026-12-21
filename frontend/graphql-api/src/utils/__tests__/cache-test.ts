@@ -368,7 +368,7 @@ describe("Cache", () => {
 
   it.each([
     ["https://api.test.ndla.no/article-api/v2/articles/1", "article-api"],
-    ["http://api-gateway.ndla-local/taxonomy/v1/nodes", "taxonomy"],
+    ["https://api.local.ndla.no/taxonomy/v1/nodes", "taxonomy"],
     ["https://api.test.ndla.no/", "other"],
     ["https://api.test.ndla.no/Weird_Path/1", "other"],
   ])("should label %s with api %s", (url, api) => {

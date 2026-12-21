@@ -73,7 +73,7 @@ class ReadServiceTest extends UnitSuite with TestEnvironment {
     )
     val concept = service.publishedConceptWithId(id = 1L, language = "nb", fallback = true, Some(userInfo))
     concept.get.visualElement.get.visualElement should equal(
-      s"<$EmbedTagName data-resource=\"image\" data-resource_id=\"1\" data-alt=\"Alt\" data-size=\"full\" data-align=\"\" data-url=\"http://api-gateway.ndla-local/image-api/v2/images/1\"></$EmbedTagName>"
+      s"<$EmbedTagName data-resource=\"image\" data-resource_id=\"1\" data-alt=\"Alt\" data-size=\"full\" data-align=\"\" data-url=\"https://api.local.ndla.no/image-api/v2/images/1\"></$EmbedTagName>"
     )
     val concept2 = service.publishedConceptWithId(id = 1L, language = "nn", fallback = true, Some(userInfo))
     concept2.get.visualElement.get.visualElement should equal(

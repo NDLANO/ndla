@@ -9,15 +9,15 @@
 import { downloadUrl } from "../licenseHelpers";
 
 test("That downloadUrl adds download query param to image source", () => {
-  expect(downloadUrl("http://api-gateway.ndla-local/image-api/raw/394537450.jpg?width=200")).toBe(
-    "http://api-gateway.ndla-local/image-api/raw/394537450.jpg?width=200&download=true",
+  expect(downloadUrl("https://api.local.ndla.no/image-api/raw/394537450.jpg?width=200")).toBe(
+    "https://api.local.ndla.no/image-api/raw/394537450.jpg?width=200&download=true",
   );
 
-  expect(downloadUrl("http://api-gateway.ndla-local/image-api/raw/394537450.jpg")).toBe(
-    "http://api-gateway.ndla-local/image-api/raw/394537450.jpg?download=true",
+  expect(downloadUrl("https://api.local.ndla.no/image-api/raw/394537450.jpg")).toBe(
+    "https://api.local.ndla.no/image-api/raw/394537450.jpg?download=true",
   );
 
-  expect(downloadUrl("http://api-gateway.ndla-local/image-api/raw/394537450.jpg?download=true")).toBe(
-    "http://api-gateway.ndla-local/image-api/raw/394537450.jpg?download=true",
+  expect(downloadUrl("https://api.local.ndla.no/image-api/raw/394537450.jpg?download=true")).toBe(
+    "https://api.local.ndla.no/image-api/raw/394537450.jpg?download=true",
   );
 });

@@ -46,7 +46,7 @@ class ReadServiceTest extends UnitSuite with TestEnvironment {
     val visualElementBefore =
       s"""<$EmbedTagName data-align="" data-alt="" data-caption="" data-resource="image" data-resource_id="1" data-size=""></$EmbedTagName>"""
     val visualElementAfter =
-      s"""<$EmbedTagName data-align="" data-alt="" data-caption="" data-resource="image" data-resource_id="1" data-size="" data-url="http://api-gateway.ndla-local/image-api/v2/images/1"></$EmbedTagName>"""
+      s"""<$EmbedTagName data-align="" data-alt="" data-caption="" data-resource="image" data-resource_id="1" data-size="" data-url="https://api.local.ndla.no/image-api/v2/images/1"></$EmbedTagName>"""
     val article = TestData
       .sampleArticleWithByNcSa
       .copy(content = Seq(articleContent1), visualElement = Seq(VisualElement(visualElementBefore, "nb")))
@@ -94,7 +94,7 @@ class ReadServiceTest extends UnitSuite with TestEnvironment {
     val content  =
       s"""<div data-type="file"><$EmbedTagName $resourceAttr="${EmbedType.File}" ${TagAttribute.DataPath}="$filePath" ${TagAttribute.Title}="This fancy pdf"></$EmbedTagName><$EmbedTagName $resourceAttr="${EmbedType.File}" ${TagAttribute.DataPath}="$filePath" ${TagAttribute.Title}="This fancy pdf"></$EmbedTagName></div>"""
     val expectedResult =
-      s"""<div data-type="file"><$EmbedTagName $resourceAttr="${EmbedType.File}" ${TagAttribute.DataPath}="$filePath" ${TagAttribute.Title}="This fancy pdf" $urlAttr="http://api-gateway.ndla-local/$filePath"></$EmbedTagName><$EmbedTagName $resourceAttr="${EmbedType.File}" ${TagAttribute.DataPath}="$filePath" ${TagAttribute.Title}="This fancy pdf" $urlAttr="http://api-gateway.ndla-local/$filePath"></$EmbedTagName></div>"""
+      s"""<div data-type="file"><$EmbedTagName $resourceAttr="${EmbedType.File}" ${TagAttribute.DataPath}="$filePath" ${TagAttribute.Title}="This fancy pdf" $urlAttr="https://api.local.ndla.no/$filePath"></$EmbedTagName><$EmbedTagName $resourceAttr="${EmbedType.File}" ${TagAttribute.DataPath}="$filePath" ${TagAttribute.Title}="This fancy pdf" $urlAttr="https://api.local.ndla.no/$filePath"></$EmbedTagName></div>"""
     val result = readService.addUrlOnResource(content)
     result should equal(expectedResult)
   }

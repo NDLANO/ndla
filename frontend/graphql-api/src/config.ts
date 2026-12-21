@@ -23,16 +23,7 @@ export const environmentApiHost =
 
 const ndlaApiUrl = () => {
   const host = getEnvironmentVariabel("API_GATEWAY_HOST");
-  if (!host) {
-    switch (ndlaEnvironment) {
-      case "local":
-        return "http://api-gateway.ndla-local";
-      default:
-        return `https://${environmentApiHost}`;
-    }
-  } else {
-    return `http://${host}`;
-  }
+  return host ? `http://${host}` : `https://${environmentApiHost}`;
 };
 
 const ndlaFrontendUrl = () => {

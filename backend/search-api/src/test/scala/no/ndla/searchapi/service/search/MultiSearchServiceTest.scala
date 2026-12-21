@@ -578,7 +578,7 @@ class MultiSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     search.totalCount should be(1)
     search.summaryResults.head.id should be(10)
     search.summaryResults.head.metaImage should
-      be(Some(MetaImageDTO("http://api-gateway.ndla-local/image-api/raw/id/442", "alt", "en")))
+      be(Some(MetaImageDTO("https://api.local.ndla.no/image-api/raw/id/442", "alt", "en")))
   }
 
   test("That searching for contributors works as expected") {
