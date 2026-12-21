@@ -69,14 +69,18 @@ class NdlaServerTest extends UnitTestSuite, TapirControllerTest {
     case _                         => fail("Could not find tapir_request counter in Prometheus registry")
   }
 
+  // The registry is shared by every suite in the JVM, so only look at this endpoint's requests
+  private def abortedRequestDataPoints: Seq[CounterDataPointSnapshot] =
+    getTapirRequestCounterDataPoints.filter(_.getLabels.nn.get("path") == "/routes/aborted-request")
+
   test("that aborting the request only increases the 499 error code metric") {
     Try(req.get(uri"http://localhost:$serverPort/routes/aborted-request").readTimeout(500.millis).send())
       .failed
       .failIfFailure
 
-    blockUntil(() => getTapirRequestCounterDataPoints.nonEmpty)
+    blockUntil(() => abortedRequestDataPoints.nonEmpty)
 
-    inside(getTapirRequestCounterDataPoints) { case Seq(dataPoint) =>
+    inside(abortedRequestDataPoints) { case Seq(dataPoint) =>
       dataPoint.getLabels.nn.get("status") should be("499")
       dataPoint.getValue should be(1.0d)
     }
