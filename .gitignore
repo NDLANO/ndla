@@ -27,7 +27,6 @@ deploy/**/.terraform
 deploy/**/.terragrunt-cache
 deploy/**/.terragrunt-stack
 deploy/**/*.tfstate.backup
-/deploy/environments
 /deploy/config/batch/*.zip
 /deploy/config/scripts/*.zip
 /deploy/config/scripts/index_searchapi/*
