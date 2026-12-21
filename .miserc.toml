@@ -1,1 +1,1 @@
-env = ["backend", "deploy", "frontend"]
+env = ["backend", "cli", "frontend"]

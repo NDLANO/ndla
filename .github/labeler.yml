@@ -6,9 +6,13 @@ backend:
   - changed-files:
       - any-glob-to-any-file: "backend/**"
 
-deploy:
+cli:
   - changed-files:
-      - any-glob-to-any-file: "deploy/**"
+      - any-glob-to-any-file: "cli/**"
+
+infra:
+  - changed-files:
+      - any-glob-to-any-file: "infra/**"
 
 article-api:
   - changed-files:

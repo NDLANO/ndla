@@ -1,0 +1,40 @@
+FROM ghcr.io/astral-sh/uv:0.13.13-python3.13-alpine@sha256:8d426e70ae19a7def674e86256c2eab0771f079b613932431667b1552fb284f9
+
+ENV NDLA_HOME=/ndla
+ENV NDLA_DISABLE_DECRYPT=true
+
+RUN apk add --no-cache gcc \
+    musl-dev \
+    libffi-dev \
+    git \
+    kubectl
+
+# renovate: datasource=docker depName=1password/op
+ARG OP_VERSION=2.43.0
+RUN ARCH=$(apk --print-arch) && \
+    case "$ARCH" in \
+        x86_64) OP_ARCH=amd64 ;; \
+        aarch64) OP_ARCH=arm64 ;; \
+        *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
+    esac && \
+    wget -O /tmp/op.zip "https://cache.agilebits.com/dist/1P/op2/pkg/v${OP_VERSION}/op_linux_${OP_ARCH}_v${OP_VERSION}.zip" && \
+    unzip -o /tmp/op.zip -d /usr/local/bin op && \
+    rm /tmp/op.zip
+
+RUN mkdir -p /ndla/cli/config/secrets && \
+    mkdir -p /ndla/cli/scripts/
+
+WORKDIR /ndla/cli
+
+COPY pyproject.toml uv.lock ./
+RUN touch README.md
+
+COPY config/scripts/sitemap/run-sitemap.sh ./
+COPY config/secrets/deploy_environment ./config/secrets
+COPY config/auth0-config.yml ./config
+
+COPY scripts/ ./scripts
+
+RUN uv sync --locked --compile-bytecode
+
+ENTRYPOINT [ "/ndla/cli/run-sitemap.sh" ]

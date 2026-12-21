@@ -293,8 +293,60 @@ jobs:
           token: ${{ secrets.VERCEL_TOKEN }}
           sha: ${{ github.event.pull_request.head.sha }}
 
-  deploy-plan:
-    name: "Deploy: Plan"
+  cli-plan:
+    name: "CLI: Plan"
+    if: github.event_name != 'workflow_dispatch' || inputs.module == '(all)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      - id: changed
+        uses: ./.github/actions/changed-paths
+        with:
+          # CLI: Python also checks the Lambda functions in infra/
+          paths: |
+            cli
+            :(glob)infra/**/*.py
+            mise/config.cli.toml
+            ${{ env.CI_PATHS }}
+
+  cli-python:
+    name: "CLI: Python"
+    needs: cli-plan
+    if: needs.cli-plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NDLA_HOME: ${{ github.workspace }}/..
+      NDLA_DISABLE_DECRYPT: "true"
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
+        with:
+          working_directory: cli
+          # The jobs read the cache that main.yml's CLI: Warm cache saves
+          mise_env: cli
+          cache_save: false
+      - name: "Install dependencies"
+        run: uv sync --locked
+      - name: "Check formatting"
+        run: uv run ruff format --check . ../infra
+      - name: "Lint"
+        run: uv run ruff check . ../infra
+      - name: "Type-check"
+        run: uv run zuban check --pretty . ../infra
+      - name: "Test"
+        run: uv run pytest
+
+  infra-plan:
+    name: "Infra: Plan"
     if: github.event_name != 'workflow_dispatch' || inputs.module == '(all)'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -308,78 +360,46 @@ jobs:
         uses: ./.github/actions/changed-paths
         with:
           paths: |
-            deploy
-            mise/config.deploy.toml
+            infra
+            mise/config.cli.toml
             ${{ env.CI_PATHS }}
 
-  deploy-python:
-    name: "Deploy: Python"
-    needs: deploy-plan
-    if: needs.deploy-plan.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      NDLA_DEPLOY: ${{ github.workspace }}/deploy
-      NDLA_HOME: ${{ github.workspace }}/..
-      NDLA_DISABLE_DECRYPT: "true"
-    defaults:
-      run:
-        working-directory: deploy
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
-        with:
-          working_directory: deploy
-          # The jobs read the cache that main.yml's Deploy: Warm cache saves
-          mise_env: deploy
-          cache_save: false
-      - name: "Install dependencies"
-        run: uv sync --locked
-      - name: "Check formatting"
-        run: uv run ruff format --check .
-      - name: "Lint"
-        run: uv run ruff check .
-      - name: "Type-check"
-        run: uv run zuban check --pretty
-      - name: "Test"
-        run: uv run pytest
-
-  deploy-tofu-fmt:
-    name: "Deploy: OpenTofu format"
-    needs: deploy-plan
-    if: needs.deploy-plan.outputs.changed == 'true'
+  infra-tofu-fmt:
+    name: "Infra: OpenTofu format"
+    needs: infra-plan
+    if: needs.infra-plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: deploy
+        working-directory: infra
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
-          working_directory: deploy
-          mise_env: deploy
+          working_directory: cli
+          mise_env: cli
           cache_save: false
       - name: "OpenTofu format"
         run: tofu fmt -check -recursive
       - name: "Terragrunt format"
         run: terragrunt hcl fmt --check
 
-  deploy-terragrunt-validate:
-    name: "Deploy: Terragrunt validate"
-    needs: deploy-plan
-    if: needs.deploy-plan.outputs.changed == 'true'
+  infra-terragrunt-validate:
+    name: "Infra: Terragrunt validate"
+    needs: infra-plan
+    if: needs.infra-plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: deploy/infra/live
+        working-directory: infra/live
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
-          working_directory: deploy
-          mise_env: deploy
+          working_directory: cli
+          mise_env: cli
           cache_save: false
       - name: "Generate stacks"
         run: terragrunt stack generate
@@ -387,16 +407,16 @@ jobs:
         run: terragrunt hcl validate --inputs
       # The environments share the same modules, and test has every unit, so validating test is enough
       - name: "Init units"
-        working-directory: deploy/infra/live/test
+        working-directory: infra/live/test
         run: terragrunt run --all --non-interactive --no-dependency-outputs -- init -backend=false -input=false
       - name: "Validate units"
-        working-directory: deploy/infra/live/test
+        working-directory: infra/live/test
         run: terragrunt run --all --parallelism 4 --non-interactive --no-dependency-outputs --no-auto-init -- validate
 
-  deploy-tofu-validate:
-    name: "Deploy: OpenTofu validate"
-    needs: deploy-plan
-    if: needs.deploy-plan.outputs.changed == 'true'
+  infra-tofu-validate:
+    name: "Infra: OpenTofu validate"
+    needs: infra-plan
+    if: needs.infra-plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -415,13 +435,13 @@ jobs:
           - infra/live/local/kubernetes
     defaults:
       run:
-        working-directory: deploy/${{ matrix.root }}
+        working-directory: ${{ matrix.root }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
-          working_directory: deploy
-          mise_env: deploy
+          working_directory: cli
+          mise_env: cli
           cache_save: false
       - name: "Init"
         run: tofu init -backend=false -lockfile=readonly -input=false
@@ -438,11 +458,12 @@ jobs:
       - frontend-plan
       - frontend-checks
       - e2e
-      - deploy-plan
-      - deploy-python
-      - deploy-tofu-fmt
-      - deploy-terragrunt-validate
-      - deploy-tofu-validate
+      - cli-plan
+      - cli-python
+      - infra-plan
+      - infra-tofu-fmt
+      - infra-terragrunt-validate
+      - infra-tofu-validate
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - "deploy/config/scripts/sitemap/**"
+      - "cli/config/scripts/sitemap/**"
 permissions:
   contents: read
 jobs:
