@@ -27,7 +27,7 @@ import no.ndla.network.clients.MyNDLAApiClient
 import no.ndla.network.tapir.auth.NdlaAuth
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, RedisIntegrationSuite}
 import no.ndla.search.NdlaE4sClient
-import no.ndla.tapirtesting.{NdlaAuthTest, NdlaAuthTestTokens}
+import no.ndla.tapirtesting.{ApiServerSuite, NdlaAuthTest, NdlaAuthTestTokens}
 import no.ndla.testbase.NullSafeMockito.{any, when, withSettings}
 import org.mockito.quality.Strictness
 import scalikejdbc.{DBSession, scalikejdbcSQLInterpolationImplicitDef}
@@ -36,14 +36,12 @@ import sttp.client4.quick.*
 
 import java.nio.file.{Files, Path}
 import java.util.UUID
-import java.util.concurrent.Executors
 import scala.concurrent.duration.DurationInt
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 import scala.util.{Success, Try}
 
-class BulkUploadTest extends DatabaseIntegrationSuite with RedisIntegrationSuite with UnitSuite {
+class BulkUploadTest extends DatabaseIntegrationSuite with RedisIntegrationSuite with UnitSuite with ApiServerSuite {
 
-  val imageApiPort: Int                       = findFreePort
+  lazy val imageApiPort: Int                  = findFreePort
   val pgc: PgConnectionInfo                   = pgConnectionInfo.get
   val testRedisPort: Int                      = redisPort.get
   override lazy val props: ImageApiProperties = new ImageApiProperties
@@ -62,7 +60,7 @@ class BulkUploadTest extends DatabaseIntegrationSuite with RedisIntegrationSuite
     override def disableWarmup: Boolean = true
   }
 
-  val imageApi: MainClass = new MainClass(imageApiProperties) {
+  lazy val imageApi: MainClass = new MainClass(imageApiProperties) {
     override val componentRegistry: ComponentRegistry = new ComponentRegistry(imageApiProperties) {
       override implicit lazy val s3Client: NdlaS3Client =
         mock[NdlaS3Client](withSettings.strictness(Strictness.LENIENT).nn)
@@ -105,8 +103,8 @@ class BulkUploadTest extends DatabaseIntegrationSuite with RedisIntegrationSuite
     }
   }
 
-  val baseUrl: String  = s"http://localhost:$imageApiPort"
-  val batchUrl: String = s"$baseUrl/image-api/v1/bulk"
+  lazy val baseUrl: String  = s"http://localhost:$imageApiPort"
+  lazy val batchUrl: String = s"$baseUrl/image-api/v1/bulk"
 
   val authHeaderWithBatchRole: String = s"Bearer ${NdlaAuthTestTokens.ImageBatch}"
 
@@ -114,12 +112,7 @@ class BulkUploadTest extends DatabaseIntegrationSuite with RedisIntegrationSuite
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
-    Future {
-      imageApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$baseUrl/health/readiness")
+    startServer(imageApi)
   }
 
   override def beforeEach(): Unit = {

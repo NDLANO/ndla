@@ -22,14 +22,14 @@ import no.ndla.searchapi.service.ConverterService
 import no.ndla.searchapi.service.search.SearchConverterService
 import no.ndla.searchapi.{TestData, UnitSuite}
 import no.ndla.{articleapi, searchapi}
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
+import no.ndla.tapirtesting.ApiServerSuite
 import scala.util.{Failure, Success, Try}
 
 class ArticleApiClientTest
     extends ElasticsearchIntegrationSuite
     with DatabaseIntegrationSuite
     with UnitSuite
+    with ApiServerSuite
     with searchapi.TestEnvironment
     with HasDatabaseProps {
   override implicit lazy val ndlaClient: NdlaClient                         = new NdlaClient
@@ -37,7 +37,7 @@ class ArticleApiClientTest
   override implicit lazy val traitUtil: TraitUtil                           = new TraitUtil
   override implicit lazy val searchConverterService: SearchConverterService = new SearchConverterService
 
-  val articleApiPort: Int                        = findFreePort
+  lazy val articleApiPort: Int                   = findFreePort
   val pgc: PgConnectionInfo                      = pgConnectionInfo.get
   val esHost: String                             = elasticSearchHost
   val articleApiProperties: ArticleApiProperties = new ArticleApiProperties {
@@ -55,18 +55,12 @@ class ArticleApiClientTest
   }
 
   var articleApi: articleapi.MainClass = scala.compiletime.uninitialized
-  val articleApiBaseUrl: String        = s"http://localhost:$articleApiPort"
+  lazy val articleApiBaseUrl: String   = s"http://localhost:$articleApiPort"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
     articleApi = new articleapi.MainClass(articleApiProperties)
-    Future {
-      articleApi.run(Array.empty)
-    }: Unit
-
-    blockUntilHealthy(s"$articleApiBaseUrl/health/readiness")
+    startServer(articleApi)
   }
 
   override def afterAll(): Unit = {

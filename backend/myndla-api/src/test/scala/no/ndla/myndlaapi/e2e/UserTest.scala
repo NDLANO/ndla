@@ -23,7 +23,7 @@ import no.ndla.myndlaapi.{ComponentRegistry, MainClass, MyNdlaApiProperties, Tes
 import no.ndla.network.clients.{FeideApiClient, FeideExtendedUserInfo}
 import no.ndla.network.tapir.auth.FeideAuth
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, RedisIntegrationSuite}
-import no.ndla.tapirtesting.{FeideAuthTest, FeideAuthTestData}
+import no.ndla.tapirtesting.{ApiServerSuite, FeideAuthTest, FeideAuthTestData}
 import no.ndla.testbase.NullSafeMockito.*
 import org.mockito.quality.Strictness
 import scalikejdbc.DBSession
@@ -31,13 +31,16 @@ import sttp.client4.Response
 import sttp.client4.quick.*
 
 import java.util.UUID
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 import scala.util.{Failure, Success}
 
-class UserTest extends DatabaseIntegrationSuite with RedisIntegrationSuite with UnitSuite with TestEnvironment {
+class UserTest
+    extends DatabaseIntegrationSuite
+    with RedisIntegrationSuite
+    with UnitSuite
+    with ApiServerSuite
+    with TestEnvironment {
 
-  val myndlaApiPort: Int                    = findFreePort
+  lazy val myndlaApiPort: Int               = findFreePort
   val pgc: PgConnectionInfo                 = pgConnectionInfo.get
   val testRedisPort: Int                    = redisPort.get
   val myndlaproperties: MyNdlaApiProperties = new MyNdlaApiProperties {
@@ -82,18 +85,13 @@ class UserTest extends DatabaseIntegrationSuite with RedisIntegrationSuite with 
 
   val testClock: Clock = myndlaApi.componentRegistry.clock
 
-  val myndlaApiBaseUrl: String   = s"http://localhost:$myndlaApiPort"
-  val myndlaApiFolderUrl: String = s"$myndlaApiBaseUrl/myndla-api/v1/folders"
-  val myndlaApiUserUrl: String   = s"$myndlaApiBaseUrl/myndla-api/v1/users"
+  lazy val myndlaApiBaseUrl: String   = s"http://localhost:$myndlaApiPort"
+  lazy val myndlaApiFolderUrl: String = s"$myndlaApiBaseUrl/myndla-api/v1/folders"
+  lazy val myndlaApiUserUrl: String   = s"$myndlaApiBaseUrl/myndla-api/v1/users"
 
   override def beforeAll(): Unit = {
     super.beforeAll()
-    implicit val ec: ExecutionContextExecutorService =
-      ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
-    Future {
-      myndlaApi.run(Array.empty)
-    }: Unit
-    blockUntilHealthy(s"$myndlaApiBaseUrl/health/readiness")
+    startServer(myndlaApi)
   }
 
   override def beforeEach(): Unit = {
