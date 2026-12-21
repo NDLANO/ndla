@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.auth0:java-jwt": "4.6.2",
-    "com.auth0:jwks-rsa": "0.24.2",
+    "com.auth0:jwks-rsa": "0.24.3",
     "com.fasterxml.jackson.core:jackson-core": "2.23.1",
     "com.fasterxml.jackson.core:jackson-databind": "2.23.1",
     "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml": "2.23.1",
