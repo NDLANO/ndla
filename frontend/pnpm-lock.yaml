@@ -278,19 +278,19 @@ catalogs:
       specifier: ^11.23.0
       version: 11.23.0
     '@storybook/addon-a11y':
-      specifier: ^11.0.6
+      specifier: ^11.0.7
       version: 11.0.7
     '@storybook/addon-docs':
-      specifier: ^11.0.6
+      specifier: ^11.0.7
       version: 11.0.7
     '@storybook/addon-links':
-      specifier: ^11.0.6
+      specifier: ^11.0.7
       version: 11.0.7
     '@storybook/react':
-      specifier: ^11.0.6
+      specifier: ^11.0.7
       version: 11.0.7
     '@storybook/react-vite':
-      specifier: ^11.0.6
+      specifier: ^11.0.7
       version: 11.0.7
     '@testing-library/dom':
       specifier: ^10.4.2
@@ -470,7 +470,7 @@ catalogs:
       specifier: ^0.148.0
       version: 0.148.0
     storybook:
-      specifier: ^11.0.6
+      specifier: ^11.0.7
       version: 11.0.7
     svgo:
       specifier: ^4.1.0
