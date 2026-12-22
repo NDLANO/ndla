@@ -26,7 +26,6 @@ locals {
     enable_matomo     = true
     enable_edlib      = true
     enable_mcp_server = true
-    edlib_version     = "4cb9127b7b2886e05471b8136f2dd2ef70ac8681"
   }
 }
 
