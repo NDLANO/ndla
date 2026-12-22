@@ -8,6 +8,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { IncomingHttpHeaders } from "node:http2";
+import { ApolloServerErrorCode } from "@apollo/server/errors";
 import { unreachable } from "@ndla/shared/unreachable";
 import { isSpanContextValid, trace } from "@opentelemetry/api";
 import type { GraphQLFormattedError } from "graphql/error/GraphQLError";
@@ -72,6 +73,7 @@ export const getLogLevelFromStatusCode = (statusCode: number): LogLevel => {
 };
 
 const getLoglevelFromError = (err: GraphQLFormattedError): LogLevel => {
+  if (err.extensions?.code === ApolloServerErrorCode.REQUEST_ABORTED) return "info";
   if (err.extensions && "status" in err.extensions && typeof err.extensions.status === "number") {
     return getLogLevelFromStatusCode(err.extensions.status);
   }

@@ -1169,11 +1169,11 @@ importers:
   graphql-api:
     dependencies:
       '@apollo/server':
-        specifier: ^5.5.4
-        version: 5.5.4(graphql@17.1.0)(supports-color@10.2.2)
+        specifier: ^6.0.1
+        version: 6.0.1(graphql@17.1.0)(supports-color@10.2.2)
       '@as-integrations/express5':
-        specifier: ^1.1.2
-        version: 1.1.2(@apollo/server@5.5.4(graphql@17.1.0)(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))
+        specifier: ^2.0.0
+        version: 2.0.0(@apollo/server@6.0.1(graphql@17.1.0)(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))
       '@googleapis/youtube':
         specifier: 'catalog:'
         version: 42.0.0(supports-color@10.2.2)
@@ -2497,12 +2497,11 @@ packages:
     peerDependencies:
       graphql: 14.x || 15.x || 16.x || 17.x
 
-  '@apollo/server@5.5.4':
-    resolution: {integrity: sha512-TeFZc4+uxcHA4h+xEl1TSJkY8VzJx9LARy3awoF1cjmNcUdfT6mCwssJ89uVbmulFdtnTxbCOz3L361P0ENaAQ==}
-    engines: {node: '>=20'}
-    deprecated: Apollo Server v5 is deprecated and will be end-of-life on June 10, 2027. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
+  '@apollo/server@6.0.1':
+    resolution: {integrity: sha512-TU/e5dZ0xvIofXmfqFRLH0eNCspD7r1Gk3QmYFb1WNF7DiICDvAIaoPBQ2NNC3jnLa2Pm5mtNhHzWRInsLYPXg==}
+    engines: {node: '>=22.18'}
     peerDependencies:
-      graphql: ^16.11.0
+      graphql: ^17.1.0
 
   '@apollo/usage-reporting-protobuf@4.1.2':
     resolution: {integrity: sha512-aTnAD41RYz0d5dawlyR5Iclkgzx0Xb0njUJmEfvZ6pS4f4HU8wCYyctPpWat/HWp2PmRwDfX5R1k4uVcDKZ4xA==}
@@ -2511,11 +2510,11 @@ packages:
     resolution: {integrity: sha512-CKrlySj4eQYftBE5MJ8IzKwIibQnftDT7yGfsJy5KSEEnLlPASX0UTpbKqkjlVEwPPd4mEwI7WOM7XNxEuO05A==}
     engines: {node: '>=16'}
 
-  '@apollo/utils.dropunuseddefinitions@2.0.1':
-    resolution: {integrity: sha512-EsPIBqsSt2BwDsv8Wu76LK5R1KtsVkNoO4b0M5aK0hx+dGg9xJXuqlr7Fo34Dl+y83jmzn+UvEW+t1/GP2melA==}
-    engines: {node: '>=14'}
+  '@apollo/utils.dropunuseddefinitions@3.1.0':
+    resolution: {integrity: sha512-lBEHju0GuTuaCdBDrFqf0mK1YhU5MuGxl90OCK65KGvRgzQG2hX/KDRkF94Dfoz7dYs/eKZ2XGyBrxG3vpsTlQ==}
+    engines: {node: '>=16'}
     peerDependencies:
-      graphql: 14.x || 15.x || 16.x
+      graphql: 14.x || 15.x || 16.x || 17.x
 
   '@apollo/utils.fetcher@3.1.0':
     resolution: {integrity: sha512-Z3QAyrsQkvrdTuHAFwWDNd+0l50guwoQUoaDQssLOjkmnmVuvXlJykqlEJolio+4rFwBnWdoY1ByFdKaQEcm7A==}
@@ -2533,35 +2532,35 @@ packages:
     resolution: {integrity: sha512-M8V8JOTH0F2qEi+ktPfw4RL7MvUycDfKp7aEap2eWXfL5SqWHN6jTLbj5f5fj1cceHpyaUSOZlvlaaryaxZAmg==}
     engines: {node: '>=16'}
 
-  '@apollo/utils.printwithreducedwhitespace@2.0.1':
-    resolution: {integrity: sha512-9M4LUXV/fQBh8vZWlLvb/HyyhjJ77/I5ZKu+NBWV/BmYGyRmoEP9EVAy7LCVoY3t8BDcyCAGfxJaLFCSuQkPUg==}
-    engines: {node: '>=14'}
+  '@apollo/utils.printwithreducedwhitespace@3.1.0':
+    resolution: {integrity: sha512-TDsIqTw9X2TEOW7NUKJjGbAjxNJUkn382Ewb1iDeHIBVp/3HPxbhD3QMTnoo5CnDclQOuqiqTL631YXB/DAYMg==}
+    engines: {node: '>=16'}
     peerDependencies:
-      graphql: 14.x || 15.x || 16.x
+      graphql: 14.x || 15.x || 16.x || 17.x
 
-  '@apollo/utils.removealiases@2.0.1':
-    resolution: {integrity: sha512-0joRc2HBO4u594Op1nev+mUF6yRnxoUH64xw8x3bX7n8QBDYdeYgY4tF0vJReTy+zdn2xv6fMsquATSgC722FA==}
-    engines: {node: '>=14'}
+  '@apollo/utils.removealiases@3.1.0':
+    resolution: {integrity: sha512-U3UiaPxBjGxrKTiohTa03JbHAs0YSceZ/4zUQqpZYsi4urIZvb/AGMW+Ci7bdRhszMZqoRO0yJOJO8hnXHpFaQ==}
+    engines: {node: '>=16'}
     peerDependencies:
-      graphql: 14.x || 15.x || 16.x
+      graphql: 14.x || 15.x || 16.x || 17.x
 
-  '@apollo/utils.sortast@2.0.1':
-    resolution: {integrity: sha512-eciIavsWpJ09za1pn37wpsCGrQNXUhM0TktnZmHwO+Zy9O4fu/WdB4+5BvVhFiZYOXvfjzJUcc+hsIV8RUOtMw==}
-    engines: {node: '>=14'}
+  '@apollo/utils.sortast@3.1.0':
+    resolution: {integrity: sha512-jDI6HCrwPdfcgunQX5aoeth2osjKcDGkUZaCqN42jh+tGPcpUq35mSScEWqDf0e7Q1tW/SjEjvLo7b959A4+0A==}
+    engines: {node: '>=16'}
     peerDependencies:
-      graphql: 14.x || 15.x || 16.x
+      graphql: 14.x || 15.x || 16.x || 17.x
 
-  '@apollo/utils.stripsensitiveliterals@2.0.1':
-    resolution: {integrity: sha512-QJs7HtzXS/JIPMKWimFnUMK7VjkGQTzqD9bKD1h3iuPAqLsxd0mUNVbkYOPTsDhUKgcvUOfOqOJWYohAKMvcSA==}
-    engines: {node: '>=14'}
+  '@apollo/utils.stripsensitiveliterals@3.1.0':
+    resolution: {integrity: sha512-aaXDX9NNIKJspem3kAA1UguDR2/eYvKs25YY6I2wuJ5FpE5gSR8fnN1yvw7JqLvEi0W539CBQWq5t4aRs24htA==}
+    engines: {node: '>=16'}
     peerDependencies:
-      graphql: 14.x || 15.x || 16.x
+      graphql: 14.x || 15.x || 16.x || 17.x
 
-  '@apollo/utils.usagereporting@2.1.0':
-    resolution: {integrity: sha512-LPSlBrn+S17oBy5eWkrRSGb98sWmnEzo3DPTZgp8IQc8sJe0prDgDuppGq4NeQlpoqEHz0hQeYHAOA0Z3aQsxQ==}
-    engines: {node: '>=14'}
+  '@apollo/utils.usagereporting@3.2.0':
+    resolution: {integrity: sha512-KA+xkk+ZeuBMJ+3b7MM09aOTvcXW9Cp1YJv9/WTW7QUX2haR7sfasPUe/qSIc5OLV0gjK6R9oCrjZpuDw6IwJw==}
+    engines: {node: '>=16'}
     peerDependencies:
-      graphql: 14.x || 15.x || 16.x
+      graphql: 14.x || 15.x || 16.x || 17.x
 
   '@apollo/utils.withrequired@3.0.0':
     resolution: {integrity: sha512-aaxeavfJ+RHboh7c2ofO5HHtQobGX4AgUujXP4CXpREHp9fQ9jPi6K9T1jrAKe7HIipoP0OJ1gd6JamSkFIpvA==}
@@ -2578,11 +2577,11 @@ packages:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
 
-  '@as-integrations/express5@1.1.2':
-    resolution: {integrity: sha512-BxfwtcWNf2CELDkuPQxi5Zl3WqY/dQVJYafeCBOGoFQjv5M0fjhxmAFZ9vKx/5YKKNeok4UY6PkFbHzmQrdxIA==}
-    engines: {node: '>=20'}
+  '@as-integrations/express5@2.0.0':
+    resolution: {integrity: sha512-wlhFuDZ5XLUWqkDuCxvLrxg61NdBNx9KLAaH/u1aAoScPbJRy07oiYqmhQHoHeDW1pLU0jHeWHIs40wBvzlu3w==}
+    engines: {node: '>=22.18'}
     peerDependencies:
-      '@apollo/server': ^4.0.0 || ^5.0.0
+      '@apollo/server': ^6.0.0
       express: ^5.0.0
 
   '@aws-sdk/client-bedrock-runtime@3.1194.0':
@@ -3715,12 +3714,6 @@ packages:
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
 
-  '@graphql-tools/merge@9.2.4':
-    resolution: {integrity: sha512-vV+8uWNWn0+OsqT0r22lZuoT0cTe6fBqBtpLHre2rriLjI/ZTrsOHmabLPTUOyzgFnRrS2PzFSYGL3zKL1Wj4Q==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
-
   '@graphql-tools/mock@10.1.5':
     resolution: {integrity: sha512-VdUyeiP1HAzWva1t+qsXC4hKKQUTdaHBeNxax1S6VxGLTS60PfFQemLQisGLrPRQw8R6kGv5TdMpPIm2ibUxHQ==}
     engines: {node: '>=22.18.0'}
@@ -3739,12 +3732,6 @@ packages:
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
 
-  '@graphql-tools/schema@10.1.1':
-    resolution: {integrity: sha512-24jJghRxEW+SG1lbJ45Zg9HEZ8ZKS923ihbFjOicspFLpryxJkWp6gZJ7D8tCVaSAhli4x1+1wDPAfhT8mLqxg==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
-
   '@graphql-tools/schema@11.0.10':
     resolution: {integrity: sha512-6jzkaird7rhFR9KDjUXFtGOuAGfOfcFdINCSp5X5AnodImEnC3CYj0+YauYBGmo6jW93lCuIxCKy8jDqzH/drg==}
     engines: {node: '>=22.18.0'}
@@ -3756,12 +3743,6 @@ packages:
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
-
-  '@graphql-tools/utils@12.0.1':
-    resolution: {integrity: sha512-8YC6jn4xYDS6YTY6xDAgQAs/nGgvzRaIGHS8GeSfVItQzNK7Ms24CQtE3EJY+amvR+tBnhRSX0N83aGj+V/RIg==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
 
   '@graphql-tools/utils@13.2.3':
     resolution: {integrity: sha512-QVM62avswur/KjQufsP2XMHw0JxIP60HK0vYOt9XMNzmhyO+QCwuutolivh5LE847blodInrfpIiwkVE4/tigw==}
@@ -7754,10 +7735,6 @@ packages:
     resolution: {integrity: sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog==}
     engines: {node: '>=18'}
 
-  content-type@1.0.5:
-    resolution: {integrity: sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==}
-    engines: {node: '>= 0.6'}
-
   content-type@2.1.0:
     resolution: {integrity: sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==}
     engines: {node: '>=18'}
@@ -7843,10 +7820,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  cross-inspect@1.0.1:
-    resolution: {integrity: sha512-Pcw1JTvZLSJH83iiGWt6fRcT+BjZlCDRVwYLbUcHzv/CRpB7r0MlSrGbIyQvVSNyGnbt7G4AXuyCiDR3POvZ1A==}
-    engines: {node: '>=16.0.0'}
 
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
@@ -11964,7 +11937,7 @@ snapshots:
       '@apollo/utils.logger': 3.0.0
       graphql: 17.1.0
 
-  '@apollo/server@5.5.4(graphql@17.1.0)(supports-color@10.2.2)':
+  '@apollo/server@6.0.1(graphql@17.1.0)(supports-color@10.2.2)':
     dependencies:
       '@apollo/cache-control-types': 1.1.0(graphql@17.1.0)
       '@apollo/server-gateway-interface': 2.2.0(graphql@17.1.0)
@@ -11974,21 +11947,19 @@ snapshots:
       '@apollo/utils.isnodelike': 3.0.0
       '@apollo/utils.keyvaluecache': 4.0.0
       '@apollo/utils.logger': 3.0.0
-      '@apollo/utils.usagereporting': 2.1.0(graphql@17.1.0)
+      '@apollo/utils.usagereporting': 3.2.0(graphql@17.1.0)
       '@apollo/utils.withrequired': 3.0.0
-      '@graphql-tools/merge': 9.2.4(graphql@17.1.0)
-      '@graphql-tools/schema': 10.1.1(graphql@17.1.0)
-      '@graphql-tools/utils': 12.0.1(graphql@17.1.0)
+      '@graphql-tools/schema': 11.0.10(graphql@17.1.0)
       async-retry: 1.3.3
       body-parser: 2.4.0(supports-color@10.2.2)
-      content-type: 1.0.5
+      content-type: 2.1.0
       cors: 2.8.6
       finalhandler: 2.1.1(supports-color@10.2.2)
       graphql: 17.1.0
       loglevel: 1.9.2
       lru-cache: 11.6.4
       negotiator: 1.1.0
-      whatwg-mimetype: 4.0.0
+      whatwg-mimetype: 5.0.0
     transitivePeerDependencies:
       - supports-color
 
@@ -12001,7 +11972,7 @@ snapshots:
       '@apollo/utils.isnodelike': 3.0.0
       sha.js: 2.4.12
 
-  '@apollo/utils.dropunuseddefinitions@2.0.1(graphql@17.1.0)':
+  '@apollo/utils.dropunuseddefinitions@3.1.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
 
@@ -12016,31 +11987,31 @@ snapshots:
 
   '@apollo/utils.logger@3.0.0': {}
 
-  '@apollo/utils.printwithreducedwhitespace@2.0.1(graphql@17.1.0)':
+  '@apollo/utils.printwithreducedwhitespace@3.1.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
 
-  '@apollo/utils.removealiases@2.0.1(graphql@17.1.0)':
+  '@apollo/utils.removealiases@3.1.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
 
-  '@apollo/utils.sortast@2.0.1(graphql@17.1.0)':
+  '@apollo/utils.sortast@3.1.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
       lodash.sortby: 4.7.0
 
-  '@apollo/utils.stripsensitiveliterals@2.0.1(graphql@17.1.0)':
+  '@apollo/utils.stripsensitiveliterals@3.1.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
 
-  '@apollo/utils.usagereporting@2.1.0(graphql@17.1.0)':
+  '@apollo/utils.usagereporting@3.2.0(graphql@17.1.0)':
     dependencies:
       '@apollo/usage-reporting-protobuf': 4.1.2
-      '@apollo/utils.dropunuseddefinitions': 2.0.1(graphql@17.1.0)
-      '@apollo/utils.printwithreducedwhitespace': 2.0.1(graphql@17.1.0)
-      '@apollo/utils.removealiases': 2.0.1(graphql@17.1.0)
-      '@apollo/utils.sortast': 2.0.1(graphql@17.1.0)
-      '@apollo/utils.stripsensitiveliterals': 2.0.1(graphql@17.1.0)
+      '@apollo/utils.dropunuseddefinitions': 3.1.0(graphql@17.1.0)
+      '@apollo/utils.printwithreducedwhitespace': 3.1.0(graphql@17.1.0)
+      '@apollo/utils.removealiases': 3.1.0(graphql@17.1.0)
+      '@apollo/utils.sortast': 3.1.0(graphql@17.1.0)
+      '@apollo/utils.stripsensitiveliterals': 3.1.0(graphql@17.1.0)
       graphql: 17.1.0
 
   '@apollo/utils.withrequired@3.0.0': {}
@@ -12126,9 +12097,9 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@as-integrations/express5@1.1.2(@apollo/server@5.5.4(graphql@17.1.0)(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))':
+  '@as-integrations/express5@2.0.0(@apollo/server@6.0.1(graphql@17.1.0)(supports-color@10.2.2))(express@5.3.0(supports-color@10.2.2))':
     dependencies:
-      '@apollo/server': 5.5.4(graphql@17.1.0)(supports-color@10.2.2)
+      '@apollo/server': 6.0.1(graphql@17.1.0)(supports-color@10.2.2)
       express: 5.3.0(supports-color@10.2.2)
 
   '@aws-sdk/client-bedrock-runtime@3.1194.0':
@@ -13513,12 +13484,6 @@ snapshots:
       graphql: 17.1.0
       tslib: 2.9.1
 
-  '@graphql-tools/merge@9.2.4(graphql@17.1.0)':
-    dependencies:
-      '@graphql-tools/utils': 12.0.1(graphql@17.1.0)
-      graphql: 17.1.0
-      tslib: 2.9.1
-
   '@graphql-tools/mock@10.1.5(graphql@17.1.0)':
     dependencies:
       '@graphql-tools/schema': 11.0.10(graphql@17.1.0)
@@ -13537,13 +13502,6 @@ snapshots:
     dependencies:
       '@ardatan/relay-compiler': 13.0.4(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
-      graphql: 17.1.0
-      tslib: 2.9.1
-
-  '@graphql-tools/schema@10.1.1(graphql@17.1.0)':
-    dependencies:
-      '@graphql-tools/merge': 9.2.4(graphql@17.1.0)
-      '@graphql-tools/utils': 12.0.1(graphql@17.1.0)
       graphql: 17.1.0
       tslib: 2.9.1
 
@@ -13575,14 +13533,6 @@ snapshots:
       - bufferutil
       - crossws
       - utf-8-validate
-
-  '@graphql-tools/utils@12.0.1(graphql@17.1.0)':
-    dependencies:
-      '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
-      '@whatwg-node/promise-helpers': 1.3.2
-      cross-inspect: 1.0.1
-      graphql: 17.1.0
-      tslib: 2.9.1
 
   '@graphql-tools/utils@13.2.3(graphql@17.1.0)':
     dependencies:
@@ -18010,8 +17960,6 @@ snapshots:
 
   content-disposition@2.0.1: {}
 
-  content-type@1.0.5: {}
-
   content-type@2.1.0: {}
 
   content-type@3.1.1: {}
@@ -18113,10 +18061,6 @@ snapshots:
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 7.0.2
-
-  cross-inspect@1.0.1:
-    dependencies:
-      tslib: 2.9.1
 
   cross-spawn@7.1.2:
     dependencies:

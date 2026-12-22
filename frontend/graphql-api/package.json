@@ -20,8 +20,8 @@
     "tdd": "vitest"
   },
   "dependencies": {
-    "@apollo/server": "^5.5.4",
-    "@as-integrations/express5": "^1.1.2",
+    "@apollo/server": "^6.0.1",
+    "@as-integrations/express5": "^2.0.0",
     "@googleapis/youtube": "catalog:",
     "@graphql-tools/schema": "^11.0.10",
     "@ndla/licenses": "workspace:*",
