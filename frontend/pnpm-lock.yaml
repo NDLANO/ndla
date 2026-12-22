@@ -263,13 +263,13 @@ catalogs:
       specifier: ^0.16.1
       version: 0.16.1
     '@react-router/dev':
-      specifier: ^8.5.4
+      specifier: ^8.5.5
       version: 8.5.5
     '@react-router/express':
-      specifier: ^8.5.4
+      specifier: ^8.5.5
       version: 8.5.5
     '@react-router/node':
-      specifier: ^8.5.4
+      specifier: ^8.5.5
       version: 8.5.5
     '@sentry/react':
       specifier: ^11.23.0
@@ -446,7 +446,7 @@ catalogs:
       specifier: ^18.0.3
       version: 18.0.3
     react-router:
-      specifier: ^8.5.4
+      specifier: ^8.5.5
       version: 8.5.5
     serialize-javascript:
       specifier: ^7.1.5
