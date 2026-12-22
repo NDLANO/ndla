@@ -1,0 +1,90 @@
+name: "Release: Static site"
+# Reusable workflow for repos that build a static site and upload it to an S3 bucket, such as repos in NDLANO tagged with 'statisk'
+# Call it from another repo with:
+#
+#   jobs:
+#     release:
+#       uses: NDLANO/ndla/.github/workflows/release-static-site.yml@main
+#       secrets: inherit
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: "Folder name under the prefix in the bucket. Defaults to the calling repository's name"
+        type: string
+        default: ""
+      prefix:
+        description: "Folder in the bucket that the component is uploaded under. Empty uploads to the bucket root"
+        type: string
+        default: "simulering"
+      bucket:
+        description: "S3 bucket to upload to"
+        type: string
+        default: "statisk.test.ndla.no"
+      package-manager:
+        description: "bun, npm or yarn"
+        type: string
+        default: "bun"
+      node-version:
+        description: "Node version to set up when package-manager is npm or yarn"
+        type: string
+        default: "lts/*"
+      build-script:
+        description: "Script in package.json that builds the site. Separate several with spaces to run them in order"
+        type: string
+        default: "build:static"
+      dist-dir:
+        description: "Directory the build script writes the site to"
+        type: string
+        default: "dist-static"
+    secrets:
+      STATISK_TEST_S3_CLIENT_ID:
+        required: true
+      STATISK_TEST_S3_CLIENT_SECRET:
+        required: true
+permissions:
+  contents: read
+jobs:
+  release:
+    name: "Build and push to bucket"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.STATISK_TEST_S3_CLIENT_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.STATISK_TEST_S3_CLIENT_SECRET }}
+      AWS_DEFAULT_REGION: eu-west-1
+      COMPONENT: ${{ inputs.component || github.event.repository.name }}
+      PREFIX: ${{ inputs.prefix }}
+      BUCKET: ${{ inputs.bucket }}
+      BUILD_SCRIPT: ${{ inputs.build-script }}
+      DIST_DIR: ${{ inputs.dist-dir }}
+      PACKAGE_MANAGER: ${{ inputs.package-manager }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: "Check package manager"
+        if: inputs.package-manager != 'bun' && inputs.package-manager != 'npm' && inputs.package-manager != 'yarn'
+        run: |
+          echo "::error::package-manager must be bun, npm or yarn, got '$PACKAGE_MANAGER'"
+          exit 1
+      - if: inputs.package-manager == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - if: inputs.package-manager == 'npm' || inputs.package-manager == 'yarn'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ inputs.package-manager }}
+      - name: "Install"
+        run: |
+          case "$PACKAGE_MANAGER" in
+            bun) bun install --frozen-lockfile ;;
+            npm) npm install ;;
+            yarn) yarn install ;;
+          esac
+      - name: "Build"
+        # BUILD_SCRIPT is split on spaces on purpose, so a caller can list several scripts
+        run: |
+          for script in $BUILD_SCRIPT; do
+            $PACKAGE_MANAGER run "$script"
+          done
+      - name: "Release"
+        run: aws s3 cp "$DIST_DIR" "s3://$BUCKET/${PREFIX:+$PREFIX/}$COMPONENT/" --recursive
