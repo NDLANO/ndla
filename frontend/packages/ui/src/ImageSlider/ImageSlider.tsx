@@ -33,9 +33,21 @@ interface Props {
   lang?: string;
 }
 
-const StyledCarouselRoot = styled(CarouselRoot, {
+const SliderWrapper = styled("div", {
   base: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    width: "744px",
+    maxWidth: "full",
+    mobileWideDown: {
+      width: "545px",
+    },
     "& figure": {
+      width: "full",
+    },
+    "& img": {
+      aspectRatio: "24 / 17",
       width: "full",
     },
   },
@@ -59,7 +71,10 @@ const ArrowPlaceholder = styled("div", {
   },
 });
 
-const focusFallback = (button: HTMLButtonElement | null, indicatorGroup: HTMLDivElement | null) => {
+const focusFallback = (
+  button: HTMLButtonElement | null,
+  indicatorGroup: HTMLDivElement | null,
+) => {
   if (button && !button.disabled) {
     button.focus();
     return;
@@ -74,9 +89,15 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
   const nextRef = useRef<HTMLButtonElement>(null);
   const indicatorGroupRef = useRef<HTMLDivElement>(null);
   const lastFocused = useRef<"prev" | "next" | undefined>(undefined);
-  const trackFocus = useCallback((which: "prev" | "next") => () => (lastFocused.current = which), []);
+  const trackFocus = useCallback(
+    (which: "prev" | "next") => () => (lastFocused.current = which),
+    [],
+  );
 
-  const slides = useMemo(() => embeds.slice(0, IMAGE_SLIDER_MAX_SLIDES), [embeds]);
+  const slides = useMemo(
+    () => embeds.slice(0, IMAGE_SLIDER_MAX_SLIDES),
+    [embeds],
+  );
   const count = slides.length;
   const lastPage = count - 1;
 
@@ -84,15 +105,19 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
     () => ({
       prevTrigger: t("imageSlider.prev"),
       nextTrigger: t("imageSlider.next"),
-      indicator: (index: number) => t("imageSlider.goTo", { index: index + 1, count }),
-      item: (index: number, itemCount: number) => t("imageSlider.slide", { index: index + 1, count: itemCount }),
+      indicator: (index: number) =>
+        t("imageSlider.goTo", { index: index + 1, count }),
+      item: (index: number, itemCount: number) =>
+        t("imageSlider.slide", { index: index + 1, count: itemCount }),
     }),
     [t, count],
   );
 
   useEffect(() => {
     const active = document.activeElement;
-    const focusIsLost = active === document.body || (active instanceof HTMLButtonElement && active.disabled);
+    const focusIsLost =
+      active === document.body ||
+      (active instanceof HTMLButtonElement && active.disabled);
     if (!focusIsLost) return;
     if (page === lastPage && lastFocused.current === "next") {
       focusFallback(prevRef.current, indicatorGroupRef.current);
@@ -106,48 +131,62 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
   }
 
   return (
-    <StyledCarouselRoot
-      slideCount={count}
-      page={page}
-      onPageChange={(details) => setPage(details.page)}
-      translations={translations}
-      aria-label={t("imageSlider.label")}
-      data-embed-type="image-slider"
-    >
-      <CarouselItemGroup>
-        {slides.map((embed, index) => (
-          <CarouselItem key={index} index={index}>
-            <ImageEmbed embed={embed} lang={lang} />
-          </CarouselItem>
-        ))}
-      </CarouselItemGroup>
-      <CarouselControl>
-        <ArrowButtonWrapper>
-          <CarouselPrevTrigger asChild>
-            <IconButton variant="tertiary" ref={prevRef} onClick={trackFocus("prev")}>
-              <ArrowLeftLine />
-            </IconButton>
-          </CarouselPrevTrigger>
-        </ArrowButtonWrapper>
-        <ArrowPlaceholder />
-        <CarouselIndicatorGroup ref={indicatorGroupRef}>
-          <CarouselContext>
-            {(api) =>
-              api.pageSnapPoints.map((_, index) => (
-                <CarouselIndicator key={index} index={index} aria-current={api.page === index ? "true" : undefined} />
-              ))
-            }
-          </CarouselContext>
-        </CarouselIndicatorGroup>
-        <ArrowPlaceholder />
-        <ArrowButtonWrapper>
-          <CarouselNextTrigger asChild>
-            <IconButton variant="tertiary" ref={nextRef} onClick={trackFocus("next")}>
-              <ArrowRightLine />
-            </IconButton>
-          </CarouselNextTrigger>
-        </ArrowButtonWrapper>
-      </CarouselControl>
-    </StyledCarouselRoot>
+    <SliderWrapper>
+      <CarouselRoot
+        slideCount={count}
+        page={page}
+        onPageChange={(details) => setPage(details.page)}
+        translations={translations}
+        aria-label={t("imageSlider.label")}
+        data-embed-type="image-slider"
+      >
+        <CarouselItemGroup tabIndex={0}>
+          {slides.map((embed, index) => (
+            <CarouselItem key={index} index={index}>
+              <ImageEmbed embed={embed} lang={lang} />
+            </CarouselItem>
+          ))}
+        </CarouselItemGroup>
+        <CarouselControl>
+          <ArrowButtonWrapper>
+            <CarouselPrevTrigger asChild>
+              <IconButton
+                variant="tertiary"
+                ref={prevRef}
+                onClick={trackFocus("prev")}
+              >
+                <ArrowLeftLine />
+              </IconButton>
+            </CarouselPrevTrigger>
+          </ArrowButtonWrapper>
+          <ArrowPlaceholder />
+          <CarouselIndicatorGroup ref={indicatorGroupRef}>
+            <CarouselContext>
+              {(api) =>
+                api.pageSnapPoints.map((_, index) => (
+                  <CarouselIndicator
+                    key={index}
+                    index={index}
+                    aria-current={api.page === index ? "true" : undefined}
+                  />
+                ))
+              }
+            </CarouselContext>
+          </CarouselIndicatorGroup>
+          <ArrowPlaceholder />
+          <ArrowButtonWrapper>
+            <CarouselNextTrigger asChild>
+              <IconButton
+                variant="tertiary"
+                ref={nextRef}
+                onClick={trackFocus("next")}
+              >
+                <ArrowRightLine />
+              </IconButton>
+            </CarouselNextTrigger>
+          </ArrowButtonWrapper>
+        </CarouselControl>
+      </CarouselRoot>
+    </SliderWrapper>
   );
 };
