@@ -38,10 +38,10 @@ const SliderWrapper = styled("div", {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    width: "744px",
+    width: "[744px]",
     maxWidth: "full",
     mobileWideDown: {
-      width: "545px",
+      width: "[545px]",
     },
     "& figure": {
       width: "full",
