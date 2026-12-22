@@ -102,7 +102,15 @@ cd infra/live/test
 terragrunt stack generate
 cd kubernetes
 terragrunt plan
+
+# The units of an environment affected by the commits between main and HEAD
+cd infra/live/test
+terragrunt run --all --filter '[main...HEAD] | ./infra/live/test/**' -- plan
 ```
+
+`--filter-affected` is short for `--filter '[main...HEAD]'`, and selects the affected units of every environment, no matter which directory it's run from.
+Both compare the whole repository, so the `.terragrunt-filters` files exclude the unit templates in `catalog/units/`.
+Terragrunt only reads the file in the current directory, so `live/` and each environment have their own.
 
 Terragrunt copies the code into a `.terragrunt-cache` directory in each unit before running OpenTofu, so module code may not reference files outside of `catalog/modules/`.
 
@@ -121,7 +129,7 @@ The `login` record of the Auth0 custom domain is in the `auth0` unit, so that it
 ## How to set up a new environment
 
 1. Create a new folder in [live/](./live) and name it after the environment, with an `env.hcl` (see [live/test/env.hcl](./live/test/env.hcl)).
-2. Copy `terragrunt.stack.hcl` from an existing environment. [live/root.hcl](./live/root.hcl) derives the state keys from the unit folder names.
+2. Copy `terragrunt.stack.hcl` and `.terragrunt-filters` from an existing environment. [live/root.hcl](./live/root.hcl) derives the state keys from the unit folder names.
 3. Adjust the values in its `locals`.
 Since the edge NLB doesn't exist yet, set `lookup_ingress_domain_name = false` under `aws` and `dns` for now.
 Route53 DNS records will be created later.
