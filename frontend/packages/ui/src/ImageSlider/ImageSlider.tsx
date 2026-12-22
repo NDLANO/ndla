@@ -71,10 +71,7 @@ const ArrowPlaceholder = styled("div", {
   },
 });
 
-const focusFallback = (
-  button: HTMLButtonElement | null,
-  indicatorGroup: HTMLDivElement | null,
-) => {
+const focusFallback = (button: HTMLButtonElement | null, indicatorGroup: HTMLDivElement | null) => {
   if (button && !button.disabled) {
     button.focus();
     return;
@@ -89,15 +86,9 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
   const nextRef = useRef<HTMLButtonElement>(null);
   const indicatorGroupRef = useRef<HTMLDivElement>(null);
   const lastFocused = useRef<"prev" | "next" | undefined>(undefined);
-  const trackFocus = useCallback(
-    (which: "prev" | "next") => () => (lastFocused.current = which),
-    [],
-  );
+  const trackFocus = useCallback((which: "prev" | "next") => () => (lastFocused.current = which), []);
 
-  const slides = useMemo(
-    () => embeds.slice(0, IMAGE_SLIDER_MAX_SLIDES),
-    [embeds],
-  );
+  const slides = useMemo(() => embeds.slice(0, IMAGE_SLIDER_MAX_SLIDES), [embeds]);
   const count = slides.length;
   const lastPage = count - 1;
 
@@ -105,19 +96,15 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
     () => ({
       prevTrigger: t("imageSlider.prev"),
       nextTrigger: t("imageSlider.next"),
-      indicator: (index: number) =>
-        t("imageSlider.goTo", { index: index + 1, count }),
-      item: (index: number, itemCount: number) =>
-        t("imageSlider.slide", { index: index + 1, count: itemCount }),
+      indicator: (index: number) => t("imageSlider.goTo", { index: index + 1, count }),
+      item: (index: number, itemCount: number) => t("imageSlider.slide", { index: index + 1, count: itemCount }),
     }),
     [t, count],
   );
 
   useEffect(() => {
     const active = document.activeElement;
-    const focusIsLost =
-      active === document.body ||
-      (active instanceof HTMLButtonElement && active.disabled);
+    const focusIsLost = active === document.body || (active instanceof HTMLButtonElement && active.disabled);
     if (!focusIsLost) return;
     if (page === lastPage && lastFocused.current === "next") {
       focusFallback(prevRef.current, indicatorGroupRef.current);
@@ -142,31 +129,36 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
       >
         <CarouselItemGroup tabIndex={0}>
           {slides.map((embed, index) => (
-            <CarouselItem key={index} index={index}>
+            <CarouselItem key={index} index={index} onFocus={() => setPage(index)}>
               <ImageEmbed embed={embed} lang={lang} />
             </CarouselItem>
           ))}
         </CarouselItemGroup>
-        <CarouselControl>
+        <CarouselControl
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const dir = e.key === "ArrowLeft" ? "prev" : "next";
+            lastFocused.current = dir;
+            setPage((p) => Math.min(lastPage, Math.max(0, p + (dir === "next" ? 1 : -1))));
+          }}
+        >
           <ArrowButtonWrapper>
             <CarouselPrevTrigger asChild>
-              <IconButton
-                variant="tertiary"
-                ref={prevRef}
-                onClick={trackFocus("prev")}
-              >
+              <IconButton variant="tertiary" ref={prevRef} onClick={trackFocus("prev")}>
                 <ArrowLeftLine />
               </IconButton>
             </CarouselPrevTrigger>
           </ArrowButtonWrapper>
           <ArrowPlaceholder />
-          <CarouselIndicatorGroup ref={indicatorGroupRef}>
+          <CarouselIndicatorGroup ref={indicatorGroupRef} tabIndex={-1}>
             <CarouselContext>
               {(api) =>
                 api.pageSnapPoints.map((_, index) => (
                   <CarouselIndicator
                     key={index}
                     index={index}
+                    tabIndex={-1}
                     aria-current={api.page === index ? "true" : undefined}
                   />
                 ))
@@ -175,12 +167,8 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
           </CarouselIndicatorGroup>
           <ArrowPlaceholder />
           <ArrowButtonWrapper>
-            <CarouselNextTrigger asChild>
-              <IconButton
-                variant="tertiary"
-                ref={nextRef}
-                onClick={trackFocus("next")}
-              >
+            <CarouselNextTrigger asChild tabIndex={0}>
+              <IconButton variant="tertiary" ref={nextRef} onClick={trackFocus("next")}>
                 <ArrowRightLine />
               </IconButton>
             </CarouselNextTrigger>
