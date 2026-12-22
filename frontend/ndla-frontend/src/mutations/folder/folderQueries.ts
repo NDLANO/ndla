@@ -7,7 +7,7 @@
  */
 
 import { type ApolloCache, gql, type TypedDocumentNode } from "@apollo/client";
-import { useApolloClient, useSuspenseQuery } from "@apollo/client/react";
+import { skipToken, useApolloClient, useSuspenseQuery } from "@apollo/client/react";
 import type {
   GQLFavouriteSubjectsQuery,
   GQLFavouriteSubjectsQueryVariables,
@@ -78,9 +78,7 @@ export const useFolders = ({ skip }: UseFolders = {}): {
   folders: GQLFolderFragment[];
   sharedFolders: GQLSharedFolderFragment[];
 } => {
-  const { data } = useSuspenseQuery(foldersPageQuery, {
-    skip,
-  });
+  const { data } = useSuspenseQuery(foldersPageQuery, skip ? skipToken : {});
 
   const folders = (data?.folders.folders ?? []) as GQLFolderFragment[];
   const sharedFolders = (data?.folders.sharedFolders ?? []) as GQLSharedFolderFragment[];
