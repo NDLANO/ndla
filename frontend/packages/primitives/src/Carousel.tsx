@@ -10,6 +10,7 @@ import { Carousel, carouselAnatomy } from "@ark-ui/react/carousel";
 import { sva } from "@ndla/styled-system/css";
 import { createSlotRecipeContext } from "@ndla/styled-system/jsx";
 import type { StyledProps } from "@ndla/styled-system/types";
+import type { RefAttributes } from "react";
 
 const carouselRecipe = sva({
   slots: carouselAnatomy.keys(),
@@ -51,9 +52,9 @@ const carouselRecipe = sva({
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      minWidth: "[24px]",
-      height: "[24px]",
-      paddingInline: "[4px]",
+      minWidth: "medium",
+      height: "medium",
+      paddingInline: "4xsmall",
       cursor: "pointer",
       background: "transparent",
       border: "none",
@@ -64,8 +65,8 @@ const carouselRecipe = sva({
       _after: {
         content: '""',
         display: "block",
-        width: "[8px]",
-        height: "[8px]",
+        width: "xxsmall",
+        height: "xxsmall",
         borderRadius: "small",
         background: "icon.subtle",
         transitionProperty: "[width, background-color]",
@@ -73,9 +74,9 @@ const carouselRecipe = sva({
         transitionTimingFunction: "default",
       },
       "&[data-current]": {
-        paddingInline: "[8px]",
+        paddingInline: "xxsmall",
         _after: {
-          width: "[24px]",
+          width: "medium",
           background: "icon.strong",
         },
       },
@@ -99,7 +100,7 @@ const carouselRecipe = sva({
 
 const { withProvider, withContext } = createSlotRecipeContext(carouselRecipe);
 
-export interface CarouselRootProps extends Carousel.RootProps, StyledProps {}
+export interface CarouselRootProps extends Carousel.RootProps, StyledProps, RefAttributes<HTMLDivElement> {}
 
 export const CarouselRoot = withProvider(Carousel.Root, "root", { baseComponent: true });
 

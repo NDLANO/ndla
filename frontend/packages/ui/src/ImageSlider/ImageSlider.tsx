@@ -44,7 +44,7 @@ const StyledCarouselRoot = styled(CarouselRoot, {
 const ArrowButtonWrapper = styled("div", {
   base: {
     display: "flex",
-    "@media (hover: none) and (pointer: coarse)": {
+    _pointerCoarse: {
       display: "none",
     },
   },
@@ -53,11 +53,19 @@ const ArrowButtonWrapper = styled("div", {
 const ArrowPlaceholder = styled("div", {
   base: {
     display: "none",
-    "@media (hover: none) and (pointer: coarse)": {
+    _pointerCoarse: {
       display: "block",
     },
   },
 });
+
+const focusFallback = (button: HTMLButtonElement | null, indicatorGroup: HTMLDivElement | null) => {
+  if (button && !button.disabled) {
+    button.focus();
+    return;
+  }
+  indicatorGroup?.querySelector<HTMLButtonElement>("[data-current]")?.focus();
+};
 
 export const ImageSlider = ({ embeds, lang }: Props) => {
   const { t } = useTranslation();
@@ -142,12 +150,4 @@ export const ImageSlider = ({ embeds, lang }: Props) => {
       </CarouselControl>
     </StyledCarouselRoot>
   );
-};
-
-const focusFallback = (button: HTMLButtonElement | null, indicatorGroup: HTMLDivElement | null) => {
-  if (button && !button.disabled) {
-    button.focus();
-    return;
-  }
-  indicatorGroup?.querySelector<HTMLButtonElement>("[data-current]")?.focus();
 };
