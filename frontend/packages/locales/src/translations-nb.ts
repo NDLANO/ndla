@@ -343,6 +343,13 @@ const translations = {
       disclaimer: "UU-advarsel",
     },
   },
+  imageSlider: {
+    label: "Bildeserie",
+    prev: "Forrige bilde",
+    next: "Neste bilde",
+    goTo: "Gå til bilde {{index}} av {{count}}",
+    slide: "Bilde {{index}} av {{count}}",
+  },
   uuDisclaimer: {
     title: "Tilgjengelighet",
     skipContent: "Hopp over ikke-tilgjengelig innhold",

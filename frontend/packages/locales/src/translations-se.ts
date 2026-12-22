@@ -346,6 +346,13 @@ const translations = {
       disclaimer: "UU-advarsel",
     },
   },
+  imageSlider: {
+    label: "Govvaráidu",
+    prev: "Ovddit govva",
+    next: "Čuovvovaš govva",
+    goTo: "Mana govvii {{index}} / {{count}}",
+    slide: "Govva {{index}} / {{count}}",
+  },
   uuDisclaimer: {
     title: "Tilgjengelighet",
     skipContent: "Hopp over ikke-tilgjengelig innhold",
