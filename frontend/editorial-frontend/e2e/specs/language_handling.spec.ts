@@ -10,7 +10,7 @@ import { expect } from "@playwright/test";
 import { test } from "../apiMock";
 
 test.beforeEach(async ({ page }) => {
-  page.goto(`/subject-matter/frontpage-article/800/edit/nb`);
+  await page.goto(`/subject-matter/frontpage-article/800/edit/nb`);
 });
 
 test("Can change language and fech new article", async ({ page }) => {

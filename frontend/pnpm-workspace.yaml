@@ -42,7 +42,7 @@ catalog:
   "@pandacss/preset-base": ^2.6.0
   "@pandacss/preset-panda": ^2.6.0
   "@pandacss/types": ^2.6.0
-  "@playwright/test": ^1.65.2
+  "@playwright/test": ^1.66.1
   "@prometheus-io/client": ^0.16.1
   "@react-router/dev": ^8.5.5
   "@react-router/express": ^8.5.5
