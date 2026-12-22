@@ -195,23 +195,38 @@ class SearchConverterService(using converterService: ConverterService, props: Pr
     searchResult.results,
   )
 
+  /** Converts search hits, skipping (and logging) hits for images that are broken in a way that makes them impossible
+    * to convert, so that a single broken image does not fail the whole search result.
+    */
+  def convertHitsSkippingBroken[A](
+      hits: Seq[(SearchableImage, MatchedLanguage)]
+  )(convert: (SearchableImage, MatchedLanguage) => Try[A]): Try[Seq[A]] = hits
+    .traverse { case (image, matchedLanguage) =>
+      convert(image, matchedLanguage) match {
+        case Failure(ex: ImageConversionException) =>
+          logger.error(s"Skipping image with id '${image.id}' in search result: ${ex.getMessage}")
+          Success(None)
+        case result => result.map(_.some)
+      }
+    }
+    .map(_.flatten)
+
   def asApiSearchResultV3(
       searchResult: domain.SearchResult[(SearchableImage, MatchedLanguage)],
       language: String,
       user: Option[TokenUser],
   ): Try[api.SearchResultV3DTO] = {
-    searchResult
-      .results
-      .traverse(r => converterService.asApiImageMetaInformationV3(r._1.domainObject, language.some, user))
-      .map(results =>
-        api.SearchResultV3DTO(
-          searchResult.totalCount,
-          searchResult.page,
-          searchResult.pageSize,
-          searchResult.language,
-          results,
-        )
+    convertHitsSkippingBroken(searchResult.results)((image, _) =>
+      converterService.asApiImageMetaInformationV3(image.domainObject, language.some, user)
+    ).map(results =>
+      api.SearchResultV3DTO(
+        searchResult.totalCount,
+        searchResult.page,
+        searchResult.pageSize,
+        searchResult.language,
+        results,
       )
+    )
 
   }
 }

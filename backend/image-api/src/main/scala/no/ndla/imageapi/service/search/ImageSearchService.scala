@@ -8,7 +8,6 @@
 
 package no.ndla.imageapi.service.search
 
-import cats.implicits.*
 import com.sksamuel.elastic4s.ElasticDsl.*
 import com.sksamuel.elastic4s.requests.searches.queries.compound.BoolQuery
 import com.sksamuel.elastic4s.requests.searches.sort.{FieldSort, SortOrder}
@@ -91,11 +90,9 @@ class ImageSearchService(using
       user: Option[TokenUser],
   ): Try[SearchResult[ImageMetaSummaryDTO]] = for {
     searchResult <- result
-    summaries    <- searchResult
-      .results
-      .traverse { case (image, language) =>
-        searchConverterService.asImageMetaSummary(image, language, user)
-      }
+    summaries    <- searchConverterService.convertHitsSkippingBroken(searchResult.results)((image, language) =>
+      searchConverterService.asImageMetaSummary(image, language, user)
+    )
     convertedResult = searchResult.copy(results = summaries)
   } yield convertedResult
 
