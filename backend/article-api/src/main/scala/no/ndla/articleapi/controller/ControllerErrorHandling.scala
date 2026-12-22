@@ -32,11 +32,7 @@ class ControllerErrorHandling(using dataSource: => DataSource, errorHelpers: Err
     case _: PSQLException                                      =>
       dataSource.connectToDatabase()
       errorBody(DATABASE_UNAVAILABLE, DATABASE_UNAVAILABLE_DESCRIPTION, 500)
-    case NdlaSearchException(_, Some(rf), _, _)
-        if rf
-          .error
-          .rootCause
-          .exists(x => x.`type` == "search_context_missing_exception" || x.reason == "Cannot parse scroll id") =>
+    case e: NdlaSearchException[?] if e.isInvalidSearchContext =>
       errorBody(INVALID_SEARCH_CONTEXT, INVALID_SEARCH_CONTEXT_DESCRIPTION, 400)
     case age: ArticleErrorHelpers.ArticleGoneException => errorBody(ArticleErrorHelpers.ARTICLE_GONE, age.message, 410)
   }

@@ -42,12 +42,7 @@ class ControllerErrorHandling(using props: Props, dataSource: => DataSource, err
     case _: PSQLException                  =>
       dataSource.connectToDatabase()
       ErrorBody(DATABASE_UNAVAILABLE, DATABASE_UNAVAILABLE_DESCRIPTION, clock.now(), 500)
-    case NdlaSearchException(_, Some(rf), _, _)
-        if rf
-          .error
-          .rootCause
-          .exists(x => x.`type` == "search_context_missing_exception" || x.reason == "Cannot parse scroll id") =>
-      invalidSearchContext
-    case jafe: JobAlreadyFoundException => ErrorBody(JOB_ALREADY_FOUND, jafe.message, clock.now(), 400)
+    case e: NdlaSearchException[?] if e.isInvalidSearchContext => invalidSearchContext
+    case jafe: JobAlreadyFoundException                        => ErrorBody(JOB_ALREADY_FOUND, jafe.message, clock.now(), 400)
   }
 }
