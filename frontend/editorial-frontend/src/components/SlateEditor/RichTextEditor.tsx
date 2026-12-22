@@ -9,8 +9,17 @@
 import { LoggerManager, type SlatePlugin, useCreateSlate } from "@ndla/editor";
 import { styled } from "@ndla/styled-system/jsx";
 import { useFormikContext } from "formik";
-import { useCallback, useEffect, useRef, type JSX, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
-import type { Descendant, Editor } from "slate";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type JSX,
+  type DragEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { type Descendant, type Editor, Node, Transforms } from "slate";
 import { Slate, type RenderElementProps, type RenderLeafProps, ReactEditor } from "slate-react";
 import type { EditableProps } from "slate-react/dist/components/editable";
 import "../DisplayEmbed/helpers/h5pResizer";
@@ -133,6 +142,20 @@ const RichTextEditor = ({
 
   const onDragStart = useCallback((e: DragEvent<HTMLDivElement>) => nativeOnDragStart(editor, e), [editor]);
   const onDrop = useCallback((e: DragEvent<HTMLDivElement>) => nativeOnDrop(editor, e), [editor]);
+  const { onFocus: onFocusProp } = rest;
+  const onFocus = useCallback(
+    (event: FocusEvent<HTMLDivElement>) => {
+      onFocusProp?.(event);
+      // Focusing an empty editor doesn't always create a DOM selection, in which case no caret is shown.
+      // Editors with content are left alone. Clicking an image there also gives focus without a selection, and selecting
+      // the start of the editor would scroll the image away before the click is done.
+      if (editor.selection || ReactEditor.isReadOnly(editor)) return;
+      const [firstText, secondText] = Node.texts(editor);
+      if (!firstText || secondText || firstText[0].text) return;
+      Transforms.select(editor, { path: firstText[1], offset: 0 });
+    },
+    [editor, onFocusProp],
+  );
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
       // Must run before the plugins' keydown handlers, which may consume backspace themselves.
@@ -152,6 +175,7 @@ const RichTextEditor = ({
             <SlateDndContext editor={editor}>
               <StyledEditable
                 {...rest}
+                onFocus={onFocus}
                 onKeyDown={onKeyDown}
                 placeholder={placeholder}
                 renderElement={renderElement}
