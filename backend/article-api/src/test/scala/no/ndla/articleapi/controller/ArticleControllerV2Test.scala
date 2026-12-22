@@ -8,11 +8,13 @@
 
 package no.ndla.articleapi.controller
 
+import com.sksamuel.elastic4s.{ElasticError, RequestFailure}
 import no.ndla.articleapi.model.search.SearchResult
 import no.ndla.articleapi.model.{NotFoundException, api, domain}
 import no.ndla.articleapi.{TestEnvironment, UnitSuite, model}
 import no.ndla.common.Clock
 import no.ndla.network.tapir.{Cachable, ErrorHandling, ErrorHelpers, NdlaServer, TapirController}
+import no.ndla.search.NdlaSearchException
 import no.ndla.tapirtesting.TapirControllerTest
 import no.ndla.testbase.NullSafeMockito.*
 import sttp.client4.quick.*
@@ -149,6 +151,21 @@ class ArticleControllerV2Test extends UnitSuite with TestEnvironment with TapirC
 
     verify(articleSearchService, times(0)).matchingQuery(any[domain.SearchSettings])
     verify(articleSearchService, times(1)).scroll(eqTo(scrollId), any[String])
+  }
+
+  test("That scrolling with a scroll id Elasticsearch can't parse returns 400") {
+    reset(articleSearchService)
+    val reason = "action [indices:data/read/scroll] requires authentication"
+    val cause  = ElasticError("security_exception", reason, None, None, None, Seq.empty, None)
+    val error  = ElasticError("security_exception", reason, None, None, None, Seq(cause), None)
+    when(articleSearchService.scroll(anyString, anyString)).thenReturn(
+      Failure(NdlaSearchException("SearchScrollRequest(1m,Some(1m))", RequestFailure(401, None, Map.empty, error)))
+    )
+
+    val resp = quickRequest.get(uri"http://localhost:$serverPort/article-api/v2/articles/?search-context=1m").send()
+
+    resp.code.code should be(400)
+    resp.body should include("INVALID_SEARCH_CONTEXT")
   }
 
   test("tags should return 200 OK if the result was not empty") {

@@ -39,11 +39,7 @@ class ControllerErrorHandling(using props: Props, dataSource: => DataSource, err
     case _: PSQLException                  =>
       dataSource.connectToDatabase()
       errorBody(DATABASE_UNAVAILABLE, DATABASE_UNAVAILABLE_DESCRIPTION, 500)
-    case NdlaSearchException(_, Some(rf), _, _)
-        if rf
-          .error
-          .rootCause
-          .exists(x => x.`type` == "search_context_missing_exception" || x.reason == "Cannot parse scroll id") =>
+    case e: NdlaSearchException[?] if e.isInvalidSearchContext =>
       errorBody(INVALID_SEARCH_CONTEXT, INVALID_SEARCH_CONTEXT_DESCRIPTION, 400)
     case _: FileTooBigException         => errorBody(FILE_TOO_BIG, fileTooBigError, 413)
     case MissingBucketKeyException(key) => notFoundWithMsg(s"The requested image '$key' was not found.")

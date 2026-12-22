@@ -30,14 +30,9 @@ class ControllerErrorHandling(using errorHelpers: ErrorHelpers, clock: Clock) ex
     case te: TaxonomyException             => errorBody(TAXONOMY_FAILURE, te.message, 500)
     case v: ValidationException            =>
       ValidationErrorBody(VALIDATION, v.message, clock.now(), messages = v.errors.some, 400)
-    case ade: AccessDeniedException   => forbiddenMsg(ade.message)
-    case _: DocumentConflictException => indexConflict
-    case NdlaSearchException(_, Some(rf), _, _)
-        if rf
-          .error
-          .rootCause
-          .exists(x => x.`type` == "search_context_missing_exception" || x.reason == "Cannot parse scroll id") =>
-      invalidSearchContext
+    case ade: AccessDeniedException                            => forbiddenMsg(ade.message)
+    case _: DocumentConflictException                          => indexConflict
+    case e: NdlaSearchException[?] if e.isInvalidSearchContext => invalidSearchContext
   }
 
 }

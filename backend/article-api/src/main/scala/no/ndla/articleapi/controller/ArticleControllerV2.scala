@@ -189,7 +189,7 @@ class ArticleControllerV2(using
       .in(grepCodes)
       .out(jsonBody[SearchResultV2DTO])
       .out(EndpointOutput.derived[DynamicHeaders])
-      .errorOut(errorOutputsFor())
+      .errorOut(errorOutputsFor(422))
       .withOptionalFeideUser
       .serverLogicPure { feide =>
         {
@@ -266,7 +266,7 @@ class ArticleControllerV2(using
     .summary("Find published articles.")
     .description("Search all articles.")
     .in(jsonBody[ArticleSearchParamsDTO])
-    .errorOut(errorOutputsFor())
+    .errorOut(errorOutputsFor(422))
     .out(jsonBody[SearchResultV2DTO])
     .out(EndpointOutput.derived[DynamicHeaders])
     .withOptionalFeideUser

@@ -37,8 +37,9 @@ class ControllerErrorHandling(using dataSource: => DataSource, errorHelpers: Err
     case _: PSQLException                  =>
       dataSource.connectToDatabase()
       ErrorBody(DATABASE_UNAVAILABLE, DATABASE_UNAVAILABLE_DESCRIPTION, clock.now(), 500)
-    case _: IndexNotFoundException => ErrorBody(INDEX_MISSING, INDEX_MISSING_DESCRIPTION, clock.now(), 500)
-    case e: NdlaSearchException[?] =>
+    case _: IndexNotFoundException                             => ErrorBody(INDEX_MISSING, INDEX_MISSING_DESCRIPTION, clock.now(), 500)
+    case e: NdlaSearchException[?] if e.isInvalidSearchContext => invalidSearchContext
+    case e: NdlaSearchException[?]                             =>
       logger.error(e.message)
       ErrorBody(GENERIC, e.message, clock.now(), 500)
   }

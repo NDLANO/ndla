@@ -34,13 +34,9 @@ class ControllerErrorHandling(using dataSource: => DataSource, errorHelpers: Err
     case _: PSQLException                  =>
       dataSource.connectToDatabase()
       errorBody(DATABASE_UNAVAILABLE, DATABASE_UNAVAILABLE_DESCRIPTION, 500)
-    case mse: InvalidLpStatusException     => errorBody(MISSING_STATUS, mse.message, 400)
-    case one: OperationNotAllowedException => errorBody(UNPROCESSABLE_ENTITY, one.message, 422)
-    case NdlaSearchException(_, Some(rf), _, _)
-        if rf
-          .error
-          .rootCause
-          .exists(x => x.`type` == "search_context_missing_exception" || x.reason == "Cannot parse scroll id") =>
+    case mse: InvalidLpStatusException                         => errorBody(MISSING_STATUS, mse.message, 400)
+    case one: OperationNotAllowedException                     => errorBody(UNPROCESSABLE_ENTITY, one.message, 422)
+    case e: NdlaSearchException[?] if e.isInvalidSearchContext =>
       errorBody(INVALID_SEARCH_CONTEXT, INVALID_SEARCH_CONTEXT_DESCRIPTION, 400)
   }
 }
