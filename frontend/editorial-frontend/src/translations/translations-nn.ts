@@ -745,6 +745,11 @@ const translations = {
       toggleArticle: "Brei editor",
     },
   },
+  imageSliderForm: {
+    emptyTitle: "Ingen bilete enno",
+    emptyDescription: "Bruk Legg til bilete-knappen for å leggje til. Du kan ha mellom to og ti bilete i slideren.",
+    minWarning: "Ein slider må ha minst {{count}} bilete før du kan publisere han.",
+  },
   gridForm: {
     title: "Grid",
     background: {

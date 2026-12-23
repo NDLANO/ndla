@@ -746,6 +746,11 @@ const translations = {
       toggleArticle: "Wide editor",
     },
   },
+  imageSliderForm: {
+    emptyTitle: "No images yet",
+    emptyDescription: "Use the Add image button to add images. You can have between two and ten images in the slider.",
+    minWarning: "A slider must have at least {{count}} images before you can publish it.",
+  },
   gridForm: {
     title: "Grid",
     background: {

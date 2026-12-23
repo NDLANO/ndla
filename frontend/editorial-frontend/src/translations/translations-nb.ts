@@ -744,6 +744,11 @@ const translations = {
       toggleArticle: "Bred editor",
     },
   },
+  imageSliderForm: {
+    emptyTitle: "Ingen bilder enda",
+    emptyDescription: "Bruk Legg til bilde-knappen for å legge til. Du kan ha mellom to og ti bilder i slideren.",
+    minWarning: "En slider må ha minst {{count}} bilder før du kan publisere den.",
+  },
   gridForm: {
     title: "Grid",
     background: {
