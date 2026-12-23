@@ -66,10 +66,28 @@ const EmptyState = styled("div", {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: "xsmall",
-    padding: "xlarge",
+    gap: "large",
+    paddingBlock: "xxlarge",
+    paddingInline: "medium",
     background: "background.default",
     boxShadow: "xsmall",
+    textAlign: "center",
+  },
+});
+
+const EmptyIllustration = styled("img", {
+  base: {
+    display: "block",
+    maxWidth: "full",
+    height: "auto",
+  },
+});
+
+const EmptyTextWrapper = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "xxsmall",
   },
 });
 
@@ -158,12 +176,13 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
           {header}
           {picker}
           <EmptyState>
-            <Text textStyle="title.small" fontWeight="bold">
-              {t("imageSliderForm.emptyTitle")}
-            </Text>
-            <Text textStyle="body.small" color="text.subtle" css={{ textAlign: "center" }}>
-              {t("imageSliderForm.emptyDescription")}
-            </Text>
+            <EmptyIllustration src="/static/skeleton-image.svg" alt="" width={602} height={58} aria-hidden />
+            <EmptyTextWrapper>
+              <Text textStyle="title.small">{t("imageSliderForm.emptyTitle")}</Text>
+              <Text textStyle="body.small" color="text.subtle">
+                {t("imageSliderForm.emptyDescription")}
+              </Text>
+            </EmptyTextWrapper>
           </EmptyState>
           <HiddenChildren>{children}</HiddenChildren>
         </SliderWrapper>
