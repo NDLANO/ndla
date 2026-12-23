@@ -12,7 +12,9 @@ import {
   LIST_ITEM_ELEMENT_TYPE,
   PARAGRAPH_ELEMENT_TYPE,
   SECTION_ELEMENT_TYPE,
+  SPAN_ELEMENT_TYPE,
 } from "@ndla/editor";
+import type { KeyboardEvent } from "react";
 import type { Descendant, Element } from "slate";
 import { frontpagePlugins } from "../../../../../containers/ArticlePage/FrontpageArticlePage/components/frontpagePlugins";
 import { blockContentToEditorValue, blockContentToHTML } from "../../../../../util/articleContentConverter";
@@ -148,6 +150,11 @@ describe("goals section normalizing", () => {
     expect(section?.children.every((child) => (child as Element).type === GOAL_CARD_ELEMENT_TYPE)).toBe(true);
   });
 
+  const cardChildren = () => {
+    const card = findSection(editor.children)?.children[0] as Element | undefined;
+    return card?.children;
+  };
+
   const normalizeCard = (children: Descendant[]) => {
     editor.reinitialize({
       value: [
@@ -166,8 +173,7 @@ describe("goals section normalizing", () => {
       ],
       shouldNormalize: true,
     });
-    const card = findSection(editor.children)?.children[0] as Element | undefined;
-    return card?.children;
+    return cardChildren();
   };
 
   test("turns paragraphs in a goal card into bullet points", () => {
@@ -186,5 +192,52 @@ describe("goals section normalizing", () => {
   test("puts the bullet list back when a goal card is emptied", () => {
     const children = normalizeCard([{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] }]);
     expect(children).toMatchObject([bulletedList("")]);
+  });
+
+  const pressBackspace = (point: number, offset: number, textPath = [0]) => {
+    editor.select({ path: [0, 1, 0, 0, point, 0, ...textPath], offset });
+    let defaultPrevented = false;
+    const event = {
+      key: "Backspace",
+      which: 8,
+      preventDefault: () => {
+        defaultPrevented = true;
+      },
+    } as unknown as KeyboardEvent<HTMLDivElement>;
+    editor.onKeyDown(event);
+    if (!defaultPrevented) editor.deleteBackward("character");
+    return cardChildren();
+  };
+
+  test.each([
+    ["deletes the only character", ["a"], 0, 1, [""]],
+    ["deletes the first character", ["abc"], 0, 1, ["bc"]],
+    ["removes an empty bullet point", ["En", "", "Tre"], 1, 0, ["En", "Tre"]],
+    ["merges a bullet point with the previous one", ["En", "To"], 1, 0, ["EnTo"]],
+    ["keeps the first bullet point", ["En", "To"], 0, 0, ["En", "To"]],
+  ])("backspace %s", (_, before, point, offset, after) => {
+    normalizeCard([bulletedList(...before)]);
+    expect(pressBackspace(point, offset)).toMatchObject([bulletedList(...after)]);
+  });
+
+  test("backspace merges a bullet point starting with an inline element", () => {
+    const span: Element = { type: SPAN_ELEMENT_TYPE, data: { lang: "en" }, children: [{ text: "Two" }] };
+    const paragraph: Element = { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }, span, { text: "" }] };
+    const list = bulletedList("En");
+    list.children.push({ type: LIST_ITEM_ELEMENT_TYPE, children: [paragraph] });
+    normalizeCard([list]);
+    const merged: Element = { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "En" }, span, { text: "" }] };
+    expect(pressBackspace(1, 0, [1, 0])).toMatchObject([
+      { ...bulletedList(), children: [{ type: LIST_ITEM_ELEMENT_TYPE, children: [merged] }] },
+    ]);
+  });
+
+  test("backspace keeps the nested list of a merged bullet point", () => {
+    const list = bulletedList("En", "To");
+    (list.children[1] as Element).children.push(bulletedList("Under"));
+    normalizeCard([list]);
+    const merged = bulletedList("EnTo");
+    (merged.children[0] as Element).children.push(bulletedList("Under"));
+    expect(pressBackspace(1, 0)).toMatchObject([merged]);
   });
 });

@@ -12,14 +12,19 @@ import {
   createPlugin,
   createSerializer,
   defaultNormalizer,
+  isAtListItemStart,
   isListElement,
+  isListItemElement,
+  isParagraphElement,
   LIST_ELEMENT_TYPE,
   LIST_ITEM_ELEMENT_TYPE,
   type NormalizerConfig,
   PARAGRAPH_ELEMENT_TYPE,
   parseElementAttributes,
+  type ShortcutHandler,
 } from "@ndla/editor";
-import { Node } from "slate";
+import { isKeyHotkey } from "is-hotkey";
+import { Node, Path } from "slate";
 import { jsx as slatejsx } from "slate-hyperscript";
 import { afterOrBeforeTextBlockElement } from "../../utils/normalizationHelpers";
 import { TYPE_NDLA_EMBED } from "../embed/types";
@@ -82,9 +87,34 @@ export const goalsSectionPlugin = createPlugin({
   },
 });
 
+// The list plugin lifts the bullet out of the list, but the goal card normalizer would put it right back.
+const goalCardOnBackspace: ShortcutHandler = (editor, event, logger) => {
+  const [, itemPath] = editor.above({ match: isListItemElement, mode: "lowest" }) ?? [];
+  if (!itemPath || !isGoalCardElement(Node.parent(editor, Path.parent(itemPath)))) return false;
+  if (!isAtListItemStart(editor, itemPath)) return false;
+  event.preventDefault();
+  if (Path.hasPrevious(itemPath)) {
+    logger.log("Backspace at start of bullet point in goal card, merging it with the previous one.");
+    editor.withoutNormalizing(() => {
+      const firstChildRef = editor.pathRef(itemPath.concat(0));
+      editor.mergeNodes({ at: itemPath });
+      const firstChildPath = firstChildRef.unref();
+      if (!firstChildPath || !Path.hasPrevious(firstChildPath)) return;
+      const previousPath = Path.previous(firstChildPath);
+      if ([previousPath, firstChildPath].every((path) => isParagraphElement(Node.get(editor, path)))) {
+        editor.mergeNodes({ at: firstChildPath });
+      }
+    });
+  }
+  return true;
+};
+
 export const goalCardPlugin = createPlugin({
   name: GOAL_CARD_PLUGIN,
   type: GOAL_CARD_ELEMENT_TYPE,
+  shortcuts: {
+    bulletPointDeletion: { keyCondition: isKeyHotkey("backspace"), handler: goalCardOnBackspace },
+  },
   normalize: (editor, node, path, logger) => {
     if (!isGoalCardElement(node)) return false;
     // A goal card only holds bullet points, so everything in it ends up in one bulleted list.
