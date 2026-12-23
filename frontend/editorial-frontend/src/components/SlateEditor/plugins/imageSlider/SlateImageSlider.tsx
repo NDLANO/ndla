@@ -125,7 +125,7 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
         <AddLine />
         {t("imageSliderForm.add")}
       </Button>
-      {(count >= IMAGE_SLIDER_MIN_SLIDES || isReordering) && (
+      {count >= IMAGE_SLIDER_MIN_SLIDES || isReordering ? (
         <Button
           variant="secondary"
           size="small"
@@ -137,7 +137,7 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
           <ArrowUpDownLine />
           {isReordering ? t("imageSliderForm.done") : t("imageSliderForm.changeOrder")}
         </Button>
-      )}
+      ) : null}
     </Header>
   );
 
