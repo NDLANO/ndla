@@ -82,7 +82,7 @@ const Slide = ({ slide, language }: SlideProps) => {
     ...imageMetaQueryOptions(slide.data?.resourceId ?? "", language),
     enabled: !!parseInt(slide.data?.resourceId ?? ""),
   });
-  const title = slide.data?.alt?.trim() || imageQuery.data?.title.title.trim();
+  const title = imageQuery.data?.title.title.trim();
 
   return (
     <Card>
