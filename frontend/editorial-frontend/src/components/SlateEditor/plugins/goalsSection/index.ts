@@ -28,6 +28,7 @@ import { Node, Path } from "slate";
 import { jsx as slatejsx } from "slate-hyperscript";
 import { afterOrBeforeTextBlockElement } from "../../utils/normalizationHelpers";
 import { TYPE_NDLA_EMBED } from "../embed/types";
+import { wrapInContainer } from "../sectionBlocks/wrapInContainer";
 import { isGoalCardElement, isGoalsSectionElement } from "./queries";
 import { GOAL_CARD_ELEMENT_TYPE, GOAL_CARD_PLUGIN, GOALS_SECTION_ELEMENT_TYPE, GOALS_SECTION_PLUGIN } from "./types";
 import { defaultBulletedList } from "./utils";
@@ -68,10 +69,6 @@ const sectionNormalizerConfig: NormalizerConfig = {
 };
 
 const cardNormalizerConfig: NormalizerConfig = {
-  parent: {
-    allowed: [GOALS_SECTION_ELEMENT_TYPE],
-    defaultType: GOALS_SECTION_ELEMENT_TYPE,
-  },
   nodes: {
     allowed: [LIST_ELEMENT_TYPE],
     defaultType: LIST_ELEMENT_TYPE,
@@ -117,6 +114,11 @@ export const goalCardPlugin = createPlugin({
   },
   normalize: (editor, node, path, logger) => {
     if (!isGoalCardElement(node)) return false;
+    if (!isGoalsSectionElement(Node.parent(editor, path))) {
+      logger.log("Goal card is outside a goals section, wrapping it in a new one.");
+      wrapInContainer(editor, path, GOALS_SECTION_ELEMENT_TYPE, node.data?.title);
+      return true;
+    }
     // A goal card only holds bullet points, so everything in it ends up in one bulleted list.
     if (!node.children.length) {
       logger.log("Goal card is empty, inserting a bulleted list.");

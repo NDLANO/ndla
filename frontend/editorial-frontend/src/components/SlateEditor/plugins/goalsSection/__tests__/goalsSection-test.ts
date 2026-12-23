@@ -106,26 +106,25 @@ describe("goals section normalizing", () => {
     expect((section?.children[0] as Element | undefined)?.type).toBe(GOAL_CARD_ELEMENT_TYPE);
   });
 
-  test("wraps a goal card outside a goals section", () => {
-    editor.reinitialize({
-      value: [
-        {
-          type: SECTION_ELEMENT_TYPE,
-          children: [
-            { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-            {
-              type: GOAL_CARD_ELEMENT_TYPE,
-              data: { resource: "goal-card", title: "Mål" },
-              children: [{ type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "Tekst" }] }],
-            },
-            { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-          ],
-        },
-      ],
-      shouldNormalize: true,
-    });
-    const section = findSection(editor.children);
-    expect((section?.children[0] as Element | undefined)?.type).toBe(GOAL_CARD_ELEMENT_TYPE);
+  test("wraps a goal card moved out of its goals section in a new one", () => {
+    editor.reinitialize({ value: blockContentToEditorValue(html), shouldNormalize: true });
+    editor.moveNodes({ at: [0, 1, 1], to: [0, 2] });
+    const sections = ((editor.children[0] as Element).children as Element[]).filter(
+      (child) => child.type === GOALS_SECTION_ELEMENT_TYPE,
+    );
+    expect(sections).toMatchObject([
+      { data: { title: "Three goals" }, children: [{ data: { title: "Goal number 1" } }] },
+      {
+        data: { resource: "goals-section", title: "Goal number 2" },
+        children: [
+          {
+            type: GOAL_CARD_ELEMENT_TYPE,
+            data: { resource: "goal-card", title: "Goal number 2", label: "Goal 2", imageId: "122" },
+            children: [bulletedList("Punkt 2")],
+          },
+        ],
+      },
+    ]);
   });
 
   test("only keeps goal cards inside a goals section", () => {
