@@ -48,17 +48,14 @@ export const createVoidEmbedSerializer = <TType extends ElementType>(type: TType
     },
   });
 
-export const createVoidEmbedPlugin = <TType extends ElementType>(
-  type: TType,
-  normalizerConfig: NormalizerConfig = topLevelBlockNormalizerConfig,
-) =>
+export const createVoidEmbedPlugin = <TType extends ElementType>(type: TType) =>
   createPlugin({
     name: type,
     type,
     isVoid: true,
     normalize: (editor, node, path, logger) => {
       if (!isElementOfType(node, type)) return false;
-      return defaultNormalizer(editor, node, path, normalizerConfig, logger);
+      return defaultNormalizer(editor, node, path, topLevelBlockNormalizerConfig, logger);
     },
   });
 
