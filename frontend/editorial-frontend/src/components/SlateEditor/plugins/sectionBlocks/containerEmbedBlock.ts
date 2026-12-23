@@ -16,10 +16,11 @@ import {
   type NormalizerConfig,
   parseElementAttributes,
 } from "@ndla/editor";
-import type { ElementType } from "slate";
+import { Node, type ElementType } from "slate";
 import { jsx as slatejsx } from "slate-hyperscript";
 import { TYPE_NDLA_EMBED } from "../embed/types";
-import { createVoidEmbedPlugin, defaultVoidEmbedBlock, topLevelBlockNormalizerConfig } from "./voidEmbedBlock";
+import { defaultVoidEmbedBlock, topLevelBlockNormalizerConfig } from "./voidEmbedBlock";
+import { wrapInContainer } from "./wrapInContainer";
 
 export const createContainerEmbedSerializer = <TType extends ElementType>(type: TType) =>
   createSerializer({
@@ -59,8 +60,23 @@ export const createContainerEmbedPlugin = <TType extends ElementType>(type: TTyp
   });
 };
 
-export const createContainerCardPlugin = <TType extends ElementType>(type: TType, containerType: ElementType) =>
-  createVoidEmbedPlugin(type, { parent: { allowed: [containerType], defaultType: containerType } });
+export const createContainerCardPlugin = <TType extends ElementType>(
+  type: TType,
+  containerType: ElementType,
+  titleField = "title",
+) =>
+  createPlugin({
+    name: type,
+    type,
+    isVoid: true,
+    normalize: (editor, node, path, logger) => {
+      if (!isElementOfType(node, type) || isElementOfType(Node.parent(editor, path), containerType)) return false;
+      logger.log("Card is outside its container, wrapping it in a new one.");
+      const data = "data" in node ? (node.data as Record<string, string | undefined> | undefined) : undefined;
+      wrapInContainer(editor, path, containerType, data?.[titleField]);
+      return true;
+    },
+  });
 
 export const defaultContainerBlock = (type: ElementType, childType: ElementType) =>
   slatejsx("element", { type, isFirstEdit: true }, slatejsx("element", { type: childType }, { text: "" }));

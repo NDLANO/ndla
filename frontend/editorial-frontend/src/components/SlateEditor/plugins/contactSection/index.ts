@@ -18,4 +18,8 @@ export const contactSectionSerializer = createContainerEmbedSerializer(CONTACT_S
 export const contactCardSerializer = createVoidEmbedSerializer(CONTACT_CARD_ELEMENT_TYPE);
 
 export const contactSectionPlugin = createContainerEmbedPlugin(CONTACT_SECTION_ELEMENT_TYPE, CONTACT_CARD_ELEMENT_TYPE);
-export const contactCardPlugin = createContainerCardPlugin(CONTACT_CARD_ELEMENT_TYPE, CONTACT_SECTION_ELEMENT_TYPE);
+export const contactCardPlugin = createContainerCardPlugin(
+  CONTACT_CARD_ELEMENT_TYPE,
+  CONTACT_SECTION_ELEMENT_TYPE,
+  "name",
+);

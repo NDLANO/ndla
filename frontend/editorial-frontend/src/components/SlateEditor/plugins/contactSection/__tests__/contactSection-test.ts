@@ -40,26 +40,24 @@ describe("contact section serializing", () => {
 describe("contact section normalizing", () => {
   const editor = createSlate({ plugins: frontpagePlugins });
 
-  test("wraps a contact card outside a contact section", () => {
-    editor.reinitialize({
-      value: [
-        {
-          type: SECTION_ELEMENT_TYPE,
-          children: [
-            { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-            {
-              type: CONTACT_CARD_ELEMENT_TYPE,
-              data: { resource: "contact-card", name: "Ola" },
-              children: [{ text: "" }],
-            },
-            { type: PARAGRAPH_ELEMENT_TYPE, children: [{ text: "" }] },
-          ],
-        },
-      ],
-      shouldNormalize: true,
-    });
-    const section = findSection(editor.children);
-    expect((section?.children[0] as Element | undefined)?.type).toBe(CONTACT_CARD_ELEMENT_TYPE);
+  test("wraps a contact card moved out of its contact section in a new one", () => {
+    editor.reinitialize({ value: blockContentToEditorValue(html), shouldNormalize: true });
+    editor.moveNodes({ at: [0, 1, 0], to: [0, 2] });
+    const sections = ((editor.children[0] as Element).children as Element[]).filter(
+      (child) => child.type === CONTACT_SECTION_ELEMENT_TYPE,
+    );
+    expect(sections).toMatchObject([
+      { data: { title: "Key people" }, children: [{ data: { name: "Kari Nordmann" } }] },
+      {
+        data: { resource: "contact-section", title: "Ola Nordmann" },
+        children: [
+          {
+            type: CONTACT_CARD_ELEMENT_TYPE,
+            data: { resource: "contact-card", name: "Ola Nordmann", email: "ola@ndla.no", imageId: "123" },
+          },
+        ],
+      },
+    ]);
   });
 
   test("adds a card to an empty contact section", () => {
