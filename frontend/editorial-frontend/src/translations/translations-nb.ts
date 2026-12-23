@@ -752,6 +752,9 @@ const translations = {
     removed: "Bildet {{title}} ble fjernet fra slider",
     removedUntitled: "Bildet ble fjernet fra slider",
     undoRemove: "Angre sletting av bildet",
+    changeOrder: "Endre rekkefølge",
+    done: "Ferdig",
+    imageType: "Bilde",
     minWarning: "En slider må ha minst {{count}} bilder før du kan publisere den.",
   },
   gridForm: {

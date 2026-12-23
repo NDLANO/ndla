@@ -6,7 +6,7 @@
  *
  */
 
-import { AddLine, ArrowLeftLine, ArrowRightLine, InformationLine } from "@ndla/icons";
+import { AddLine, ArrowLeftLine, ArrowRightLine, ArrowUpDownLine, InformationLine } from "@ndla/icons";
 import {
   CarouselContext,
   CarouselControl,
@@ -32,6 +32,7 @@ import { useToast } from "../../../ToastContext";
 import { useArticleLanguage } from "../../ArticleLanguageProvider";
 import SlateVisualElementPicker from "../blockPicker/SlateVisualElementPicker";
 import { ImageSliderProvider } from "./ImageSliderContext";
+import { ImageSliderReorderList } from "./ImageSliderReorderList";
 import type { ImageSliderElement } from "./types";
 import { insertSlide, withSlideCrop } from "./utils";
 
@@ -87,8 +88,10 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
   const language = useArticleLanguage();
   const [page, setPage] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [reorderRequested, setReorderRequested] = useState(false);
   const slides = useMemo(() => Children.toArray(children), [children]);
   const count = element.children.filter((child) => "type" in child).length;
+  const isReordering = reorderRequested && count >= IMAGE_SLIDER_MIN_SLIDES;
 
   const translations = useMemo(
     () => ({
@@ -122,6 +125,19 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
         <AddLine />
         {t("imageSliderForm.add")}
       </Button>
+      {(count >= IMAGE_SLIDER_MIN_SLIDES || isReordering) && (
+        <Button
+          variant="secondary"
+          size="small"
+          css={isReordering ? { background: "surface.actionSubtle.active" } : undefined}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setReorderRequested(!isReordering)}
+          data-testid="image-slider-reorder"
+        >
+          <ArrowUpDownLine />
+          {isReordering ? t("imageSliderForm.done") : t("imageSliderForm.changeOrder")}
+        </Button>
+      )}
     </Header>
   );
 
@@ -149,6 +165,19 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
               {t("imageSliderForm.emptyDescription")}
             </Text>
           </EmptyState>
+          <HiddenChildren>{children}</HiddenChildren>
+        </SliderWrapper>
+      </ImageSliderProvider>
+    );
+  }
+
+  if (isReordering) {
+    return (
+      <ImageSliderProvider value={true}>
+        <SliderWrapper {...attributes} contentEditable={false}>
+          {header}
+          {picker}
+          <ImageSliderReorderList editor={editor} element={element} language={language} />
           <HiddenChildren>{children}</HiddenChildren>
         </SliderWrapper>
       </ImageSliderProvider>

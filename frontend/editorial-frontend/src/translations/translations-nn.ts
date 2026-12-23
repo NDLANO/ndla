@@ -753,6 +753,9 @@ const translations = {
     removed: "Biletet {{title}} vart fjerna frå slider",
     removedUntitled: "Biletet vart fjerna frå slider",
     undoRemove: "Angre sletting av biletet",
+    changeOrder: "Endre rekkefølgje",
+    done: "Ferdig",
+    imageType: "Bilete",
     minWarning: "Ein slider må ha minst {{count}} bilete før du kan publisere han.",
   },
   gridForm: {

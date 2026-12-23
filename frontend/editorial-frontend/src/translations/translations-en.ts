@@ -754,6 +754,9 @@ const translations = {
     removed: "The image {{title}} was removed from the slider",
     removedUntitled: "The image was removed from the slider",
     undoRemove: "Undo removal of the image",
+    changeOrder: "Change order",
+    done: "Done",
+    imageType: "Image",
     minWarning: "A slider must have at least {{count}} images before you can publish it.",
   },
   gridForm: {
