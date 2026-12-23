@@ -884,6 +884,7 @@ const translations = {
       contactBlock: "Kontaktblokk",
       pitch: "Pitch",
       grid: "Grid",
+      imageSlider: "Slider",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Lenkeblokk",
       gloss: "Glose",
