@@ -747,6 +747,11 @@ const translations = {
   imageSliderForm: {
     emptyTitle: "Ingen bilder enda",
     emptyDescription: "Bruk Legg til bilde-knappen for å legge til. Du kan ha mellom to og ti bilder i slideren.",
+    add: "Legg til bilde",
+    added: "Bilde {{index}} av {{count}} lagt til",
+    removed: "Bildet {{title}} ble fjernet fra slider",
+    removedUntitled: "Bildet ble fjernet fra slider",
+    undoRemove: "Angre sletting av bildet",
     minWarning: "En slider må ha minst {{count}} bilder før du kan publisere den.",
   },
   gridForm: {

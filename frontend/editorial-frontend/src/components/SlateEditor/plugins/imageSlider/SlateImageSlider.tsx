@@ -6,7 +6,7 @@
  *
  */
 
-import { ArrowLeftLine, ArrowRightLine, InformationLine } from "@ndla/icons";
+import { AddLine, ArrowLeftLine, ArrowRightLine, InformationLine } from "@ndla/icons";
 import {
   CarouselContext,
   CarouselControl,
@@ -16,20 +16,27 @@ import {
   CarouselItemGroup,
   CarouselNextTrigger,
   CarouselPrevTrigger,
+  Button,
   CarouselRoot,
   IconButton,
   MessageBox,
   Text,
 } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import { IMAGE_SLIDER_MIN_SLIDES } from "@ndla/ui";
+import { IMAGE_SLIDER_MAX_SLIDES, IMAGE_SLIDER_MIN_SLIDES } from "@ndla/ui";
 import { Children, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { RenderElementProps } from "slate-react";
+import type { Editor, Element } from "slate";
+import { ReactEditor, type RenderElementProps } from "slate-react";
+import { useToast } from "../../../ToastContext";
+import { useArticleLanguage } from "../../ArticleLanguageProvider";
+import SlateVisualElementPicker from "../blockPicker/SlateVisualElementPicker";
 import type { ImageSliderElement } from "./types";
+import { insertSlide } from "./utils";
 
 interface Props extends RenderElementProps {
   element: ImageSliderElement;
+  editor: Editor;
 }
 
 const SliderWrapper = styled("div", {
@@ -42,6 +49,13 @@ const SliderWrapper = styled("div", {
     padding: "small",
     border: "1px dashed",
     borderColor: "stroke.default",
+  },
+});
+
+const Header = styled("div", {
+  base: {
+    display: "flex",
+    justifyContent: "space-between",
   },
 });
 
@@ -66,9 +80,12 @@ const HiddenChildren = styled("div", {
   },
 });
 
-export const SlateImageSlider = ({ element, attributes, children }: Props) => {
+export const SlateImageSlider = ({ element, editor, attributes, children }: Props) => {
   const { t } = useTranslation();
+  const toaster = useToast();
+  const language = useArticleLanguage();
   const [page, setPage] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const slides = useMemo(() => Children.toArray(children), [children]);
   const count = element.children.filter((child) => "type" in child).length;
 
@@ -82,9 +99,46 @@ export const SlateImageSlider = ({ element, attributes, children }: Props) => {
     [t, count],
   );
 
+  const onInsertSlide = (slide: Element) => {
+    insertSlide(editor, ReactEditor.findPath(editor, element), slide);
+    toaster.create({
+      description: t("imageSliderForm.added", { index: count + 1, count: count + 1 }),
+      type: "info",
+    });
+    setPage(count);
+  };
+
+  const header = (
+    <Header>
+      <Button
+        variant="secondary"
+        size="small"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setPickerOpen(true)}
+        disabled={count >= IMAGE_SLIDER_MAX_SLIDES}
+        data-testid="add-image-slider-image"
+      >
+        <AddLine />
+        {t("imageSliderForm.add")}
+      </Button>
+    </Header>
+  );
+
+  const picker = (
+    <SlateVisualElementPicker
+      isOpen={pickerOpen}
+      articleLanguage={language}
+      resource="image"
+      onVisualElementClose={() => setPickerOpen(false)}
+      onInsertBlock={onInsertSlide}
+    />
+  );
+
   if (count === 0) {
     return (
       <SliderWrapper {...attributes} contentEditable={false}>
+        {header}
+        {picker}
         <EmptyState>
           <Text textStyle="title.small" fontWeight="bold">
             {t("imageSliderForm.emptyTitle")}
@@ -100,6 +154,8 @@ export const SlateImageSlider = ({ element, attributes, children }: Props) => {
 
   return (
     <SliderWrapper {...attributes} contentEditable={false}>
+      {header}
+      {picker}
       <CarouselRoot
         slideCount={count}
         page={Math.min(page, count - 1)}

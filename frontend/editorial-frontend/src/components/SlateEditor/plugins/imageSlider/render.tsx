@@ -15,7 +15,7 @@ export const imageSliderRenderer = (editor: Editor) => {
   editor.renderElement = ({ attributes, children, element }) => {
     if (element.type === IMAGE_SLIDER_ELEMENT_TYPE) {
       return (
-        <SlateImageSlider element={element} attributes={attributes}>
+        <SlateImageSlider editor={editor} element={element} attributes={attributes}>
           {children}
         </SlateImageSlider>
       );

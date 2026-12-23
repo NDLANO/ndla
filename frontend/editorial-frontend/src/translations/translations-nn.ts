@@ -748,6 +748,11 @@ const translations = {
   imageSliderForm: {
     emptyTitle: "Ingen bilete enno",
     emptyDescription: "Bruk Legg til bilete-knappen for å leggje til. Du kan ha mellom to og ti bilete i slideren.",
+    add: "Legg til bilete",
+    added: "Bilete {{index}} av {{count}} lagt til",
+    removed: "Biletet {{title}} vart fjerna frå slider",
+    removedUntitled: "Biletet vart fjerna frå slider",
+    undoRemove: "Angre sletting av biletet",
     minWarning: "Ein slider må ha minst {{count}} bilete før du kan publisere han.",
   },
   gridForm: {

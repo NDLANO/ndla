@@ -16,12 +16,15 @@ import { EmbedWrapper, ImageEmbed } from "@ndla/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { Editor } from "slate";
-import { type RenderElementProps, useSelected } from "slate-react";
+import { type Editor, Node, Path, Transforms } from "slate";
+import { ReactEditor, type RenderElementProps, useSelected } from "slate-react";
 import { imageMetaQueryOptions } from "../../../../modules/embed/queries";
+import { useToast } from "../../../ToastContext";
 import { useArticleLanguage } from "../../ArticleLanguageProvider";
 import { useEditableElement } from "../../utils/useEditableElement";
 import { StyledFigureButtons } from "../embed/FigureButtons";
+import { isImageSliderElement } from "../imageSlider/queries";
+import { insertSlide } from "../imageSlider/utils";
 import ImageEmbedForm from "./ImageEmbedForm";
 import type { ImageElement } from "./types";
 
@@ -89,7 +92,29 @@ const SlateImage = ({ element, editor, attributes, children, allowDecorative = t
   const language = useArticleLanguage();
   const isSelected = useSelected();
 
+  const toaster = useToast();
   const { handleRemove, handleEditingChange, handleSave, dialogProps } = useEditableElement(element, editor);
+
+  const handleRemoveSlide = () => {
+    const path = ReactEditor.findPath(editor, element);
+    const sliderPath = Path.parent(path);
+    const index = path[path.length - 1] ?? 0;
+    const slide = structuredClone(element);
+    const title = element.data?.alt?.trim();
+    Transforms.removeNodes(editor, { at: path });
+    toaster.create({
+      description: title ? t("imageSliderForm.removed", { title }) : t("imageSliderForm.removedUntitled"),
+      action: {
+        label: t("imageSliderForm.undoRemove"),
+        onClick: () => {
+          if (Node.has(editor, sliderPath) && isImageSliderElement(Node.get(editor, sliderPath))) {
+            insertSlide(editor, sliderPath, slide, index);
+          }
+        },
+      },
+    });
+  };
+  const inSlider = isImageSliderElement(Node.parent(editor, ReactEditor.findPath(editor, element)));
 
   const imageEmbedQuery = useQuery({
     ...imageMetaQueryOptions(element.data?.resourceId ?? "", language),
@@ -159,7 +184,7 @@ const SlateImage = ({ element, editor, attributes, children, allowDecorative = t
               aria-label={t("form.image.removeImage")}
               variant="danger"
               size="small"
-              onClick={handleRemove}
+              onClick={inSlider ? handleRemoveSlide : handleRemove}
               data-testid="remove-element"
             >
               <DeleteBinLine />
