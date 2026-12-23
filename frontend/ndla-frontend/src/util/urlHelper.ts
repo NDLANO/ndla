@@ -7,7 +7,7 @@
  */
 
 import type { Location } from "react-router";
-import { validContextIdRegExp } from "../constants";
+import { uuidRegExp, validContextIdRegExp } from "../constants";
 import { supportedLanguages } from "../i18n";
 
 export const toHref = (location: Location) => {
@@ -24,6 +24,8 @@ export const constructNewPath = (pathname: string, newLocale?: string) => {
 };
 
 export const isValidContextId = (id?: string) => validContextIdRegExp.test(id ?? "");
+
+export const isUuid = (id?: string) => uuidRegExp.test(id ?? "");
 
 const TRACKING_QUERY_PARAMS = ["fbclid", "gclid"];
 

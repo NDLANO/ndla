@@ -23,9 +23,11 @@ import { ToastProvider } from "../components/ToastContext";
 import { SKIP_TO_CONTENT_ID } from "../constants";
 import { FavoritesHeart } from "../containers/MyNdla/components/FavoritesHeart";
 import { sharedQuizLink } from "../containers/MyNdla/Quiz/utils";
+import { NotFoundPage } from "../containers/NotFoundPage/NotFoundPage";
 import { QuizFlow } from "../containers/PlainQuizPage/components/QuizFlow";
 import { quizQuery } from "../mutations/quiz/quizQueries";
 import { NDLAError } from "../util/error/NDLAError";
+import { isUuid } from "../util/urlHelper";
 import { PostResizeMessage } from "./PostResizeMessage";
 
 const StyledLayout = styled(PageLayout, {
@@ -71,13 +73,19 @@ const StyledText = styled(Text, {
   },
 });
 
-export const QuizIframePage = () => (
-  <ToastProvider>
-    <Suspense fallback={<PageRainbowSpinner />}>
-      <QuizIframePageContent />
-    </Suspense>
-  </ToastProvider>
-);
+export const QuizIframePage = () => {
+  const { quizId } = useParams();
+
+  if (!isUuid(quizId)) return <NotFoundPage />;
+
+  return (
+    <ToastProvider>
+      <Suspense fallback={<PageRainbowSpinner />}>
+        <QuizIframePageContent />
+      </Suspense>
+    </ToastProvider>
+  );
+};
 
 const QuizIframePageContent = () => {
   const { t, i18n } = useTranslation();
