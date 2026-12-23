@@ -248,6 +248,13 @@ variable "waf_allow_upptime_bot" {
   default     = false
 }
 
+variable "waf_block_sql_injection" {
+  description = "Whether to block requests that look like SQL injection. Matches in cookies and other headers are only counted."
+  type        = bool
+  nullable    = false
+  default     = false
+}
+
 variable "waf_rate_limit" {
   description = "Requests per five minutes from a single IP before the rate based rule matches. The rule only counts, it does not block."
   type        = number

@@ -81,4 +81,9 @@ module "frontend_cloudfront" {
 
   enable_access_logs        = true
   enable_additional_metrics = true
+
+  enable_waf               = true
+  waf_trusted_ip_addresses = [for ip in module.vpc.nat_public_ips : "${ip}/32"]
+  waf_allow_upptime_bot    = true
+  waf_block_sql_injection  = true
 }
