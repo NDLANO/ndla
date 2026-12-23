@@ -23,8 +23,9 @@ import { useToast } from "../../../ToastContext";
 import { useArticleLanguage } from "../../ArticleLanguageProvider";
 import { useEditableElement } from "../../utils/useEditableElement";
 import { StyledFigureButtons } from "../embed/FigureButtons";
+import { useInImageSlider } from "../imageSlider/ImageSliderContext";
 import { isImageSliderElement } from "../imageSlider/queries";
-import { insertSlide } from "../imageSlider/utils";
+import { IMAGE_SLIDER_ASPECT_RATIO, insertSlide } from "../imageSlider/utils";
 import ImageEmbedForm from "./ImageEmbedForm";
 import type { ImageElement } from "./types";
 
@@ -114,7 +115,7 @@ const SlateImage = ({ element, editor, attributes, children, allowDecorative = t
       },
     });
   };
-  const inSlider = isImageSliderElement(Node.parent(editor, ReactEditor.findPath(editor, element)));
+  const inSlider = useInImageSlider();
 
   const imageEmbedQuery = useQuery({
     ...imageMetaQueryOptions(element.data?.resourceId ?? "", language),
@@ -200,6 +201,7 @@ const SlateImage = ({ element, editor, attributes, children, allowDecorative = t
               onClose={() => handleEditingChange(false)}
               language={language}
               allowDecorative={allowDecorative}
+              lockedAspect={inSlider ? IMAGE_SLIDER_ASPECT_RATIO : undefined}
             />
           </DialogContent>
         </Portal>

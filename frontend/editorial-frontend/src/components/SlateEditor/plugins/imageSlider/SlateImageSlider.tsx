@@ -31,8 +31,9 @@ import { ReactEditor, type RenderElementProps } from "slate-react";
 import { useToast } from "../../../ToastContext";
 import { useArticleLanguage } from "../../ArticleLanguageProvider";
 import SlateVisualElementPicker from "../blockPicker/SlateVisualElementPicker";
+import { ImageSliderProvider } from "./ImageSliderContext";
 import type { ImageSliderElement } from "./types";
-import { insertSlide } from "./utils";
+import { insertSlide, withSlideCrop } from "./utils";
 
 interface Props extends RenderElementProps {
   element: ImageSliderElement;
@@ -100,7 +101,7 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
   );
 
   const onInsertSlide = (slide: Element) => {
-    insertSlide(editor, ReactEditor.findPath(editor, element), slide);
+    insertSlide(editor, ReactEditor.findPath(editor, element), withSlideCrop(slide));
     toaster.create({
       description: t("imageSliderForm.added", { index: count + 1, count: count + 1 }),
       type: "info",
@@ -136,73 +137,77 @@ export const SlateImageSlider = ({ element, editor, attributes, children }: Prop
 
   if (count === 0) {
     return (
-      <SliderWrapper {...attributes} contentEditable={false}>
-        {header}
-        {picker}
-        <EmptyState>
-          <Text textStyle="title.small" fontWeight="bold">
-            {t("imageSliderForm.emptyTitle")}
-          </Text>
-          <Text textStyle="body.small" color="text.subtle" css={{ textAlign: "center" }}>
-            {t("imageSliderForm.emptyDescription")}
-          </Text>
-        </EmptyState>
-        <HiddenChildren>{children}</HiddenChildren>
-      </SliderWrapper>
+      <ImageSliderProvider value={true}>
+        <SliderWrapper {...attributes} contentEditable={false}>
+          {header}
+          {picker}
+          <EmptyState>
+            <Text textStyle="title.small" fontWeight="bold">
+              {t("imageSliderForm.emptyTitle")}
+            </Text>
+            <Text textStyle="body.small" color="text.subtle" css={{ textAlign: "center" }}>
+              {t("imageSliderForm.emptyDescription")}
+            </Text>
+          </EmptyState>
+          <HiddenChildren>{children}</HiddenChildren>
+        </SliderWrapper>
+      </ImageSliderProvider>
     );
   }
 
   return (
-    <SliderWrapper {...attributes} contentEditable={false}>
-      {header}
-      {picker}
-      <CarouselRoot
-        slideCount={count}
-        page={Math.min(page, count - 1)}
-        onPageChange={(details) => setPage(details.page)}
-        translations={translations}
-        aria-label={t("imageSlider.label")}
-      >
-        <CarouselItemGroup>
-          {slides.map((slide, index) => (
-            <CarouselItem key={index} index={index}>
-              {slide}
-            </CarouselItem>
-          ))}
-        </CarouselItemGroup>
-        <CarouselControl>
-          <CarouselPrevTrigger asChild>
-            <IconButton variant="tertiary">
-              <ArrowLeftLine />
-            </IconButton>
-          </CarouselPrevTrigger>
-          <CarouselIndicatorGroup>
-            <CarouselContext>
-              {(api) =>
-                api.pageSnapPoints.map((_, index) => (
-                  <CarouselIndicator
-                    key={index}
-                    index={index}
-                    tabIndex={-1}
-                    aria-current={api.page === index ? "true" : undefined}
-                  />
-                ))
-              }
-            </CarouselContext>
-          </CarouselIndicatorGroup>
-          <CarouselNextTrigger asChild>
-            <IconButton variant="tertiary">
-              <ArrowRightLine />
-            </IconButton>
-          </CarouselNextTrigger>
-        </CarouselControl>
-      </CarouselRoot>
-      {count < IMAGE_SLIDER_MIN_SLIDES && (
-        <MessageBox variant="warning">
-          <InformationLine />
-          <Text>{t("imageSliderForm.minWarning", { count: IMAGE_SLIDER_MIN_SLIDES })}</Text>
-        </MessageBox>
-      )}
-    </SliderWrapper>
+    <ImageSliderProvider value={true}>
+      <SliderWrapper {...attributes} contentEditable={false}>
+        {header}
+        {picker}
+        <CarouselRoot
+          slideCount={count}
+          page={Math.min(page, count - 1)}
+          onPageChange={(details) => setPage(details.page)}
+          translations={translations}
+          aria-label={t("imageSlider.label")}
+        >
+          <CarouselItemGroup>
+            {slides.map((slide, index) => (
+              <CarouselItem key={index} index={index}>
+                {slide}
+              </CarouselItem>
+            ))}
+          </CarouselItemGroup>
+          <CarouselControl>
+            <CarouselPrevTrigger asChild>
+              <IconButton variant="tertiary">
+                <ArrowLeftLine />
+              </IconButton>
+            </CarouselPrevTrigger>
+            <CarouselIndicatorGroup>
+              <CarouselContext>
+                {(api) =>
+                  api.pageSnapPoints.map((_, index) => (
+                    <CarouselIndicator
+                      key={index}
+                      index={index}
+                      tabIndex={-1}
+                      aria-current={api.page === index ? "true" : undefined}
+                    />
+                  ))
+                }
+              </CarouselContext>
+            </CarouselIndicatorGroup>
+            <CarouselNextTrigger asChild>
+              <IconButton variant="tertiary">
+                <ArrowRightLine />
+              </IconButton>
+            </CarouselNextTrigger>
+          </CarouselControl>
+        </CarouselRoot>
+        {count < IMAGE_SLIDER_MIN_SLIDES && (
+          <MessageBox variant="warning">
+            <InformationLine />
+            <Text>{t("imageSliderForm.minWarning", { count: IMAGE_SLIDER_MIN_SLIDES })}</Text>
+          </MessageBox>
+        )}
+      </SliderWrapper>
+    </ImageSliderProvider>
   );
 };

@@ -99,7 +99,7 @@ export const commonActions: Action[] = [
     icon: <MovieLine />,
     bookmark: "#bkmrk-video",
   },
-    {
+  {
     data: { type: IMAGE_SLIDER_ELEMENT_TYPE, object: "imageSlider" },
     icon: <ImageLine />,
     bookmark: "#bkmrk-slider",

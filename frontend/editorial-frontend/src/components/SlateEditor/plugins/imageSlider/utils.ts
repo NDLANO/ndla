@@ -6,8 +6,10 @@
  *
  */
 
+import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import { Editor, Element, Node, type Path, Transforms } from "slate";
 import { jsx as slatejsx } from "slate-hyperscript";
+import { isImageElement } from "../image/queries";
 import { isImageSliderElement } from "./queries";
 import { IMAGE_SLIDER_ELEMENT_TYPE } from "./types";
 
@@ -30,4 +32,47 @@ export const insertSlide = (editor: Editor, sliderPath: Path, slide: Element, in
       Transforms.removeNodes(editor, { at: sliderPath.concat(1) });
     }
   });
+};
+
+export const IMAGE_SLIDER_ASPECT_RATIO = 24 / 17;
+
+const toPercent = (value: number) => Number(value.toFixed(4)).toString();
+
+/**
+ * Finds the largest centered crop with the slider's aspect ratio. Values are percentages of the image, like the crop
+ * in the image editor. Returns undefined if the image already has the right ratio, or if it can't be cropped.
+ */
+export const getSlideCrop = (image: ImageMetaInformationV3DTO) => {
+  const { width, height } = image.image.dimensions ?? {};
+  const canCrop = !image.copyright.license.license.includes("ND") && !image.image.contentType.includes("svg");
+  if (!canCrop || !width || !height) return undefined;
+
+  const ratio = width / height;
+  if (Math.abs(ratio - IMAGE_SLIDER_ASPECT_RATIO) < 0.01) return undefined;
+
+  if (ratio > IMAGE_SLIDER_ASPECT_RATIO) {
+    const cropWidth = ((height * IMAGE_SLIDER_ASPECT_RATIO) / width) * 100;
+    const x = (100 - cropWidth) / 2;
+    return {
+      upperLeftX: toPercent(x),
+      upperLeftY: "0",
+      lowerRightX: toPercent(x + cropWidth),
+      lowerRightY: "100",
+    };
+  }
+  const cropHeight = (width / IMAGE_SLIDER_ASPECT_RATIO / height) * 100;
+  const y = (100 - cropHeight) / 2;
+  return {
+    upperLeftX: "0",
+    upperLeftY: toPercent(y),
+    lowerRightX: "100",
+    lowerRightY: toPercent(y + cropHeight),
+  };
+};
+
+/** Crops a new slide to the slider's aspect ratio. */
+export const withSlideCrop = (slide: Element): Element => {
+  if (!isImageElement(slide) || !slide.data?.metaData) return slide;
+  const crop = getSlideCrop(slide.data.metaData as ImageMetaInformationV3DTO);
+  return crop ? { ...slide, data: { ...slide.data, ...crop } } : slide;
 };

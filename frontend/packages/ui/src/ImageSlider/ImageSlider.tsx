@@ -48,6 +48,7 @@ const SliderWrapper = styled("div", {
     },
     "& img": {
       aspectRatio: "24 / 17",
+      objectFit: "cover",
       width: "full",
     },
   },
