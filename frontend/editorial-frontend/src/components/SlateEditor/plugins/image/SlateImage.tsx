@@ -152,7 +152,7 @@ const SlateImage = ({ element, editor, attributes, children, allowDecorative = t
         variant={
           embed.embedData.isDecorative === "false" && !embed.embedData.alt
             ? "invalid"
-            : isSelected
+            : isSelected && !inSlider
               ? "selected"
               : undefined
         }
