@@ -114,7 +114,7 @@ catalog:
   slate-react: ^0.148.0
   storybook: ^11.0.7
   svgo: ^4.1.0
-  tsdown: ^0.23.10
+  tsdown: ^0.23.11
   typescript: ^7.0.2
   typescript-eslint: ^8.74.0
   typescript7: "npm:typescript@^7.0.2"
