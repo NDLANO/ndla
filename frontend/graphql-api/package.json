@@ -44,7 +44,7 @@
     "openapi-fetch": "catalog:",
     "oxfmt": "catalog:",
     "prismjs": "catalog:",
-    "sanitize-html": "^2.18.2",
+    "sanitize-html": "^2.19.0",
     "winston": "catalog:"
   },
   "devDependencies": {
