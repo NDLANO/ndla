@@ -7,7 +7,7 @@ readme = "README.md"
 dependencies = [
   "requests>=2.34.2",
   "GitPython==3.2.1",
-  "kubernetes==36.0.3",
+  "kubernetes==37.0.3",
   "pillow==13.0.0",
   "psycopg2-binary==2.9.13",
   "ruamel-yaml==0.19.1",
