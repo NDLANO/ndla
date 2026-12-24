@@ -60,7 +60,7 @@
     "com.softwaremill.sttp.tapir::tapir-prometheus-metrics": "1.14.4",
     "com.softwaremill.sttp.tapir::tapir-swagger-ui-bundle": "1.14.4",
     "com.softwaremill.sttp.tapir::tapir-testing": "1.14.4",
-    "com.typesafe.scala-logging::scala-logging": "3.9.6",
+    "com.typesafe.scala-logging::scala-logging": "4.0.0",
     "io.circe::circe-generic": "0.14.17",
     "io.circe::circe-literal": "0.14.17",
     "io.circe::circe-parser": "0.14.17",
