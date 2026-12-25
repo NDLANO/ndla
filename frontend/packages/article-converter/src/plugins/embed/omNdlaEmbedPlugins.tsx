@@ -7,12 +7,19 @@
  */
 
 import type {
+  CallToActionSectionMetaData,
   GoalCardMetaData,
   GoalsSectionMetaData,
   PageTeaserMetaData,
   QuoteSectionMetaData,
 } from "@ndla/types-embed";
-import { GoalCardEmbed, GoalsSectionEmbed, PageTeaserEmbed, QuoteSectionEmbed } from "@ndla/ui";
+import {
+  CallToActionSectionEmbed,
+  GoalCardEmbed,
+  GoalsSectionEmbed,
+  PageTeaserEmbed,
+  QuoteSectionEmbed,
+} from "@ndla/ui";
 import { attributesToProps, type DOMNode, domToReact, type Element } from "html-react-parser";
 import type { PluginType } from "../types";
 
@@ -43,4 +50,8 @@ export const goalCardEmbedPlugin: PluginType = (element, opts, transformOpts) =>
 
 export const quoteSectionEmbedPlugin: PluginType = (element) => (
   <QuoteSectionEmbed embed={parseMetaData<QuoteSectionMetaData>(element)} />
+);
+
+export const callToActionSectionEmbedPlugin: PluginType = (element, _, transformOpts) => (
+  <CallToActionSectionEmbed embed={parseMetaData<CallToActionSectionMetaData>(element)} path={transformOpts.path} />
 );

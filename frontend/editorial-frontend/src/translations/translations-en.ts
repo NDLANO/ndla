@@ -895,6 +895,7 @@ const translations = {
       pageTeaser: "Page teaser",
       goalsSection: "Goals section",
       quoteSection: "Highlighted quote",
+      callToActionSection: "Call to action",
       gloss: "Gloss",
       disclaimer: "Accessability disclaimer",
       comment: "Comment",
@@ -2451,6 +2452,17 @@ const translations = {
     language: "Language of the quote",
     sameAsArticle: "Same as the article",
     caption: "Source",
+  },
+  callToActionSectionForm: {
+    title: "Edit call to action",
+    delete: "Remove call to action",
+    icon: "Icon",
+    icons: {
+      none: "None",
+      download: "Download",
+      mail: "E-mail",
+      rss: "RSS",
+    },
   },
   pageTeaserForm: {
     title: "Edit page teaser",

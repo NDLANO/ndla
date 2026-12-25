@@ -256,6 +256,7 @@ export const toArticleMetaData = (embeds: (EmbedMetaData | undefined)[]): Omit<G
         case "symbol":
         case "goals-section":
         case "quote-section":
+        case "call-to-action-section":
           break;
         default:
           unreachable(curr);

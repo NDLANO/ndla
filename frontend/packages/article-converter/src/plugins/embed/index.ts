@@ -24,6 +24,7 @@ import { imageEmbedPlugin } from "./imageEmbedPlugin";
 import { keyFigureEmbedPlugin } from "./KeyFigureEmbedPlugin";
 import { linkBlockPlugin } from "./linkBlockEmbedPlugin";
 import {
+  callToActionSectionEmbedPlugin,
   goalCardEmbedPlugin,
   goalsSectionEmbedPlugin,
   pageTeaserEmbedPlugin,
@@ -59,4 +60,5 @@ export const embedPlugins: Record<string, PluginType> = {
   "goals-section": goalsSectionEmbedPlugin,
   "goal-card": goalCardEmbedPlugin,
   "quote-section": quoteSectionEmbedPlugin,
+  "call-to-action-section": callToActionSectionEmbedPlugin,
 };

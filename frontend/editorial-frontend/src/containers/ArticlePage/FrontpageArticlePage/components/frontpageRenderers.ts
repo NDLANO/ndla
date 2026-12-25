@@ -11,6 +11,7 @@ import { asideRenderer } from "../../../../components/SlateEditor/plugins/aside/
 import { audioRenderer } from "../../../../components/SlateEditor/plugins/audio/render";
 import { blockQuoteRenderer } from "../../../../components/SlateEditor/plugins/blockquote/render";
 import { breakRenderer } from "../../../../components/SlateEditor/plugins/break/render";
+import { callToActionSectionRenderer } from "../../../../components/SlateEditor/plugins/callToActionSection/render";
 import { campaignBlockRenderer } from "../../../../components/SlateEditor/plugins/campaignBlock/render";
 import { codeblockRenderer } from "../../../../components/SlateEditor/plugins/codeBlock/render";
 import { commentBlockRenderer } from "../../../../components/SlateEditor/plugins/comment/block/render";
@@ -94,6 +95,7 @@ export const frontpageRenderers: SlatePlugin[] = [
   pageTeaserRenderer,
   goalsSectionRenderer,
   quoteSectionRenderer,
+  callToActionSectionRenderer,
   linkBlockListRenderer,
   disclaimerRenderer,
   copyrightRenderer,

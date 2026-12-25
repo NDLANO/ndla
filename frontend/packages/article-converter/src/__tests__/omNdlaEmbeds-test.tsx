@@ -91,3 +91,21 @@ test("quote sections mark the quote language", () => {
   );
   expect(container.querySelector('blockquote [lang="nn"]')?.textContent).toBe("Eit klart mål");
 });
+
+test("call to actions render the link with an icon", () => {
+  const { container } = renderContent(
+    embed(
+      success({
+        resource: "call-to-action-section",
+        title: "Last ned",
+        icon: "download",
+        url: "https://ndla.no/strategi.pdf",
+        urlText: "Last ned strategien",
+      }),
+    ),
+  );
+  const section = container.querySelector('[data-embed-type="call-to-action-section"]') as HTMLElement;
+  expect(within(section).getByRole("link", { name: "Last ned strategien" }).getAttribute("href")).toBe(
+    "https://ndla.no/strategi.pdf",
+  );
+});
