@@ -299,4 +299,31 @@ describe("articleToMarkdown", () => {
       "**Spørsmål?** Ta kontakt med oss.\n\n[Send e-post](mailto:post@ndla.no)",
     );
   });
+
+  test("renders contact sections with their contact cards", () => {
+    const card = embed({
+      resource: "contact-card",
+      status: "success",
+      embedData: {
+        resource: "contact-card",
+        name: "Kari Nordmann",
+        jobTitle: "Redaktør",
+        email: "kari@ndla.no",
+        description: "Svarer på spørsmål om fag",
+      },
+      data: {},
+    });
+    const section = embed(
+      {
+        resource: "contact-section",
+        status: "success",
+        embedData: { resource: "contact-section", title: "Kontakt oss" },
+        data: {},
+      },
+      card,
+    );
+    expect(articleToMarkdown(section)).toBe(
+      "**Kontakt oss**\n\n**Kari Nordmann**, Redaktør ([kari@ndla.no](mailto:kari@ndla.no)): Svarer på spørsmål om fag",
+    );
+  });
 });

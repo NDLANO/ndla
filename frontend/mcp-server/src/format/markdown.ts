@@ -207,6 +207,19 @@ const renderEmbed = (meta: EmbedMetaData, inner: string, ctx: EmbedContext): str
       const description = meta.embedData.description ? ` ${plain(meta.embedData.description)}` : "";
       return `<p><strong>${plain(meta.embedData.title)}</strong>${description}</p><p>${link(blockUrl(meta.embedData.url), meta.embedData.urlText)}</p>`;
     }
+    case "contact-section": {
+      const description = meta.embedData.description ? ` ${plain(meta.embedData.description)}` : "";
+      return `<p><strong>${plain(meta.embedData.title)}</strong>${description}</p>${inner}`;
+    }
+    case "contact-card": {
+      const name = meta.embedData.url
+        ? link(blockUrl(meta.embedData.url), meta.embedData.name)
+        : `<strong>${plain(meta.embedData.name)}</strong>`;
+      const jobTitle = meta.embedData.jobTitle ? `, ${plain(meta.embedData.jobTitle)}` : "";
+      const email = meta.embedData.email ? ` (${link(`mailto:${meta.embedData.email}`, meta.embedData.email)})` : "";
+      const description = meta.embedData.description ? `: ${plain(meta.embedData.description)}` : "";
+      return `<p>${name}${jobTitle}${email}${description}</p>`;
+    }
     case "symbol":
     case "comment":
       return inner;
