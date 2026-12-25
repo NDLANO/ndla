@@ -744,6 +744,13 @@ const translations = {
     isFrontpageArticle: {
       toggleArticle: "Brei visning",
     },
+    headerLinks: {
+      label: "Snarvegar",
+      description: "Blir vist til høgre for ingressen øvst på landingssida. Vel opptil {{count}} framsideartiklar.",
+      placeholder: "Søk etter framsideartiklar",
+      changeOrder: "Endre rekkjefølgje",
+      remove: "Fjern snarveg",
+    },
   },
   gridForm: {
     title: "Grid",

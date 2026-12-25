@@ -777,6 +777,7 @@ export const typeDefs = gql`
     htmlTitle: String!
     slug: String
     pageTemplate: PageTemplate
+    headerLinks: [Article!]!
     introduction: String
     htmlIntroduction: String
     content: String!

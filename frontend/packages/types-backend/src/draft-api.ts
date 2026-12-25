@@ -614,6 +614,8 @@ export type components = {
             /** @description The path to the frontpage article */
             slug?: string;
             pageTemplate?: components["schemas"]["PageTemplate"];
+            /** @description Ids of the frontpage articles linked from the header of the frontpage article */
+            headerLinks: number[];
             /** @description Information about comments attached to the article */
             comments: components["schemas"]["CommentDTO"][];
             priority: components["schemas"]["Priority"];
@@ -978,6 +980,8 @@ export type components = {
             /** @description The path to the frontpage article */
             slug?: string;
             pageTemplate?: components["schemas"]["PageTemplate"];
+            /** @description Ids of the frontpage articles linked from the header of the frontpage article */
+            headerLinks?: number[];
             /** @description Information about a comment attached to an article */
             comments?: components["schemas"]["NewCommentDTO"][];
             priority?: components["schemas"]["Priority"];
@@ -1223,6 +1227,8 @@ export type components = {
             slug?: string;
             /** @description The page template used to render the frontpage article. Possible values are landing */
             pageTemplate?: components["schemas"]["PageTemplate"] | null;
+            /** @description Ids of the frontpage articles linked from the header of the frontpage article */
+            headerLinks?: number[];
             /** @description Information about a comment attached to an article */
             comments?: components["schemas"]["UpdatedCommentDTO"][];
             priority?: components["schemas"]["Priority"];
