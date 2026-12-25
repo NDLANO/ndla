@@ -8,6 +8,8 @@
 
 export { Concept } from "./Concept/Concept";
 
+export { ImageSlider, IMAGE_SLIDER_MIN_SLIDES, IMAGE_SLIDER_MAX_SLIDES } from "./ImageSlider/ImageSlider";
+
 export { ImageEmbed, getCrop, getFocalPoint } from "./Embed/ImageEmbed";
 export { InlineTriggerButton } from "./Embed/InlineTriggerButton";
 export { AudioEmbed } from "./Embed/AudioEmbed";

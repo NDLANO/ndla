@@ -29,6 +29,7 @@ import { gridRenderer } from "../../../../components/SlateEditor/plugins/grid/re
 import { h5pRenderer } from "../../../../components/SlateEditor/plugins/h5p/render";
 import { headingRenderer } from "../../../../components/SlateEditor/plugins/heading/render";
 import { imageRenderer } from "../../../../components/SlateEditor/plugins/image/render";
+import { imageSliderRenderer } from "../../../../components/SlateEditor/plugins/imageSlider/render";
 import { linkRenderer } from "../../../../components/SlateEditor/plugins/link/render";
 import { listRenderer } from "../../../../components/SlateEditor/plugins/list/render";
 import { markRenderer } from "../../../../components/SlateEditor/plugins/mark/render";
@@ -79,6 +80,7 @@ export const learningResourceRenderers: SlatePlugin[] = [
   definitionListRenderer,
   listRenderer,
   gridRenderer,
+  imageSliderRenderer,
   disclaimerRenderer,
   copyrightRenderer,
   rephraseRenderer,

@@ -23,6 +23,7 @@ import { FRAMED_CONTENT_ELEMENT_TYPE } from "./plugins/framedContent/framedConte
 import { GRID_ELEMENT_TYPE } from "./plugins/grid/types";
 import { H5P_ELEMENT_TYPE } from "./plugins/h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "./plugins/image/types";
+import { IMAGE_SLIDER_ELEMENT_TYPE } from "./plugins/imageSlider/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "./plugins/keyFigure/types";
 import { LINK_ELEMENT_TYPE, CONTENT_LINK_ELEMENT_TYPE } from "./plugins/link/types";
 import { MATH_ELEMENT_TYPE } from "./plugins/mathml/mathTypes";
@@ -62,6 +63,7 @@ export const blocks: ElementType[] = [
   TABLE_ELEMENT_TYPE,
   PITCH_ELEMENT_TYPE,
   GRID_ELEMENT_TYPE,
+  IMAGE_SLIDER_ELEMENT_TYPE,
   KEY_FIGURE_ELEMENT_TYPE,
   CAMPAIGN_BLOCK_ELEMENT_TYPE,
 ];

@@ -744,6 +744,19 @@ const translations = {
       toggleArticle: "Bred editor",
     },
   },
+  imageSliderForm: {
+    emptyTitle: "Ingen bilder enda",
+    emptyDescription: "Bruk Legg til bilde-knappen for å legge til. Du kan ha mellom to og ti bilder i slideren.",
+    add: "Legg til bilde",
+    added: "Bilde {{index}} av {{count}} lagt til",
+    removed: "Bildet {{title}} ble fjernet fra slider",
+    removedUntitled: "Bildet ble fjernet fra slider",
+    undoRemove: "Angre sletting av bildet",
+    changeOrder: "Endre rekkefølge",
+    done: "Ferdig",
+    imageType: "Bilde",
+    minWarning: "En slider må ha minst {{count}} bilder før du kan publisere den.",
+  },
   gridForm: {
     title: "Grid",
     background: {
@@ -879,6 +892,7 @@ const translations = {
       contactBlock: "Kontaktblokk",
       pitch: "Pitch",
       grid: "Grid",
+      imageSlider: "Slider",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Lenkeblokk",
       gloss: "Glose",

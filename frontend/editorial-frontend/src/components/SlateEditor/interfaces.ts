@@ -46,6 +46,7 @@ import type { FramedContentElement } from "./plugins/framedContent/framedContent
 import type { GridCellElement, GridElement } from "./plugins/grid/types";
 import type { H5pElement } from "./plugins/h5p/types";
 import type { ImageElement } from "./plugins/image/types";
+import type { ImageSliderElement } from "./plugins/imageSlider/types";
 import type { KeyFigureElement } from "./plugins/keyFigure/types";
 import type { ContentLinkElement, LinkElement } from "./plugins/link";
 import type { LinkBlockListElement } from "./plugins/linkBlockList/types";
@@ -129,6 +130,7 @@ type CustomElement =
   | PitchElement
   | GridElement
   | GridCellElement
+  | ImageSliderElement
   | KeyFigureElement
   | ContactBlockElement
   | CampaignBlockElement

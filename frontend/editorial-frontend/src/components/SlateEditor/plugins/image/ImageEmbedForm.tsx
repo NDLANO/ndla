@@ -46,6 +46,7 @@ interface Props {
   onClose: () => void;
   language: string;
   allowDecorative: boolean;
+  lockedAspect?: number;
 }
 
 const formRules: RulesType<ImageEmbedFormValues> = {
@@ -77,7 +78,7 @@ const toImageEmbedFormvalues = (embed: ImageEmbedData): ImageEmbedFormValues => 
   };
 };
 
-const ImageEmbedForm = ({ embed, onSave, onClose, language, allowDecorative, image }: Props) => {
+const ImageEmbedForm = ({ embed, onSave, onClose, language, allowDecorative, image, lockedAspect }: Props) => {
   const { t } = useTranslation();
   const initialValues = useMemo(() => {
     return toImageEmbedFormvalues(embed);
@@ -110,7 +111,13 @@ const ImageEmbedForm = ({ embed, onSave, onClose, language, allowDecorative, ima
       onSubmit={handleSave}
       validate={(values) => validateFormik(values, formRules, t)}
     >
-      <EmbedForm onClose={onClose} language={language} allowDecorative={allowDecorative} image={image} />
+      <EmbedForm
+        onClose={onClose}
+        language={language}
+        allowDecorative={allowDecorative}
+        image={image}
+        lockedAspect={lockedAspect}
+      />
     </Formik>
   );
 };
@@ -142,7 +149,8 @@ const EmbedForm = ({
   language,
   allowDecorative,
   image,
-}: Pick<Props, "onClose" | "language" | "allowDecorative" | "image">) => {
+  lockedAspect,
+}: Pick<Props, "onClose" | "language" | "allowDecorative" | "image" | "lockedAspect">) => {
   const { t } = useTranslation();
   const inGrid = useInGrid();
   const { values, initialValues, isValid, setFieldValue, dirty, isSubmitting } =
@@ -157,7 +165,7 @@ const EmbedForm = ({
   });
   return (
     <FormikForm>
-      {!!image && <ImageEditor language={language} image={image} />}
+      {!!image && <ImageEditor language={language} image={image} lockedAspect={lockedAspect} />}
       <InputWrapper>
         {!values.isDecorative || captionHasContent ? (
           <FormField name="caption">
