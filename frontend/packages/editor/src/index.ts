@@ -75,6 +75,7 @@ export type {
   ListSerializerOptions,
 } from "./plugins/list/listTypes";
 export { LIST_ELEMENT_TYPE, LIST_ITEM_ELEMENT_TYPE, LIST_TYPES, LIST_PLUGIN } from "./plugins/list/listTypes";
+export { isAtListItemStart } from "./plugins/list/queries/isAtListItemStart";
 export { isListElement, isListItemElement } from "./plugins/list/queries/listElementQueries";
 export { toggleList } from "./plugins/list/transforms/toggleList";
 export { listOnBackspace } from "./plugins/list/handlers/listOnBackspace";

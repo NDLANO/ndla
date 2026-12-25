@@ -27,6 +27,7 @@ import { externalRenderer } from "../../../../components/SlateEditor/plugins/ext
 import { fileRenderer } from "../../../../components/SlateEditor/plugins/file/render";
 import { footnoteRenderer } from "../../../../components/SlateEditor/plugins/footnote/render";
 import { framedContentRenderer } from "../../../../components/SlateEditor/plugins/framedContent/render";
+import { goalsSectionRenderer } from "../../../../components/SlateEditor/plugins/goalsSection/render";
 import { gridRenderer } from "../../../../components/SlateEditor/plugins/grid/render";
 import { h5pRenderer } from "../../../../components/SlateEditor/plugins/h5p/render";
 import { headingRenderer } from "../../../../components/SlateEditor/plugins/heading/render";
@@ -90,6 +91,7 @@ export const frontpageRenderers: SlatePlugin[] = [
   pitchRenderer,
   campaignBlockRenderer,
   pageTeaserRenderer,
+  goalsSectionRenderer,
   linkBlockListRenderer,
   disclaimerRenderer,
   copyrightRenderer,

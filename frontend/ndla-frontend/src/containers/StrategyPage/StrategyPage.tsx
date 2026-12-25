@@ -72,11 +72,16 @@ export const StrategyPage = () => {
             key={goal.label}
             label={goal.label}
             title={goal.title}
-            points={goal.points}
             image={
               <img src={goal.image.src} alt="" width={goal.image.width} height={goal.image.height} loading="lazy" />
             }
-          />
+          >
+            <ul>
+              {goal.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </GoalCard>
         ))}
       </GoalsSection>
       <QuoteSection quote={content.quote.text} caption={content.quote.caption} />
