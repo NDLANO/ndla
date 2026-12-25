@@ -14,13 +14,11 @@ import no.ndla.testbase.UnitTestSuiteBase
 import scala.util.{Failure, Success, Try}
 
 class StandaloneJobTest extends UnitTestSuiteBase {
-  private class TestJob(val name: String, override val legacyEnabledFlag: Option[String] = None)(
-      result: => Try[Unit] = Success(())
-  ) extends StandaloneJob(using TestProps()) {
+  private class TestJob(val name: String)(result: => Try[Unit] = Success(())) extends StandaloneJob(using TestProps()) {
     override def execute(): Try[Unit] = result
   }
 
-  private val indexJob   = TestJob("index", Some("LEGACY_INDEX_ENABLED"))()
+  private val indexJob   = TestJob("index")()
   private val cleanupJob = TestJob("cleanup")()
   private val jobs       = Seq(indexJob, cleanupJob)
 
@@ -39,21 +37,6 @@ class StandaloneJobTest extends UnitTestSuiteBase {
   test("That select fails for an unknown job name") {
     withProps(StandaloneJob.EnvKey -> "unknown") {
       StandaloneJob.select(jobs).failed.get.getMessage.nn should include("Expected one of: index, cleanup")
-    }
-  }
-
-  test("That select falls back to legacy enabled flags") {
-    withProps("LEGACY_INDEX_ENABLED" -> "true") {
-      StandaloneJob.select(jobs) should be(Success(Some(indexJob)))
-    }
-    withProps("LEGACY_INDEX_ENABLED" -> "false") {
-      StandaloneJob.select(jobs) should be(Success(None))
-    }
-  }
-
-  test("That STANDALONE_JOB takes precedence over legacy enabled flags") {
-    withProps(StandaloneJob.EnvKey -> "cleanup", "LEGACY_INDEX_ENABLED" -> "true") {
-      StandaloneJob.select(jobs) should be(Success(Some(cleanupJob)))
     }
   }
 
