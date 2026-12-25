@@ -270,4 +270,14 @@ describe("articleToMarkdown", () => {
       "**Våre mål** Tre hovedmål\n\n**Mål 1: Åpne læremidler**\n\n- Høy kvalitet\n\n[Les mer](https://test.ndla.no/om/strategi)",
     );
   });
+
+  test("renders quotes as block quotes with their caption", () => {
+    const meta = {
+      resource: "quote-section",
+      status: "success",
+      embedData: { resource: "quote-section", quote: "Sammen skaper vi framtidas læring", caption: "NDLA" },
+      data: {},
+    };
+    expect(articleToMarkdown(embed(meta))).toBe("> Sammen skaper vi framtidas læring\n> \n> – NDLA");
+  });
 });

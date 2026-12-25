@@ -54,6 +54,7 @@ import type { KeyFigureEmbedData, KeyFigureMeta, KeyFigureMetaData } from "./key
 import type { LinkBlockEmbedData, LinkBlockMetaData } from "./linkBlockTypes";
 import type { PageTeaserEmbedData, PageTeaserMeta, PageTeaserMetaData } from "./pageTeaserTypes";
 import type { PitchEmbedData, PitchMetaData, PitchMeta } from "./pitchTypes";
+import type { QuoteSectionEmbedData, QuoteSectionMetaData } from "./quoteSectionTypes";
 import type { RelatedContentData, RelatedContentEmbedData, RelatedContentMetaData } from "./relatedContentTypes";
 import type { SymbolEmbedData, SymbolMetaData } from "./symbolTypes";
 import type { UUDisclaimerData, UuDisclaimerEmbedData, UuDisclaimerMetaData } from "./uuDisclaimerTypes";
@@ -83,7 +84,8 @@ export type EmbedData =
   | SymbolEmbedData
   | PageTeaserEmbedData
   | GoalsSectionEmbedData
-  | GoalCardEmbedData;
+  | GoalCardEmbedData
+  | QuoteSectionEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -109,7 +111,8 @@ export type EmbedMetaData =
   | SymbolMetaData
   | PageTeaserMetaData
   | GoalsSectionMetaData
-  | GoalCardMetaData;
+  | GoalCardMetaData
+  | QuoteSectionMetaData;
 
 export type {
   ConceptMetaData,
@@ -135,6 +138,7 @@ export type {
   PageTeaserMetaData,
   GoalsSectionMetaData,
   GoalCardMetaData,
+  QuoteSectionMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -160,6 +164,7 @@ export type {
   PageTeaserEmbedData,
   GoalsSectionEmbedData,
   GoalCardEmbedData,
+  QuoteSectionEmbedData,
 };
 
 export type { PitchMeta };
