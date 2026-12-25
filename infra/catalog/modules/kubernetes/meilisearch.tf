@@ -125,7 +125,7 @@ resource "kubernetes_deployment" "edlib_meilisearch" {
               memory = "256Mi"
             }
             limits = {
-              memory = "1Gi"
+              memory = "2Gi"
             }
           }
 
