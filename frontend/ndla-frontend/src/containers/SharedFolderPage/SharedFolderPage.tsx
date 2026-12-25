@@ -31,10 +31,12 @@ import type { GQLFolderFragment, GQLMyNdlaResourceFragment, GQLSharedFolderFragm
 import { myNdlaResourceMetaSearchQuery, sharedFolderQueryDef } from "../../mutations/folder/folderQueries";
 import { routes } from "../../routeHelpers";
 import { NDLAError } from "../../util/error/NDLAError";
+import { isUuid } from "../../util/urlHelper";
 import { useStableSearchParams } from "../../util/useStableSearchParams";
 import { FavoritesHeart } from "../MyNdla/components/FavoritesHeart";
 import { ResourceSortOption } from "../MyNdla/Folders/components/ResourceSortOption";
 import { keyId, sortAndFilterResources } from "../MyNdla/Folders/util";
+import { NotFoundPage } from "../NotFoundPage/NotFoundPage";
 import { SaveLink } from "./components/SaveLink";
 
 const StyledLayout = styled(PageLayout, {
@@ -100,11 +102,17 @@ const containsFolder = (folder: GQLFolderFragment | GQLSharedFolderFragment): bo
   );
 };
 
-export const SharedFolderPage = () => (
-  <Suspense fallback={<PageRainbowSpinner />}>
-    <SharedFolderPageContent />
-  </Suspense>
-);
+export const SharedFolderPage = () => {
+  const { folderId } = useParams();
+
+  if (!isUuid(folderId)) return <NotFoundPage />;
+
+  return (
+    <Suspense fallback={<PageRainbowSpinner />}>
+      <SharedFolderPageContent />
+    </Suspense>
+  );
+};
 
 const SharedFolderPageContent = () => {
   const { folderId = "" } = useParams();

@@ -31,9 +31,11 @@ import {
 import { NDLAError } from "../../util/error/NDLAError";
 import { formatDate, formatTime } from "../../util/formatDate";
 import { getListItemTraits } from "../../util/listItemTraits";
+import { isUuid } from "../../util/urlHelper";
 import { useStableSearchParams } from "../../util/useStableSearchParams";
 import { ResourceSortOption } from "../MyNdla/Folders/components/ResourceSortOption";
 import { keyId, sortAndFilterResources } from "../MyNdla/Folders/util";
+import { NotFoundPage } from "../NotFoundPage/NotFoundPage";
 import { isPrintableResource, PrintResource, printResourceId, useTypesetQueue } from "./components/PrintResource";
 import { createMailtoLink, type FolderWithResources, getAllResources } from "./folderPrintUtil";
 
@@ -142,13 +144,19 @@ interface FolderIdProps {
 }
 
 // Rendered client side only, as we need to know whether the user is logged in to look up their own (possibly private) folders.
-export const FolderPrintPage = () => (
-  <NoSSR fallback={<PageRainbowSpinner />}>
-    <Suspense fallback={<PageRainbowSpinner />}>
-      <FolderPrintPageContent />
-    </Suspense>
-  </NoSSR>
-);
+export const FolderPrintPage = () => {
+  const { folderId } = useParams();
+
+  if (!isUuid(folderId)) return <NotFoundPage />;
+
+  return (
+    <NoSSR fallback={<PageRainbowSpinner />}>
+      <Suspense fallback={<PageRainbowSpinner />}>
+        <FolderPrintPageContent />
+      </Suspense>
+    </NoSSR>
+  );
+};
 
 const FolderPrintPageContent = () => {
   const { folderId = "" } = useParams();

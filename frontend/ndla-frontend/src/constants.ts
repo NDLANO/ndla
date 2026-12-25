@@ -108,3 +108,5 @@ export const programmeRedirects: Record<string, string> = {
 };
 
 export const validContextIdRegExp = new RegExp(/^[a-f0-9]{10,12}/);
+
+export const uuidRegExp = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

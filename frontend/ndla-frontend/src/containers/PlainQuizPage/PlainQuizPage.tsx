@@ -21,8 +21,10 @@ import config from "../../config";
 import { SKIP_TO_CONTENT_ID } from "../../constants";
 import { quizQuery } from "../../mutations/quiz/quizQueries";
 import { NDLAError } from "../../util/error/NDLAError";
+import { isUuid } from "../../util/urlHelper";
 import { FavoritesHeart } from "../MyNdla/components/FavoritesHeart";
 import { sharedQuizLink } from "../MyNdla/Quiz/utils";
+import { NotFoundPage } from "../NotFoundPage/NotFoundPage";
 import { QuizFlow } from "./components/QuizFlow";
 
 const StyledLayout = styled(PageLayout, {
@@ -31,11 +33,17 @@ const StyledLayout = styled(PageLayout, {
   },
 });
 
-export const PlainQuizPage = () => (
-  <Suspense fallback={<PageRainbowSpinner />}>
-    <PlainQuizPageContent />
-  </Suspense>
-);
+export const PlainQuizPage = () => {
+  const { quizId } = useParams();
+
+  if (!isUuid(quizId)) return <NotFoundPage />;
+
+  return (
+    <Suspense fallback={<PageRainbowSpinner />}>
+      <PlainQuizPageContent />
+    </Suspense>
+  );
+};
 
 const PlainQuizPageContent = () => {
   const { t, i18n } = useTranslation();
