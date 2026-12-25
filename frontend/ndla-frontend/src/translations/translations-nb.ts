@@ -390,12 +390,20 @@ const translations = {
       shared: "Delt: {{ shared }}",
       createLearningpath: "Opprett ny læringssti",
       pagination: "Sider med læringsstier",
+      savedLearningpaths: {
+        title: "Læringsstier andre har delt",
+        pagination: "Sider med læringsstier andre har delt",
+        author: "Forfatter: {{ author }}",
+        authorFallback: "NDLA-bruker",
+      },
       menu: {
         edit: "Endre",
         delete: "Slett",
         share: "Del",
         unShare: "Avslutt deling",
         goTo: "Gå til",
+        goToLearningpath: "Gå til læringssti",
+        unsave: "Fjern lenke til delt læringssti",
         copy: "Kopier lenke",
         clone: "Kopier sti",
       },
@@ -843,6 +851,10 @@ const translations = {
         title: "Du har ikke laget noen læringsstier enda",
         description: "Når du lager en ny læringssti, dukker den opp i listen her.",
       },
+      savedLearningpaths: {
+        title: "Ingen delte læringsstier",
+        description: "Når du lagrer en læringssti noen andre har delt, dukker den opp i listen her.",
+      },
       quizzes: {
         title: "Du har ikke laget en kviss enda",
         description: "Når du lager en ny kviss, dukker den opp i listen her.",
@@ -1081,6 +1093,15 @@ const translations = {
     externalWarning:
       "Denne læringsstien er utarbeidet av en ekstern lærer, som har det redaksjonelle ansvaret. Vær oppmerksom på at den kan inneholde tekster og lenker som ikke kommer fra ndla.no.",
     externalLink: "Åpne i nytt vindu",
+    saveLink: "Lagre lenke til læringssti",
+    unsaveLink: "Fjern lagret lenke til læringssti",
+    loginSaveLinkPitch: "Ønsker du å lagre lenken til denne læringsstien?",
+    toast: {
+      saved: '"{{title}}" er lagret',
+      saveFailed: "Kunne ikke lagre læringsstien",
+      unsaved: 'Lagret lenke til "{{title}}" er fjernet',
+      unsaveFailed: "Kunne ikke fjerne lagret lenke",
+    },
     bylineSuffix:
       "Læringsstien er satt sammen av en lærer. NDLA har ikke redaksjonelt ansvar for denne stien. Stien kan inneholde tekster og lenker som ikke kommer fra ndla.no.",
   },

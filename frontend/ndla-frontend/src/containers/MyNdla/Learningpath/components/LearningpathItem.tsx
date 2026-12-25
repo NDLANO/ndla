@@ -57,11 +57,21 @@ const MenuWrapper = styled("div", {
 });
 
 interface Props {
-  learningpath: GQLMyNdlaLearningpathFragment;
+  learningpath: Pick<GQLMyNdlaLearningpathFragment, "id" | "title" | "created"> &
+    Partial<Pick<GQLMyNdlaLearningpathFragment, "status">>;
   context?: "list" | "standalone";
   menu?: ReactNode;
+  to?: string;
+  author?: string;
 }
-export const LearningpathItem = ({ learningpath, context, menu, ...rest }: Props & ListItemVariantProps) => {
+export const LearningpathItem = ({
+  learningpath,
+  context,
+  menu,
+  to,
+  author,
+  ...rest
+}: Props & ListItemVariantProps) => {
   const { t, i18n } = useTranslation();
 
   const MaybeWrapper = context === "list" ? "li" : Fragment;
@@ -69,8 +79,10 @@ export const LearningpathItem = ({ learningpath, context, menu, ...rest }: Props
   const createdString = useMemo(() => {
     const TIME_FORMAT = new Intl.DateTimeFormat(toIntlLanguage(i18n.language));
     const created = TIME_FORMAT.format(new Date(learningpath.created));
-    return t("myNdla.learningpath.created", { created });
-  }, [i18n.language, learningpath.created, t]);
+    const createdText = t("myNdla.learningpath.created", { created });
+    if (!author) return createdText;
+    return `${createdText} / ${t("myNdla.learningpath.savedLearningpaths.author", { author, interpolation: { escapeValue: false } })}`;
+  }, [author, i18n.language, learningpath.created, t]);
 
   return (
     <MyNdlaListItemRoot
@@ -84,7 +96,7 @@ export const LearningpathItem = ({ learningpath, context, menu, ...rest }: Props
         <ListItemContent>
           <TitleWrapper>
             <MyNdlaListItemHeading asChild consumeCss css={linkOverlay.raw()}>
-              <SafeLink to={routes.myNdla.learningpathEditSteps(learningpath.id)}>{learningpath.title}</SafeLink>
+              <SafeLink to={to ?? routes.myNdla.learningpathEditSteps(learningpath.id)}>{learningpath.title}</SafeLink>
             </MyNdlaListItemHeading>
             <TimestampText textStyle="label.small" color="text.subtle">
               {createdString}

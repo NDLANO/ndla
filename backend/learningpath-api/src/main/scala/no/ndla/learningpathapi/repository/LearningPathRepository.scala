@@ -12,6 +12,7 @@ import cats.implicits.*
 import no.ndla.database.{ColumnDecoder, DBUtility, Row}
 import com.typesafe.scalalogging.StrictLogging
 import no.ndla.common.CirceUtil
+import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.{Author, Tag}
 import no.ndla.common.model.domain.learningpath.{LearningPath, LearningPathStatus, LearningStep, LearningpathCopyright}
 import no.ndla.language.Language
@@ -366,6 +367,81 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
            select count(distinct document ->> 'owner') from ${dbLearningPath.as(lp)}
            where document@>'{"isMyNDLAOwner": true}' and document->>'status' != ${LearningPathStatus.DELETED.toString}
          """.decode(_.required[Long]("count")).runSingle().map(_.getOrElse(0L))
+  }
+
+  /** Saves the learningpath for the user, with a given save time. Does nothing if the learningpath does not exist, is
+    * deleted, is not owned by a MyNDLA user (NDLA paths are favorited in folders), or if it is already saved.
+    * @return
+    *   true if a new save was created
+    */
+  def saveExistingLearningPath(learningPathId: Long, feideId: String, created: NDLADate)(implicit
+      session: DBSession = dbUtility.autoSession
+  ): Try[Boolean] = {
+    tsql"""
+      insert into saved_learningpaths (learningpath_id, feide_id, created)
+      select lp.id, $feideId, $created
+      from ${dbLearningPath.table} lp
+      where lp.id = $learningPathId
+        and lp.document->>'status' <> ${LearningPathStatus.DELETED.toString}
+        and lp.document@>'{"isMyNDLAOwner": true}'
+      on conflict do nothing
+    """.update().map(_ > 0)
+  }
+
+  def unsaveLearningPath(learningPathId: Long, feideId: String)(implicit
+      session: DBSession = dbUtility.autoSession
+  ): Try[Unit] = {
+    tsql"delete from saved_learningpaths where learningpath_id = $learningPathId and feide_id = $feideId"
+      .update()
+      .map(_ => ())
+  }
+
+  // Deleted paths are left out, as are paths made private by someone else after being saved.
+  private def savedAndVisibleTo(feideId: String): SQLSyntax = {
+    val deleted = LearningPathStatus.DELETED.toString
+    val priv    = LearningPathStatus.PRIVATE.toString
+    sqls"""
+      sl.feide_id = $feideId
+      and lp.document->>'status' <> $deleted
+      and (lp.document->>'status' <> $priv or lp.document->>'owner' = $feideId)
+    """
+  }
+
+  def getSavedByUser(feideId: String, pageSize: Int, page: Int)(implicit
+      session: DBSession = dbUtility.readOnlySession
+  ): Try[List[LearningPath]] = {
+    val lp     = dbLearningPath.syntax("lp")
+    val offset = (page.toLong - 1) * pageSize
+    tsql"""
+      select ${lp.result.*}
+      from ${dbLearningPath.as(lp)}
+      join saved_learningpaths sl on sl.learningpath_id = lp.id
+      where ${savedAndVisibleTo(feideId)}
+      order by sl.created desc, lp.id desc
+      limit $pageSize offset $offset
+    """.decode(activeStepsOnly(lp.resultName)).runList()
+  }
+
+  def countSavedByUser(feideId: String)(implicit session: DBSession = dbUtility.readOnlySession): Try[Long] = {
+    val lp = dbLearningPath.syntax("lp")
+    tsql"""
+      select count(*) as count
+      from ${dbLearningPath.as(lp)}
+      join saved_learningpaths sl on sl.learningpath_id = lp.id
+      where ${savedAndVisibleTo(feideId)}
+    """.decode(_.required[Long]("count")).runSingle().map(_.getOrElse(0L))
+  }
+
+  def savedLearningPathIds(learningPathIds: Seq[Long], feideId: String)(implicit
+      session: DBSession = dbUtility.readOnlySession
+  ): Try[Set[Long]] = {
+    if (learningPathIds.isEmpty) Success(Set.empty)
+    else {
+      tsql"""
+        select learningpath_id from saved_learningpaths
+        where feide_id = $feideId and learningpath_id in ($learningPathIds)
+      """.decode(_.required[Long]("learningpath_id")).runList().map(_.toSet)
+    }
   }
 
   def generateStepId()(implicit session: DBSession): Try[Long] = {

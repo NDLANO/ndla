@@ -24,12 +24,13 @@ import no.ndla.learningpathapi.{TestData, UnitSuite, UnitTestEnvironment}
 import no.ndla.mapping.License
 import no.ndla.network.tapir.{Cachable, Vary}
 import no.ndla.network.tapir.auth.TokenUser
+import no.ndla.tapirtesting.FeideAuthTestData
 import no.ndla.testbase.NullSafeMockito.{any, eqTo, when}
 import scalikejdbc.DBSession
 
 import scala.util.{Failure, Success}
 import no.ndla.common.model.domain.Priority
-import no.ndla.learningpathapi.model.api.LearningPathStatusDTO
+import no.ndla.learningpathapi.model.api.{LearningPathStatusDTO, SavedLearningPathIdsDTO}
 import no.ndla.learningpathapi.model.domain.MyLearningPathsSort
 
 class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
@@ -494,4 +495,14 @@ class ReadServiceTest extends UnitSuite with UnitTestEnvironment {
     ex should be(AccessDeniedException("You do not have access to the requested resource."))
   }
 
+  test("That savedIds returns only the requested learningpaths the user has saved") {
+    val feide = FeideAuthTestData.FrankForeleser
+    when(
+      learningPathRepository.savedLearningPathIds(eqTo(Seq(PUBLISHED_ID, PRIVATE_ID)), eqTo(feide.user.feideId))(using
+        any
+      )
+    ).thenReturn(Success(Set(PUBLISHED_ID)))
+
+    service.savedIds(Seq(PUBLISHED_ID, PRIVATE_ID), feide).get should be(SavedLearningPathIdsDTO(Seq(PUBLISHED_ID)))
+  }
 }
