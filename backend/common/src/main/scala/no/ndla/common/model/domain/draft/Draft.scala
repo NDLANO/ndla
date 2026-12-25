@@ -49,6 +49,7 @@ case class Draft(
     revisionMeta: Seq[RevisionMeta],
     responsible: Option[Responsible],
     slug: Option[String],
+    pageTemplate: Option[PageTemplate],
     comments: Seq[Comment],
     priority: Priority,
     started: Boolean,
