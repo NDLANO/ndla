@@ -184,6 +184,8 @@ def pull_docker_image(image_name: str, tag: str) -> None:
     pulled_image = cli.images.pull(pull_target, auth_config=auth_config)
 
     pulled_image.tag(repo_url)
+    # The docker compose files reference the images without the registry
+    pulled_image.tag(f"ndla/{image_name}:{tag}")
 
     if pulled_image:
         milestone_message(f"Docker image '{pull_target}' pulled successfully...")

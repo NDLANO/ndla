@@ -22,6 +22,10 @@ module "deployment_article_api" {
     "article-api-database",
     "article-api-secrets",
   ]
+
+  standalone_cronjobs = {
+    index = local.index_cronjob
+  }
 }
 
 resource "kubernetes_service_v1" "article_api" {
