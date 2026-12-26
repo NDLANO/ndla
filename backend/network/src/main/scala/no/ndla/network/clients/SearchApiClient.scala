@@ -84,7 +84,7 @@ class SearchApiClient(SearchApiBaseUrl: String)(using ndlaClient: NdlaClient) ex
       SearchEndpointPublished,
       user,
       "embed-resource" -> "content-link,related-content",
-      "embed-id"       -> s"$articleId",
+      "embed-id"       -> s"article:$articleId",
     ) match {
       case Success(value) => value
           .results

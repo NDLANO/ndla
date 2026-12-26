@@ -79,7 +79,8 @@ object SearchConverter {
   }
 
   private def addTypeDiscriminator(embed: Element, value: String): List[String] = {
-    val contentType = embed.attr(TagAttribute.DataContentType.toString)
+    // NOTE: `data-content-type` is optional, links without it point to articles
+    val contentType = embed.attr(TagAttribute.DataContentType.toString).toOption.filter(_.nonEmpty).getOrElse("article")
     getEmbedResource(embed) match {
       case Some(EmbedType.ContentLink)    => List(value, s"$contentType:$value")
       case Some(EmbedType.RelatedContent) => List(value, s"article:$value")
