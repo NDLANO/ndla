@@ -318,14 +318,31 @@ class ConverterService(using clock: Clock, props: Props) extends StrictLogging {
   ): ImageMetaInformation = {
     val now     = clock.now()
     val newNote = domain.EditorNote(now, user.id, s"Deleted language '$languageToRemove'.")
-    domainMetaInformation.copy(
+
+    val (removedFiles, keptFiles) = domainMetaInformation.images.partition(_.language == languageToRemove)
+    if (removedFiles.size > 1) {
+      logger.warn(
+        s"Removing ${removedFiles.size} image files with language '$languageToRemove' from image ${domainMetaInformation.id.getOrElse("")}"
+      )
+    }
+
+    val withoutLang = domainMetaInformation.copy(
       titles = domainMetaInformation.titles.filterNot(_.language == languageToRemove),
       alttexts = domainMetaInformation.alttexts.filterNot(_.language == languageToRemove),
       tags = domainMetaInformation.tags.filterNot(_.language == languageToRemove),
       captions = domainMetaInformation.captions.filterNot(_.language == languageToRemove),
       editorNotes = domainMetaInformation.editorNotes :+ newNote,
-      images = domainMetaInformation.images.filterNot(_.language == languageToRemove),
+      images = keptFiles,
     )
+
+    if (keptFiles.nonEmpty) withoutLang
+    else {
+      val movedFile = for {
+        lastFile <- removedFiles.headOption
+        language <- getSupportedLanguages(withoutLang).headOption
+      } yield lastFile.copy(language = language)
+      withoutLang.copy(images = movedFile.toSeq)
+    }
   }
 
   def getSupportedLanguages(domainImageMetaInformation: ImageMetaInformation): Seq[String] = {

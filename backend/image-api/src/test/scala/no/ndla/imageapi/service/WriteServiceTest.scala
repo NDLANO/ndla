@@ -147,7 +147,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
   test("storeNewImage should return Failure if upload failes") {
     when(validationService.validateImageFile(any)).thenReturn(None)
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Failure(new RuntimeException))
-    when(validationService.validate(any, any)).thenAnswer(i => {
+    when(validationService.validateMetadata(any, any)).thenAnswer(i => {
       Success(i.nn.getArgument[ImageMetaInformation](0))
     })
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
@@ -158,7 +158,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
   test("storeNewImage should return Failure if validation fails") {
     reset(imageRepository, imageIndexService, imageStorage)
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], eqTo(None))).thenReturn(
+    when(validationService.validateMetadata(any[ImageMetaInformation], eqTo(None))).thenReturn(
       Failure(new ValidationException(errors = Seq()))
     )
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Success(newFileName))
@@ -173,7 +173,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
 
   test("storeNewImage should return Failure if failed to insert into database") {
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], eqTo(None))).thenReturn(Success(domainImageMeta))
+    when(validationService.validateMetadata(any[ImageMetaInformation], eqTo(None))).thenReturn(Success(domainImageMeta))
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Success(newFileName))
     when(imageRepository.insert(any[ImageMetaInformation])(using any[DBSession])).thenReturn(
       Failure(new RuntimeException)
@@ -190,7 +190,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
 
   test("storeNewImage should return Failure if failed to index image metadata") {
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], eqTo(None))).thenReturn(Success(domainImageMeta))
+    when(validationService.validateMetadata(any[ImageMetaInformation], eqTo(None))).thenReturn(Success(domainImageMeta))
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Success(newFileName))
     when(imageIndexService.indexDocument(any[ImageMetaInformation])).thenReturn(Failure(new RuntimeException))
     when(imageStorage.deleteObject(any)).thenReturn(Success(()))
@@ -207,7 +207,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
   test("storeNewImage should return Failure if failed to index tag metadata") {
     val afterInsert = domainImageMeta.copy(id = Some(1))
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], eqTo(None))).thenReturn(Success(domainImageMeta))
+    when(validationService.validateMetadata(any[ImageMetaInformation], eqTo(None))).thenReturn(Success(domainImageMeta))
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Success(newFileName))
     when(imageIndexService.indexDocument(any[ImageMetaInformation])).thenReturn(Success(afterInsert))
     when(tagIndexService.indexDocument(any[ImageMetaInformation])).thenReturn(Failure(new RuntimeException))
@@ -224,7 +224,7 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
 
   test("storeNewImage should return Success if creation of new image file succeeded") {
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], eqTo(None))).thenAnswer(i =>
+    when(validationService.validateMetadata(any[ImageMetaInformation], eqTo(None))).thenAnswer(i =>
       Success(i.nn.getArgument(0))
     )
     when(imageStorage.uploadFromStream(any, any, any, any)).thenReturn(Success(newFileName))
@@ -268,6 +268,9 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
     when(imageRepository.withId(imageId)).thenReturn(Success(Some(existing)))
     when(validationService.validateImageFile(any)).thenReturn(None)
+    when(validationService.validateMetadata(any[ImageMetaInformation], any[Option[ImageMetaInformation]])).thenAnswer(
+      i => Success(i.nn.getArgument[ImageMetaInformation](0))
+    )
     when(validationService.validate(any[ImageMetaInformation], any[Option[ImageMetaInformation]])).thenAnswer(i =>
       Success(i.nn.getArgument[ImageMetaInformation](0))
     )
@@ -840,6 +843,101 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     verify(imageRepository, times(1)).update(any, any)(using any)
   }
 
+  test("Deleting the language of the only image file should keep the file for a remaining language") {
+    reset(validationService)
+    reset(imageRepository)
+    reset(imageStorage)
+    val imageId  = 100L
+    val coolDate = NDLADate.now()
+
+    val imageFile = domain.ImageFileData(
+      fileName = "only-file.jpg",
+      size = 100,
+      contentType = ImageContentType.Jpeg,
+      dimensions = None,
+      variants = Seq.empty,
+      language = "nb",
+      originalDate = None,
+    )
+
+    val dbImage = TestData
+      .bjorn
+      .copy(
+        titles = Seq(domain.ImageTitle("hei nb", "nb"), domain.ImageTitle("hei nn", "nn")),
+        images = Seq(imageFile),
+        updated = coolDate,
+        updatedBy = "ndla124",
+      )
+
+    when(validationService.validate(any, any)).thenAnswer(i => {
+      Success(i.nn.getArgument[domain.ImageMetaInformation](0))
+    })
+    when(imageRepository.withId(imageId)).thenReturn(Success(Some(dbImage)))
+    when(imageRepository.update(any, any)(using any)).thenAnswer(i => {
+      Success(i.nn.getArgument[domain.ImageMetaInformation](0))
+    })
+    when(imageIndexService.indexDocument(any)).thenAnswer(i => {
+      Success(i.nn.getArgument[domain.ImageMetaInformation](0))
+    })
+    when(tagIndexService.indexDocument(any)).thenAnswer(i => {
+      Success(i.nn.getArgument[domain.ImageMetaInformation](0))
+    })
+    when(clock.now()).thenReturn(coolDate)
+
+    val expectedResult = dbImage.copy(
+      titles = Seq(domain.ImageTitle("hei nn", "nn")),
+      alttexts = Seq.empty,
+      tags = Seq.empty,
+      captions = Seq.empty,
+      images = Seq(imageFile.copy(language = "nn")),
+      editorNotes = Seq(domain.EditorNote(coolDate, "ndla124", "Deleted language 'nb'.")),
+    )
+
+    val result = writeService.deleteImageLanguageVersion(imageId, "nb", userWithWriteScope)
+    result should be(Success(Some(expectedResult)))
+
+    verify(imageStorage, times(0)).deleteObject(any)
+    verify(imageStorage, times(0)).deleteObjects(any)
+    verify(imageRepository, times(1)).update(eqTo(expectedResult), eqTo(imageId))(using any)
+  }
+
+  test("Deleting language version should not delete file if the image could not be updated") {
+    reset(validationService)
+    reset(imageRepository)
+    reset(imageStorage)
+    val imageId = 100L
+
+    val image = domain.ImageFileData(
+      fileName = "apekatt.jpg",
+      size = 100,
+      contentType = ImageContentType.Jpeg,
+      dimensions = None,
+      variants = Seq.empty,
+      language = "nb",
+      originalDate = None,
+    )
+
+    val dbImage = TestData
+      .bjorn
+      .copy(
+        titles = Seq(domain.ImageTitle("hei nb", "nb"), domain.ImageTitle("hei nn", "nn")),
+        images = Seq(
+          image.copy(fileName = "hello-nb.jpg", language = "nb"),
+          image.copy(fileName = "hello-nn.jpg", language = "nn"),
+        ),
+      )
+
+    when(validationService.validate(any, any)).thenReturn(Failure(new ValidationException(errors = Seq())))
+    when(imageRepository.withId(imageId)).thenReturn(Success(Some(dbImage)))
+    when(clock.now()).thenReturn(NDLADate.now())
+
+    writeService.deleteImageLanguageVersion(imageId, "nn", userWithWriteScope).isFailure should be(true)
+
+    verify(imageRepository, times(0)).update(any, any)(using any)
+    verify(imageStorage, times(0)).deleteObject(any)
+    verify(imageStorage, times(0)).deleteObjects(any)
+  }
+
   test("That mergeDeletableLanguageFields works as expected") {
     val existing = Seq(domain.ImageTitle("Hei", "nb"), domain.ImageTitle("Hå", "nn"), domain.ImageTitle("Ho", "en"))
 
@@ -881,7 +979,9 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
     when(fileMock1.createStream()).thenAnswer(_ => TestData.ndlaLogoImageStream.stream)
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], any)).thenAnswer(i => Success(i.nn.getArgument(0)))
+    when(validationService.validateMetadata(any[ImageMetaInformation], any)).thenAnswer(i =>
+      Success(i.nn.getArgument(0))
+    )
     when(imageStorage.objectExists(any[String])).thenReturn(false)
     when(imageStorage.uploadFromStream(any, any, any, any)).thenAnswer(i => Success(i.nn.getArgument(0)))
     when(imageRepository.insert(any[ImageMetaInformation])(using any[DBSession])).thenAnswer(i =>
@@ -983,7 +1083,9 @@ class WriteServiceTest extends UnitSuite with TestEnvironment {
     when(fileMock1.contentType).thenReturn(Some(ImageContentType.Jpeg.toString))
     when(fileMock1.createStream()).thenAnswer(_ => TestData.ndlaLogoImageStream.stream)
     when(validationService.validateImageFile(any)).thenReturn(None)
-    when(validationService.validate(any[ImageMetaInformation], any)).thenAnswer(i => Success(i.nn.getArgument(0)))
+    when(validationService.validateMetadata(any[ImageMetaInformation], any)).thenAnswer(i =>
+      Success(i.nn.getArgument(0))
+    )
     when(imageStorage.objectExists(any[String])).thenReturn(false)
     when(imageStorage.uploadFromStream(any, any, any, any)).thenAnswer(i => Success(i.nn.getArgument(0)))
     when(imageStorage.deleteObject(any)).thenReturn(Success(()))
