@@ -119,6 +119,13 @@ ndla deploy k3d-ndlalocal monolith          # builds ndla/monolith:SNAPSHOT, imp
 The monolith pod waits in `ImagePullBackOff` until the image is imported. Run `ndla deploy k3d-ndlalocal monolith` again
 to deploy your changes. `ndla k3d apply` without the variable switches back to a pod per api.
 
+Indexing works as with a pod per api, and `monolith` indexes every api:
+
+```sh
+ndla index build k3d article-api
+ndla index build k3d monolith
+```
+
 ## Helper command summary
 
 | Command                          | Location                                                     | Purpose                                                                                                          |

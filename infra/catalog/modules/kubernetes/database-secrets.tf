@@ -1,7 +1,9 @@
 locals {
   database_keys = [for k, v in local.environment.postgres_configs : k if v != null]
+  # An api holds a connection per index it builds, up to three at a time, and needs one more to look up a table's columns
+  # the first time it's used.
   db_max_connections_obj = var.env_name == "local" ? {
-    META_MAX_CONNECTIONS : "2"
+    META_MAX_CONNECTIONS : "4"
   } : {}
 }
 resource "kubernetes_secret" "database-secrets" {
