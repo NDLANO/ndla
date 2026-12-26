@@ -26,6 +26,7 @@ case class NewImageMetaInformationV2DTO(
     @description("ISO 639-1 code that represents the language used in the caption") language: String,
     @description("Describes if the model has released use of the image, defaults to 'no'") modelReleased: Option[ModelReleasedStatus],
     @description("Describes whether the image is AI generated") aiGenerated: Option[AiGenerated],
+    @description("Notes for the uploaded `originalFiles` file parts, in the same order. Leave out if no notes") originalFiles: Option[Seq[NewOriginalImageFileDTO]],
 )
 
 object NewImageMetaInformationV2DTO{

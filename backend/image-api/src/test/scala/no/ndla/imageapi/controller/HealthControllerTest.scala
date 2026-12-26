@@ -70,6 +70,7 @@ class HealthControllerTest extends UnitSuite with TestEnvironment with TapirCont
     Seq.empty,
     false,
     Some(AiGenerated.No),
+    Seq.empty,
   )
 
   test("that /health/readiness returns 200 on success") {

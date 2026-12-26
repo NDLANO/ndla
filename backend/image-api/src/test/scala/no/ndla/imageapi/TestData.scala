@@ -60,6 +60,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val apiElg: ImageMetaInformationV2DTO = api.ImageMetaInformationV2DTO(
@@ -161,6 +162,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = None,
+    originalFiles = Seq.empty,
   )
 
   val jerv: ImageMetaInformation = new ImageMetaInformation(
@@ -198,6 +200,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val mink = new ImageMetaInformation(
@@ -235,6 +238,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = None,
+    originalFiles = Seq.empty,
   )
 
   val rein = new ImageMetaInformation(
@@ -272,6 +276,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val nonexisting: ImageMetaInformation = new ImageMetaInformation(
@@ -309,6 +314,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val nonexistingWithoutThumb = new ImageMetaInformation(
@@ -346,6 +352,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = None,
+    originalFiles = Seq.empty,
   )
 
   val testdata: List[ImageMetaInformation] = List(elg, bjorn, jerv, mink, rein)
@@ -432,6 +439,7 @@ class TestData(using imageConverter: ImageConverter) {
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
   def clownfishS3Object: NdlaS3Object = mockS3ObjectFromDisk("clownfish.jpg", ImageContentType.Jpeg)
 

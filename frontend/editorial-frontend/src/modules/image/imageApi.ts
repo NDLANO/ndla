@@ -17,23 +17,41 @@ import type {
   NewImageMetaInformationV2DTO,
   BulkUploadStartedDTO,
   ImageEditorsDTO,
+  NewOriginalImageFileDTO,
+  UpdateOriginalImageFileDTO,
 } from "@ndla/types-backend/image-api";
 import { createAuthClient, fetchAuthorized, apiResourceUrl } from "../../util/apiHelpers";
 import { createFormData } from "../../util/formDataHelper";
 
 const client = createAuthClient<paths>();
 
+export interface NewOriginalImageFile {
+  file: Blob;
+  note?: string;
+}
+
+export interface OriginalImageFilesUpdate {
+  /** The existing original files to keep. Leave out to keep all of them unchanged. */
+  keep?: UpdateOriginalImageFileDTO[];
+  added: NewOriginalImageFile[];
+}
+
+const toNewOriginalFileDTOs = (files: NewOriginalImageFile[]): NewOriginalImageFileDTO[] | undefined =>
+  files.length ? files.map((file) => ({ note: file.note })) : undefined;
+
 export const postImage = async (
   metadata: NewImageMetaInformationV2DTO,
   file: Blob,
+  originalFiles: NewOriginalImageFile[] = [],
 ): Promise<ImageMetaInformationV3DTO> => {
   const res = await client.POST("/image-api/v3/images", {
     body: {
-      metadata,
+      metadata: { ...metadata, originalFiles: toNewOriginalFileDTOs(originalFiles) },
       file,
+      originalFiles: originalFiles.map((originalFile) => originalFile.file),
     },
     bodySerializer(body) {
-      return createFormData(body.file, body.metadata);
+      return createFormData(body.file, body.metadata, body.originalFiles);
     },
   });
 
@@ -58,6 +76,7 @@ export const updateImage = async (
   id: number,
   metadata: UpdateImageMetaInformationDTO,
   file?: Blob | string,
+  originalFiles?: OriginalImageFilesUpdate,
 ): Promise<ImageMetaInformationV3DTO> =>
   client
     .PATCH("/image-api/v3/images/{image_id}", {
@@ -67,12 +86,33 @@ export const updateImage = async (
         },
       },
       body: {
-        metadata,
+        metadata: {
+          ...metadata,
+          originalFiles: originalFiles?.keep,
+          newOriginalFiles: toNewOriginalFileDTOs(originalFiles?.added ?? []),
+        },
         file: file instanceof Blob ? file : undefined,
+        originalFiles: originalFiles?.added.map((originalFile) => originalFile.file) ?? [],
       },
       bodySerializer(body) {
-        return createFormData(body.file, body.metadata);
+        return createFormData(body.file, body.metadata, body.originalFiles);
       },
+    })
+    .then((r) => resolveJsonOATS(r));
+
+export const fetchOriginalImageFile = async (imageId: number, fileId: string, width?: number): Promise<Blob> =>
+  client
+    .GET("/image-api/v3/images/{image_id}/originals/{file_id}", {
+      params: {
+        path: {
+          image_id: imageId,
+          file_id: fileId,
+        },
+        query: {
+          width,
+        },
+      },
+      parseAs: "blob",
     })
     .then((r) => resolveJsonOATS(r));
 

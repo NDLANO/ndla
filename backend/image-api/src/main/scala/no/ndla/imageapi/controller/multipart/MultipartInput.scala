@@ -20,3 +20,15 @@ case class BatchMetaDataAndFileForm(metadatas: List[Part[NewImageMetaInformation
 case class CopyMetaDataAndFileForm(file: Part[File])
 
 case class UpdateMetaDataAndFileForm(metadata: Part[UpdateImageMetaInformationDTO], file: Option[Part[File]])
+
+case class MetaDataAndFileWithOriginalsForm(
+    metadata: Part[NewImageMetaInformationV2DTO],
+    file: Part[File],
+    originalFiles: List[Part[File]],
+)
+
+case class UpdateMetaDataAndFileWithOriginalsForm(
+    metadata: Part[UpdateImageMetaInformationDTO],
+    file: Option[Part[File]],
+    originalFiles: List[Part[File]],
+)

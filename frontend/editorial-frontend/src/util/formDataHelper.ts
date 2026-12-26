@@ -16,6 +16,7 @@ export const createFormData = (
     | UpdateImageMetaInformationDTO
     | NewAudioMetaInformationDTO
     | UpdatedAudioMetaInformationDTO,
+  originalFiles: Blob[] = [],
 ): FormData => {
   const form = new FormData();
   if (metadata) {
@@ -26,5 +27,6 @@ export const createFormData = (
   if (file && typeof file !== "string") {
     form.append("file", file);
   }
+  originalFiles.forEach((originalFile) => form.append("originalFiles", originalFile));
   return form;
 };

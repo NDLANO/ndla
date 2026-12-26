@@ -891,6 +891,7 @@ const translations = {
     metadataSection: "Metadata",
     contentSection: "Innhold",
     workflowSection: "Versjonslogg og merknader",
+    originalFilesSection: "Originalfiler",
     taxonomySection: "Taksonomi",
     copyrightSection: "Lisens og bruker",
     articleSection: "Artikler",
@@ -1545,6 +1546,18 @@ const translations = {
         genericError: "Opplastning av bildefil feilet",
         tooLargeError: "Bildefil er for stor",
         fileTypeInvalidError: "Filtypen er ikke støttet",
+      },
+      originalFiles: {
+        description:
+          "Originalfiler er versjoner av bildet uten innbrent tekst, KI-merking eller lignende. De vises bare her, aldri på nettsidene.",
+        uploadDescription: "Dra og slipp eller trykk for å laste opp originalfiler",
+        uploadButton: "Legg til originalfiler",
+        note: "Merknad",
+        notePlaceholder: "For eksempel: uten tekst",
+        uploadedBy: "Lastet opp av {{name}} {{date}}",
+        notSaved: "Lastes opp når bildet lagres",
+        download: "Last ned",
+        remove: "Fjern",
       },
       byline: {
         show: "Vis byline",

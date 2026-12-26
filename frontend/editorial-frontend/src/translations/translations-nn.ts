@@ -893,6 +893,7 @@ const translations = {
     metadataSection: "Metadata",
     contentSection: "Innhald",
     workflowSection: "Versjonslogg og merknader",
+    originalFilesSection: "Originalfiler",
     taxonomySection: "Taksonomi",
     copyrightSection: "Lisens og bruker",
     podcastSection: "Podkastinformasjon",
@@ -1546,6 +1547,18 @@ const translations = {
         genericError: "Opplasting av biletfil feila",
         tooLargeError: "Biletfil  er for stor",
         fileTypeInvalidError: "Filtypen er ikkje støtta",
+      },
+      originalFiles: {
+        description:
+          "Originalfiler er versjonar av biletet utan innbrend tekst, KI-merking eller liknande. Dei blir berre viste her, aldri på nettsidene.",
+        uploadDescription: "Dra og slepp eller trykk for å laste opp originalfiler",
+        uploadButton: "Legg til originalfiler",
+        note: "Merknad",
+        notePlaceholder: "Til dømes: utan tekst",
+        uploadedBy: "Lasta opp av {{name}} {{date}}",
+        notSaved: "Blir lasta opp når biletet blir lagra",
+        download: "Last ned",
+        remove: "Fjern",
       },
       byline: {
         show: "Vis byline",

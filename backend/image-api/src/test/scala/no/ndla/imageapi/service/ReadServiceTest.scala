@@ -115,6 +115,7 @@ class ReadServiceTest extends UnitSuite with TestEnvironment {
       editorNotes = Seq.empty,
       inactive = false,
       aiGenerated = Some(AiGenerated.No),
+      originalFiles = Seq.empty,
     )
 
     when(imageRepository.withId(1)).thenReturn(Success(Some(imageElg)))

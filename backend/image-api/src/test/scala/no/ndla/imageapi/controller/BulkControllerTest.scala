@@ -62,6 +62,7 @@ class BulkControllerTest extends UnitSuite with TestEnvironment with TapirContro
     language = "nb",
     modelReleased = None,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = None,
   )
 
   private val sampleNewImageMeta: String = CirceUtil.toJsonString(sampleNewImageMetaDTO)

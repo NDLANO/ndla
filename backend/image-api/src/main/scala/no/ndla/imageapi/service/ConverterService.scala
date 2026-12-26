@@ -30,6 +30,7 @@ import no.ndla.imageapi.model.api.ImageVariantDTO
 import no.ndla.common.auth.Permission.IMAGE_API_WRITE
 import no.ndla.network.tapir.auth.TokenUser
 
+import java.util.UUID
 import scala.util.{Failure, Success, Try}
 
 class ConverterService(using clock: Clock, props: Props) extends StrictLogging {
@@ -102,7 +103,10 @@ class ConverterService(using clock: Clock, props: Props) extends StrictLogging {
       .getOrElse(api.ImageCaptionDTO("", props.DefaultLanguage))
 
     getImageFromMeta(imageMeta, language).flatMap(image => {
-      val editorNotes        = Option.when(user.hasPermission(IMAGE_API_WRITE))(asApiEditorNotes(imageMeta.editorNotes))
+      val editorNotes   = Option.when(user.hasPermission(IMAGE_API_WRITE))(asApiEditorNotes(imageMeta.editorNotes))
+      val originalFiles = Option.when(user.hasPermission(IMAGE_API_WRITE))(
+        imageMeta.originalFiles.map(asApiOriginalImageFile(imageMeta.id.get, _))
+      )
       val apiImageFile       = asApiImageFile(image)
       val supportedLanguages = getSupportedLanguages(imageMeta)
 
@@ -123,10 +127,27 @@ class ConverterService(using clock: Clock, props: Props) extends StrictLogging {
           image = apiImageFile,
           inactive = imageMeta.inactive,
           aiGenerated = imageMeta.aiGenerated,
+          originalFiles = originalFiles,
         )
       )
     })
   }
+
+  def originalImageFileUrl(imageId: Long, fileId: UUID): String =
+    s"${props.ImageApiV3UrlBase}$imageId/originals/$fileId"
+
+  private def asApiOriginalImageFile(imageId: Long, file: domain.OriginalImageFile): api.OriginalImageFileDTO = api
+    .OriginalImageFileDTO(
+      id = file.id,
+      fileName = file.fileName,
+      size = file.size,
+      contentType = file.contentType,
+      dimensions = file.dimensions.map(asApiImageDimensions),
+      note = file.note,
+      uploadedBy = file.uploadedBy,
+      uploaded = file.uploaded,
+      url = originalImageFileUrl(imageId, file.id),
+    )
 
   private def asApiImageFile(image: ImageFileData): api.ImageFileDTO = {
     val apiUrl     = asApiUrl(image.fileName, props.RawImageUrlBase.some)
@@ -277,6 +298,7 @@ class ConverterService(using clock: Clock, props: Props) extends StrictLogging {
       editorNotes = Seq(domain.EditorNote(now, user.id, "Image created.")),
       inactive = false,
       aiGenerated = imageMeta.aiGenerated,
+      originalFiles = Seq.empty,
     )
   }
 

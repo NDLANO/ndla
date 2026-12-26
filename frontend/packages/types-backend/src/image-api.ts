@@ -155,7 +155,7 @@ export type paths = {
         put?: never;
         /**
          * Upload a new image with meta information.
-         * @description Upload a new image file with meta data.
+         * @description Upload a new image file with meta data. Original versions of the image can be uploaded as `originalFiles` parts.
          */
         post: operations["postImage-apiV3Images"];
         delete?: never;
@@ -247,7 +247,7 @@ export type paths = {
         head?: never;
         /**
          * Update an existing image with meta information.
-         * @description Updates an existing image with meta data.
+         * @description Updates an existing image with meta data. New original versions of the image can be uploaded as `originalFiles` parts.
          */
         patch: operations["patchImage-apiV3ImagesImage_id"];
         trace?: never;
@@ -287,6 +287,26 @@ export type paths = {
          * @description Delete language version of image metadata.
          */
         delete: operations["deleteImage-apiV3ImagesImage_idLanguageLanguage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/image-api/v3/images/{image_id}/originals/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch an original file of an image.
+         * @description Fetches an original version of the image file. Only available to editors.
+         */
+        get: operations["getImage-apiV3ImagesImage_idOriginalsFile_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -706,6 +726,8 @@ export type components = {
             inactive: boolean;
             /** @description Describes whether the image is AI generated */
             aiGenerated?: components["schemas"]["AiGenerated"];
+            /** @description Original versions of the image file, e.g. without burnt-in text. Only visible to editors */
+            originalFiles?: components["schemas"]["OriginalImageFileDTO"][];
         };
         /**
          * ImageMetaSummaryDTO
@@ -804,6 +826,13 @@ export type components = {
             /** Format: binary */
             file: Blob;
         };
+        /** MetaDataAndFileWithOriginalsForm */
+        MetaDataAndFileWithOriginalsForm: {
+            metadata: components["schemas"]["NewImageMetaInformationV2DTO"];
+            /** Format: binary */
+            file: Blob;
+            originalFiles: Blob[];
+        };
         /**
          * ModelReleasedStatus
          * @enum {string}
@@ -829,6 +858,16 @@ export type components = {
             modelReleased?: components["schemas"]["ModelReleasedStatus"];
             /** @description Describes whether the image is AI generated */
             aiGenerated?: components["schemas"]["AiGenerated"];
+            /** @description Notes for the uploaded `originalFiles` file parts, in the same order. Leave out if no notes */
+            originalFiles?: components["schemas"]["NewOriginalImageFileDTO"][];
+        };
+        /**
+         * NewOriginalImageFileDTO
+         * @description Information about a new original file. Describes the `originalFiles` file part at the same position
+         */
+        NewOriginalImageFileDTO: {
+            /** @description Editorial note about the file */
+            note?: string;
         };
         /**
          * NotFoundWithSupportedLanguages
@@ -848,6 +887,36 @@ export type components = {
              * @description Numeric http status code
              */
             statusCode: number;
+        };
+        /**
+         * OriginalImageFileDTO
+         * @description An original version of the image file, e.g. without burnt-in text or AI markings. Only visible to editors
+         */
+        OriginalImageFileDTO: {
+            /**
+             * Format: uuid
+             * @description The id of the original file
+             */
+            id: string;
+            /** @description The name of the file when it was uploaded */
+            fileName: string;
+            /**
+             * Format: int64
+             * @description The size of the file in bytes
+             */
+            size: number;
+            /** @description The mimetype of the file */
+            contentType: components["schemas"]["ImageContentType"];
+            /** @description Dimensions of the file, if they could be read */
+            dimensions?: components["schemas"]["ImageDimensionsDTO"];
+            /** @description Editorial note about the file */
+            note?: string;
+            /** @description Who uploaded the file */
+            uploadedBy: string;
+            /** @description When the file was uploaded */
+            uploaded: string;
+            /** @description The url where editors can fetch the file. Requires authorization */
+            url: string;
         };
         /**
          * SearchParamsDTO
@@ -1023,12 +1092,36 @@ export type components = {
             inactive?: boolean;
             /** @description Describes whether the image is AI generated */
             aiGenerated?: components["schemas"]["AiGenerated"];
+            /** @description The existing original files to keep, with their notes. Files left out are deleted. Leave out to keep all */
+            originalFiles?: components["schemas"]["UpdateOriginalImageFileDTO"][];
+            /** @description Notes for the uploaded `originalFiles` file parts, in the same order. Leave out if no notes */
+            newOriginalFiles?: components["schemas"]["NewOriginalImageFileDTO"][];
         };
         /** UpdateMetaDataAndFileForm */
         UpdateMetaDataAndFileForm: {
             metadata: components["schemas"]["UpdateImageMetaInformationDTO"];
             /** Format: binary */
             file?: Blob;
+        };
+        /** UpdateMetaDataAndFileWithOriginalsForm */
+        UpdateMetaDataAndFileWithOriginalsForm: {
+            metadata: components["schemas"]["UpdateImageMetaInformationDTO"];
+            /** Format: binary */
+            file?: Blob;
+            originalFiles: Blob[];
+        };
+        /**
+         * UpdateOriginalImageFileDTO
+         * @description An existing original file to keep
+         */
+        UpdateOriginalImageFileDTO: {
+            /**
+             * Format: uuid
+             * @description The id of the original file
+             */
+            id: string;
+            /** @description Editorial note about the file */
+            note?: string;
         };
         /**
          * ValidationErrorBody
@@ -1096,9 +1189,12 @@ export type ImageVariantDTO = components['schemas']['ImageVariantDTO'];
 export type ImageVariantSize = components['schemas']['ImageVariantSize'];
 export type LicenseDTO = components['schemas']['LicenseDTO'];
 export type MetaDataAndFileForm = components['schemas']['MetaDataAndFileForm'];
+export type MetaDataAndFileWithOriginalsForm = components['schemas']['MetaDataAndFileWithOriginalsForm'];
 export type ModelReleasedStatus = components['schemas']['ModelReleasedStatus'];
 export type NewImageMetaInformationV2DTO = components['schemas']['NewImageMetaInformationV2DTO'];
+export type NewOriginalImageFileDTO = components['schemas']['NewOriginalImageFileDTO'];
 export type NotFoundWithSupportedLanguages = components['schemas']['NotFoundWithSupportedLanguages'];
+export type OriginalImageFileDTO = components['schemas']['OriginalImageFileDTO'];
 export type SearchParamsDTO = components['schemas']['SearchParamsDTO'];
 export type SearchResultDTO = components['schemas']['SearchResultDTO'];
 export type SearchResultV3DTO = components['schemas']['SearchResultV3DTO'];
@@ -1106,6 +1202,8 @@ export type Sort = components['schemas']['Sort'];
 export type TagsSearchResultDTO = components['schemas']['TagsSearchResultDTO'];
 export type UpdateImageMetaInformationDTO = components['schemas']['UpdateImageMetaInformationDTO'];
 export type UpdateMetaDataAndFileForm = components['schemas']['UpdateMetaDataAndFileForm'];
+export type UpdateMetaDataAndFileWithOriginalsForm = components['schemas']['UpdateMetaDataAndFileWithOriginalsForm'];
+export type UpdateOriginalImageFileDTO = components['schemas']['UpdateOriginalImageFileDTO'];
 export type ValidationErrorBody = components['schemas']['ValidationErrorBody'];
 export type ValidationMessage = components['schemas']['ValidationMessage'];
 export type $defs = Record<string, never>;
@@ -1878,7 +1976,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["MetaDataAndFileForm"];
+                "multipart/form-data": components["schemas"]["MetaDataAndFileWithOriginalsForm"];
             };
         };
         responses: {
@@ -2270,7 +2368,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["UpdateMetaDataAndFileForm"];
+                "multipart/form-data": components["schemas"]["UpdateMetaDataAndFileWithOriginalsForm"];
             };
         };
         responses: {
@@ -2416,6 +2514,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllErrors"];
+                };
+            };
+        };
+    };
+    "getImage-apiV3ImagesImage_idOriginalsFile_id": {
+        parameters: {
+            query?: {
+                /** @description Scale the file down to this width in pixels, e.g. for previews. */
+                width?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Image_id of the image that needs to be fetched. */
+                image_id: number;
+                /** @description Id of the original file. */
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Type": string;
+                    "Content-Length": string;
+                    "Content-Disposition"?: string;
+                    "Cache-Control": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": Blob;
+                };
             };
             400: {
                 headers: {
