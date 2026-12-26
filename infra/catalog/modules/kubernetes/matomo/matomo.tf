@@ -20,7 +20,7 @@ locals {
 
   metabase_docker_image = "metabase/metabase"
   # renovate: datasource=docker depName=metabase/metabase versioning=regex:^v0\.(?<major>\d+)\.(?<minor>\d+)(?:\.(?<patch>\d+))?$
-  metabase_docker_tag = "v0.64.13"
+  metabase_docker_tag = "v0.66.3.1"
 
   metabase_details = local.environment.matomo.metabase-database-details
   metabase_database = {
