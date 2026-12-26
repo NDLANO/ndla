@@ -128,8 +128,8 @@ class MultiSearchService(using
                 termQuery("contextids", q.underlying),
                 idsQuery(q.underlying),
               ) ++
-              buildNestedEmbedField(List(q.underlying), None, settings.language, settings.fallback) ++
-              buildNestedEmbedField(List.empty, Some(q.underlying), settings.language, settings.fallback)
+              buildNestedEmbedField(List(q.underlying), List.empty, settings.language, settings.fallback) ++
+              buildNestedEmbedField(List.empty, List(q.underlying), settings.language, settings.fallback)
           )
         )
         .should(typeNameQuery(q))
@@ -189,6 +189,7 @@ class MultiSearchService(using
   }
 
   def executeSearch(settings: SearchSettings, filteredSearch: BoolQuery): Try[SearchResult] = permitTry {
+    validateEmbedIds(settings.embedIds).?
     val searchLanguage = settings.language match {
       case lang if Iso639.get(lang).isSuccess && !settings.fallback => lang
       case _                                                        => AllLanguages
@@ -304,7 +305,7 @@ class MultiSearchService(using
       } else None
 
     val embedResourceAndIdFilter =
-      buildNestedEmbedField(settings.embedResource, settings.embedId, settings.language, settings.fallback)
+      buildNestedEmbedFilter(settings.embedResource, settings.embedIds, settings.language, settings.fallback)
 
     val articleTypeFilter =
       Some(boolQuery().should(settings.articleTypes.map(articleType => termQuery("articleType", articleType))))

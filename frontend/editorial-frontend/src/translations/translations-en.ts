@@ -1690,8 +1690,7 @@ const translations = {
         gloss: "gloss",
         article: "article",
       },
-      sectionTitleArticle: "Articles containing the {{resource}}",
-      sectionTitleConcept: "Concepts containing the {{resource}}",
+      sectionTitle: "Resources containing the {{resource}}",
       title: "Uses of the {{resource}}",
       info: {
         image: "Uses of the image in articles and/or concepts",
@@ -1700,10 +1699,8 @@ const translations = {
         gloss: "Uses of the gloss in articles",
         article: "Uses of the article in other articles",
       },
-      articles_one: "1 article",
-      articles_other: "{{count}} articles",
-      concepts_one: "1 concept/gloss",
-      concepts_other: "{{count}} concepts/glosses",
+      resources_one: "{{count}} resource",
+      resources_other: "{{count}} resources",
     },
     relatedConcepts: {
       placeholder: "Search for title",

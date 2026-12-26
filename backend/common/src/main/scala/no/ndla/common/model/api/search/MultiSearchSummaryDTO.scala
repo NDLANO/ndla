@@ -142,6 +142,10 @@ case class MultiSearchSummaryDTO(
     resultType: SearchType,
     @description("List of codes the resource is tagged with")
     grepCodes: Seq[String],
+    @description(
+      "The requested embed ids (embedIds/embedId) that the resource contains. Only set when searching by embed ids."
+    )
+    matchedEmbedIds: Option[List[String]],
 ) extends MultiSummaryBaseDTO
 
 object MultiSearchSummaryDTO extends SchemaImplicits {

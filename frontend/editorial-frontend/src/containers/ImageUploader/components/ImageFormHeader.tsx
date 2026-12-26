@@ -8,7 +8,6 @@
 
 import { tDynamic } from "@ndla/locales";
 import { Badge } from "@ndla/primitives";
-import type { ConceptSummaryDTO } from "@ndla/types-backend/concept-api";
 import type { ImageMetaInformationV3DTO } from "@ndla/types-backend/image-api";
 import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
 import { useState } from "react";
@@ -35,9 +34,8 @@ export const ImageFormHeader = ({ image, language }: Props) => {
   const isNewLanguage = !!image?.id && !image.supportedLanguages.includes(language);
   const parsedId = image?.id ? parseInt(image.id) : undefined;
 
-  const [articles, setArticles] = useState<MultiSearchSummaryDTO[]>([]);
-  const [concepts, setConcepts] = useState<ConceptSummaryDTO[]>([]);
-  const hasConnections = !!articles.length || !!concepts.length;
+  const [usages, setUsages] = useState<MultiSearchSummaryDTO[]>([]);
+  const hasConnections = !!usages.length;
 
   return (
     <header>
@@ -50,14 +48,7 @@ export const ImageFormHeader = ({ image, language }: Props) => {
         {!isNewLanguage && (
           <FormHeaderStatusWrapper>
             <HeaderFavoriteStatus id={parsedId} type="image" />
-            <EmbedConnection
-              id={parsedId}
-              type="image"
-              articles={articles}
-              setArticles={setArticles}
-              concepts={concepts}
-              setConcepts={setConcepts}
-            />
+            <EmbedConnection id={parsedId} type="image" usages={usages} setUsages={setUsages} />
           </FormHeaderStatusWrapper>
         )}
       </FormHeaderSegment>
