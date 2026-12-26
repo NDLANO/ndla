@@ -104,6 +104,28 @@ open https://local.ndla.no
 
 If `tofu apply` fails while building or importing images, confirm that `$NDLA_HOME` points to the folder that contains the component repositories and that your AWS credentials can pull from `950645517739.dkr.ecr.eu-central-1.amazonaws.com`.
 
+## Run the apis as one monolith
+
+The backend apis can run as one pod, `monolith`, instead of one pod each (see
+[`backend/README.md`](../../../backend/README.md#monolith-mode)). The apis' Services then point at the monolith
+pod's ports, so the gateway, the frontends and the node ports keep working unchanged. The monolith isn't released to
+ECR, so you build its image yourself:
+
+```sh
+ndla k3d apply -- -var enable_monolith=true # replaces the api deployments with the monolith
+ndla deploy k3d-ndlalocal monolith          # builds ndla/monolith:SNAPSHOT, imports it into k3d and restarts the pod
+```
+
+The monolith pod waits in `ImagePullBackOff` until the image is imported. Run `ndla deploy k3d-ndlalocal monolith` again
+to deploy your changes. `ndla k3d apply` without the variable switches back to a pod per api.
+
+Indexing works as with a pod per api, and `monolith` indexes every api:
+
+```sh
+ndla index build k3d article-api
+ndla index build k3d monolith
+```
+
 ## Helper command summary
 
 | Command                          | Location                                                     | Purpose                                                                                                          |

@@ -28,7 +28,7 @@ class NDLADateTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnvironm
     super.beforeAll()
     dataSource.connectToDatabase()
     val schemaSql = SQLSyntax.createUnsafely(schemaName)
-    DB.autoCommit { implicit session =>
+    NamedDB(props.ApplicationName).autoCommit { implicit session =>
       sql"""
             create schema if not exists $schemaSql;
             create table if not exists test_tz (id int primary key, data timestamptz);
@@ -38,7 +38,7 @@ class NDLADateTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnvironm
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    DB.autoCommit { implicit session =>
+    NamedDB(props.ApplicationName).autoCommit { implicit session =>
       sql"""
             delete from test_tz;
             delete from test_without_tz""".execute()
@@ -167,7 +167,7 @@ class NDLADateTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnvironm
   test("that timestamptz is written and decoded correctly") {
     val date = NDLADate.fromString("2023-08-03T06:01:31.000Z").get
 
-    DB.autoCommit { implicit session =>
+    NamedDB(props.ApplicationName).autoCommit { implicit session =>
       sql"insert into test_tz values (1, $date)".execute()
 
       // Ensure that stored timestamptz is correct
@@ -185,7 +185,7 @@ class NDLADateTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnvironm
   test("that decoding timestamp without time zone gives same result as rs.localDateTime and NDLADate.fromUtcDate") {
     val date = NDLADate.fromString("2023-08-03T06:01:31.000Z").get
 
-    DB.autoCommit { implicit session =>
+    NamedDB(props.ApplicationName).autoCommit { implicit session =>
       sql"insert into test_without_tz values (1, ${date.asUtcLocalDateTime})".execute()
 
       val oldReadWithoutTz = sql"select data from test_without_tz where id = 1"

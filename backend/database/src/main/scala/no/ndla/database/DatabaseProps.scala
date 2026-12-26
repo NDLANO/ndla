@@ -11,8 +11,6 @@ package no.ndla.database
 import no.ndla.common.configuration.{BaseProps, Prop}
 import no.ndla.common.secrets.PropertyKeys
 
-import scala.util.Properties.propOrElse
-
 trait DatabaseProps extends BaseProps {
   val MetaUserName: Prop[String] = prop(PropertyKeys.MetaUserNameKey)
   val MetaPassword: Prop[String] = prop(PropertyKeys.MetaPasswordKey)

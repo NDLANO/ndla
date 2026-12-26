@@ -16,10 +16,14 @@ import sttp.client4.quick.*
 import scala.concurrent.duration.*
 import scala.util.Try
 
-class FrontpageApiClient(using props: BaseProps, ndlaClient: NdlaClient) {
+trait FrontpageApiClient {
+  def getSubjectPage(id: Long): Try[SubjectPage]
+}
+
+class HttpFrontpageApiClient(using props: BaseProps, ndlaClient: NdlaClient) extends FrontpageApiClient {
   val timeout: FiniteDuration = 15.seconds
 
-  def getSubjectPage(id: Long): Try[SubjectPage] = {
+  override def getSubjectPage(id: Long): Try[SubjectPage] = {
     get[SubjectPage](s"${props.FrontpageApiUrl}/intern/dump/subjectpage/$id", Map.empty, Seq.empty)
   }
 

@@ -16,7 +16,7 @@ import no.ndla.frontpageapi.repository.{FilmFrontPageRepository, FrontPageReposi
 import no.ndla.frontpageapi.service.{ConverterService, MatomoService, ReadService, WriteService}
 import no.ndla.network.NdlaClient
 import no.ndla.network.clients.matomo.MatomoApiClient
-import no.ndla.network.clients.{MyNDLAApiClient, TaxonomyApiClient}
+import no.ndla.network.clients.{HttpMyNDLAApiClient, MyNDLAApiClient, TaxonomyApiClient}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.*
 import no.ndla.network.tapir.auth.NdlaAuth
@@ -38,7 +38,7 @@ class ComponentRegistry(properties: FrontpageApiProperties) extends TapirApplica
   given frontPageRepository: FrontPageRepository         = new FrontPageRepository
   given filmFrontPageRepository: FilmFrontPageRepository = new FilmFrontPageRepository
   given converterService: ConverterService               = new ConverterService
-  given myndlaApiClient: MyNDLAApiClient                 = new MyNDLAApiClient
+  implicit lazy val myndlaApiClient: MyNDLAApiClient     = new HttpMyNDLAApiClient
   given taxonomyApiClient: TaxonomyApiClient             = new TaxonomyApiClient(props.TaxonomyUrl)
   given matomoApiClient: MatomoApiClient                 = new MatomoApiClient
   given matomoService: MatomoService                     = new MatomoService

@@ -397,7 +397,7 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
   }
 
   def withIdWithInactiveSteps(id: Long, includeDeleted: Boolean = false)(implicit
-      session: DBSession = AutoSession
+      session: DBSession = dbUtility.autoSession
   ): Try[Option[LearningPath]] = {
     if (includeDeleted) {
       learningPathWhereWithInactiveSteps(sqls"lp.id = $id")
@@ -410,7 +410,7 @@ class LearningPathRepository(using dbUtility: DBUtility, dbLearningPath: DBLearn
 
   private[repository] def learningPathWhereWithInactiveSteps(
       whereClause: SQLSyntax
-  )(implicit session: DBSession = ReadOnlyAutoSession): Try[Option[LearningPath]] = {
+  )(implicit session: DBSession = dbUtility.readOnlySession): Try[Option[LearningPath]] = {
     val lp = dbLearningPath.syntax("lp")
     tsql"select ${lp.result.*} from ${dbLearningPath.as(lp)} where $whereClause"
       .decode(dbLearningPath.fromResultSet(lp.resultName))

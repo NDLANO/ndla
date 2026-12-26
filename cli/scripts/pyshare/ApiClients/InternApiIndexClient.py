@@ -4,8 +4,16 @@ from .ApiClientBase import InternApiClientBase
 
 
 class InternApiIndexClient(InternApiClientBase):
-    def __init__(self, env: str, component_name: str, local_bind_port: int):
-        InternApiClientBase.__init__(self, env, component_name, 80, local_bind_port)
+    def __init__(
+        self,
+        env: str,
+        component_name: str,
+        local_bind_port: int,
+        dest_port: int = 80,
+    ):
+        InternApiClientBase.__init__(
+            self, env, component_name, dest_port, local_bind_port
+        )
 
     def index(
         self,

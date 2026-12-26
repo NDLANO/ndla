@@ -15,7 +15,7 @@ import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.article.Copyright
 import no.ndla.common.model.domain.{Tag, Title}
 import no.ndla.audioapi.Props
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.language.Language.getSupportedLanguages
 import no.ndla.language.model.LanguageField
 import scalikejdbc.*
@@ -91,7 +91,7 @@ object AudioMetaInformation {
   } yield meta.copy(id = Some(id), revision = Some(revision), seriesId = seriesId)
 }
 
-class DBAudioMetaInformation(using props: Props) extends SQLSyntaxSupport[AudioMetaInformation] {
+class DBAudioMetaInformation(using props: Props) extends NdlaSQLSyntaxSupport[AudioMetaInformation] {
   override def tableName: String          = "audiodata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

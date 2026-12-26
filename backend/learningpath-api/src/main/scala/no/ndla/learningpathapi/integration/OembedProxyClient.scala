@@ -27,9 +27,11 @@ object OembedResponse {
   implicit val decoder: Decoder[OembedResponse] = deriveDecoder
 }
 
-class OembedProxyClient(using ndlaClient: NdlaClient, props: Props) extends StrictLogging {
-  private val OembedProxyTimeout = 90.seconds
-  private val OembedProxyBaseUrl = s"http://${props.ApiGatewayHost}/oembed-proxy/v1"
+/** Client for oembed-proxy. [[getOembed]] is the endpoint, so it can be called over HTTP or in-process. */
+trait OembedProxyClient {
+
+  /** `GET oembed-proxy/v1/oembed` */
+  protected def getOembed(url: String): Try[OembedResponse]
 
   def getIframeUrl(url: String): Try[String] = {
     getOembed(url) match {
@@ -47,8 +49,13 @@ class OembedProxyClient(using ndlaClient: NdlaClient, props: Props) extends Stri
         }
     }
   }
+}
 
-  private def getOembed(url: String): Try[OembedResponse] = {
+class HttpOembedProxyClient(using ndlaClient: NdlaClient, props: Props) extends OembedProxyClient with StrictLogging {
+  private val OembedProxyTimeout = 90.seconds
+  private val OembedProxyBaseUrl = s"http://${props.ApiGatewayHost}/oembed-proxy/v1"
+
+  override protected def getOembed(url: String): Try[OembedResponse] = {
     get[OembedResponse](s"$OembedProxyBaseUrl/oembed", "url" -> url)
   }
 

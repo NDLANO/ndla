@@ -16,7 +16,7 @@ import no.ndla.integrationtests.UnitSuite
 import no.ndla.learningpathapi.LearningpathApiProperties
 import no.ndla.network.NdlaClient
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, ElasticsearchIntegrationSuite}
-import no.ndla.searchapi.integration.LearningPathApiClient
+import no.ndla.searchapi.integration.HttpLearningPathApiClient
 import no.ndla.searchapi.model.domain.IndexingBundle
 import no.ndla.searchapi.service.ConverterService
 import no.ndla.searchapi.service.search.SearchConverterService
@@ -80,7 +80,7 @@ class LearningpathApiClientTest
   test("that dumping learningpaths returns learningpaths in serializable format") {
     setupLearningPaths()
 
-    val learningPathApiClient = new LearningPathApiClient(learningpathApiBaseUrl)
+    val learningPathApiClient = new HttpLearningPathApiClient(learningpathApiBaseUrl)
 
     val chunks              = learningPathApiClient.getChunks.toList
     val fetchedLearningPath = chunks.head.get.head

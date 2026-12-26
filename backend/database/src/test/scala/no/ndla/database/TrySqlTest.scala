@@ -27,23 +27,27 @@ class TrySqlTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnvironmen
     dataSource.connectToDatabase()
 
     val schemaSql = SQLSyntax.createUnsafely(schemaName)
-    DB.autoCommit { implicit session =>
-      sql"""
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        sql"""
             create schema if not exists $schemaSql;
             create table if not exists test (id int primary key, data text);
             create table if not exists test2 (id int primary key, data text, parent int not null references test(id));
             create table if not exists test3 (id int primary key, data text, parent int not null references test(id));
             create table if not exists test4 (id int primary key, data text, parent int not null references test(id));
             create table if not exists nullable (id int primary key, num int, txt text, uid uuid, arr text[]);"""
-        .execute()
-    }
+          .execute()
+      }
   }
 
   override def beforeEach(): Unit = {
     super.beforeEach()
 
-    DB.autoCommit { implicit session =>
-      sql"""
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        sql"""
             delete from nullable;
             delete from test4;
             delete from test3;
@@ -66,7 +70,7 @@ class TrySqlTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEnvironmen
 
             insert into nullable (id, num, txt, uid, arr) values (1, 42, 'not json', '6e0a4d1c-6f1e-4b8a-9c3f-2f5b1a7d9e10', '{a,NULL,b}');
             insert into nullable (id, num, txt, uid, arr) values (2, null, null, null, null);""".execute()
-    }
+      }
   }
 
   test("that execute, update, and updateAndReturnGeneratedKey works") {

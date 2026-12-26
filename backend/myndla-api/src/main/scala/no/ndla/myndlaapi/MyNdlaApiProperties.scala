@@ -13,8 +13,6 @@ import no.ndla.common.auth.Permission.LEARNINGPATH_API_ADMIN
 import no.ndla.common.configuration.BaseProps
 import no.ndla.database.DatabaseProps
 
-import scala.util.Properties.*
-
 type Props = MyNdlaApiProperties
 
 class MyNdlaApiProperties extends BaseProps with DatabaseProps {

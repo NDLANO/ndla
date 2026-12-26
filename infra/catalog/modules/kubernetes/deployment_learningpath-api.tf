@@ -1,6 +1,6 @@
 module "deployment_learningpath_api" {
   source                 = "./deployment"
-  count                  = local.deployment_count
+  count                  = var.enable_monolith ? 0 : local.deployment_count
   env_name               = var.env_name
   instrumentation_inject = "java"
 
@@ -39,7 +39,7 @@ resource "kubernetes_service_v1" "learningpath_api" {
 
   spec {
     selector = {
-      component = local.component_names.learningpath_api
+      component = var.enable_monolith ? local.monolith_component : local.component_names.learningpath_api
     }
 
     type = "ClusterIP"
@@ -47,7 +47,7 @@ resource "kubernetes_service_v1" "learningpath_api" {
     port {
       name        = "http"
       port        = 80
-      target_port = "http"
+      target_port = var.enable_monolith ? tostring(local.monolith_ports[local.component_names.learningpath_api]) : "http"
     }
   }
 }

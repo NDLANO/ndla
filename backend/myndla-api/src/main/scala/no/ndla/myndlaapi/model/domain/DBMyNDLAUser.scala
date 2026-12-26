@@ -10,13 +10,13 @@ package no.ndla.myndlaapi.model.domain
 
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.myndla.{MyNDLAUser, MyNDLAUserDocument}
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
 import scalikejdbc.*
 
 import scala.util.Try
 
-class DBMyNDLAUser(using props: Props) extends SQLSyntaxSupport[MyNDLAUser] {
+class DBMyNDLAUser(using props: Props) extends NdlaSQLSyntaxSupport[MyNDLAUser] {
 
   override def tableName                  = "my_ndla_users"
   override def schemaName: Option[String] = Some(props.MetaSchema)

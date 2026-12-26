@@ -45,7 +45,14 @@ import no.ndla.network.tapir.{
   TapirController,
   TapirHealthController,
 }
-import no.ndla.network.clients.{FeideApiClient, MyNDLAApiClient, SearchApiClient, TaxonomyApiClient}
+import no.ndla.network.clients.{
+  FeideApiClient,
+  HttpMyNDLAApiClient,
+  HttpSearchApiClient,
+  MyNDLAApiClient,
+  SearchApiClient,
+  TaxonomyApiClient,
+}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.search.{Elastic4sClientFactory, NdlaE4sClient, SearchLanguage}
 
@@ -64,13 +71,13 @@ class ComponentRegistry(properties: ArticleApiProperties) extends TapirApplicati
   given articleRepository: ArticleRepository                = new ArticleRepository
   given converterService: ConverterService                  = new ConverterService
   given ndlaClient: NdlaClient                              = new NdlaClient
-  given searchApiClient: SearchApiClient                    = new SearchApiClient(props.SearchApiUrl)
+  implicit lazy val searchApiClient: SearchApiClient        = new HttpSearchApiClient(props.SearchApiUrl)
   given feideApiClient: FeideApiClient                      = new FeideApiClient
-  given myndlaApiClient: MyNDLAApiClient                    = new MyNDLAApiClient
+  implicit lazy val myndlaApiClient: MyNDLAApiClient        = new HttpMyNDLAApiClient
   implicit val jwsKeySelectorFactory: JwsKeySelectorFactory = DefaultJwsKeySelectorFactory
   implicit lazy val ndlaAuth: NdlaAuth                      = NdlaAuth()
   implicit lazy val feideAuth: FeideAuth                    = FeideAuth()
-  given frontpageApiClient: FrontpageApiClient              = new FrontpageApiClient
+  implicit lazy val frontpageApiClient: FrontpageApiClient  = new HttpFrontpageApiClient
   given taxonomyApiClient: TaxonomyApiClient                = new TaxonomyApiClient(props.TaxonomyUrl)
   given contentValidator: ContentValidator                  = new ContentValidator()
   given searchConverterService: SearchConverterService      = new SearchConverterService

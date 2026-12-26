@@ -14,10 +14,11 @@ import no.ndla.testbase.UnitTestSuiteBase
 class BasePropsTest extends UnitTestSuiteBase {
   class TestProps extends BaseProps {
     override def ApplicationPort: Int             = 1234
-    override def ApplicationName: String          = "testapp"
+    override def ApplicationName: String          = "test-app"
     override val ndlaAuth0Scopes: Seq[Permission] = Seq.empty
     def requiredProp: Prop[String]                = prop("NDLA_SOME_REQUIRED_TEST_PROP")
     def someOtherRequiredProp: Prop[String]       = prop("NDLA_SOME_OTHER_REQUIRED_TEST_PROP")
+    def optionalProp: String                      = propOrElse("NDLA_SOME_OPTIONAL_TEST_PROP", "default")
   }
 
   test("That props works if system property is set") {
@@ -81,4 +82,30 @@ class BasePropsTest extends UnitTestSuiteBase {
     System.clearProperty("NDLA_SOME_OTHER_REQUIRED_TEST_PROP")
   }
 
+  test("That a property scoped to the application wins over the unscoped one") {
+    val props = new TestProps
+    props.propScope should be("TEST_APP__")
+
+    System.setProperty("NDLA_SOME_REQUIRED_TEST_PROP", "unscoped")
+    System.setProperty("NDLA_SOME_OPTIONAL_TEST_PROP", "unscoped")
+    props.requiredProp.toString should be("unscoped")
+    props.optionalProp should be("unscoped")
+
+    System.setProperty("TEST_APP__NDLA_SOME_REQUIRED_TEST_PROP", "scoped")
+    System.setProperty("TEST_APP__NDLA_SOME_OPTIONAL_TEST_PROP", "scoped")
+    props.requiredProp.toString should be("scoped")
+    props.optionalProp should be("scoped")
+
+    System.setProperty("OTHER_APP__NDLA_SOME_OPTIONAL_TEST_PROP", "other")
+    props.optionalProp should be("scoped")
+
+    Seq(
+      "NDLA_SOME_REQUIRED_TEST_PROP",
+      "NDLA_SOME_OPTIONAL_TEST_PROP",
+      "TEST_APP__NDLA_SOME_REQUIRED_TEST_PROP",
+      "TEST_APP__NDLA_SOME_OPTIONAL_TEST_PROP",
+      "OTHER_APP__NDLA_SOME_OPTIONAL_TEST_PROP",
+    ).foreach(System.clearProperty)
+    props.optionalProp should be("default")
+  }
 }

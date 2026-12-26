@@ -24,7 +24,13 @@ import no.ndla.draftapi.service.*
 import no.ndla.draftapi.service.search.*
 import no.ndla.draftapi.validation.ContentValidator
 import no.ndla.network.NdlaClient
-import no.ndla.network.clients.{MyNDLAApiClient, SearchApiClient, TaxonomyApiClient as BaseTaxonomyApiClient}
+import no.ndla.network.clients.{
+  HttpMyNDLAApiClient,
+  HttpSearchApiClient,
+  MyNDLAApiClient,
+  SearchApiClient,
+  TaxonomyApiClient as BaseTaxonomyApiClient,
+}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.*
 import no.ndla.network.tapir.auth.NdlaAuth
@@ -45,16 +51,16 @@ class ComponentRegistry(properties: DraftApiProperties) extends TapirApplication
   implicit lazy val commonConverter: CommonConverter           = new CommonConverter
   implicit lazy val stateTransitionRules: StateTransitionRules = new StateTransitionRules
   implicit lazy val ndlaClient: NdlaClient                     = new NdlaClient
-  implicit lazy val searchApiClient: SearchApiClient           = new SearchApiClient(props.SearchApiUrl)
-  implicit lazy val myndlaApiClient: MyNDLAApiClient           = new MyNDLAApiClient
+  implicit lazy val searchApiClient: SearchApiClient           = new HttpSearchApiClient(props.SearchApiUrl)
+  implicit lazy val myndlaApiClient: MyNDLAApiClient           = new HttpMyNDLAApiClient
   given jwsKeySelectorFactory: JwsKeySelectorFactory           = DefaultJwsKeySelectorFactory
   given ndlaAuth: NdlaAuth                                     = NdlaAuth()
   implicit lazy val s3Client: NdlaS3Client                     =
     new NdlaS3Client(props.AttachmentStorageName, props.AttachmentStorageRegion)
-  implicit lazy val articleApiClient: ArticleApiClient             = new ArticleApiClient
+  implicit lazy val articleApiClient: ArticleApiClient             = new HttpArticleApiClient
   implicit lazy val taxonomyApiClient: TaxonomyApiClient           = new TaxonomyApiClient
   implicit lazy val baseTaxonomyApiClient: BaseTaxonomyApiClient   = new BaseTaxonomyApiClient(props.TaxonomyUrl)
-  implicit lazy val learningpathApiClient: LearningpathApiClient   = new LearningpathApiClient
+  implicit lazy val learningpathApiClient: LearningpathApiClient   = new HttpLearningpathApiClient
   implicit lazy val h5pApiClient: H5PApiClient                     = new H5PApiClient
   implicit lazy val dbDraft: DBDraft                               = new DBDraft
   implicit lazy val dbUserData: DBUserData                         = new DBUserData
