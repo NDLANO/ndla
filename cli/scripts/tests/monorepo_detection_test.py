@@ -234,7 +234,7 @@ def test_backend_component_bakes_the_shared_backend_target(
         "MODULE": "article-api",
     }
     assert component.bake_command(
-        tags=["ndla/article-api:SNAPSHOT"], output="type=docker"
+        tags=["ndla/article-api:SNAPSHOT"], output="type=docker", sbom=False
     ) == [
         "docker",
         "buildx",
@@ -246,6 +246,7 @@ def test_backend_component_bakes_the_shared_backend_target(
         "backend.tags=ndla/article-api:SNAPSHOT",
         "--set",
         "backend.output=type=docker",
+        "--sbom=false",
     ]
 
 
