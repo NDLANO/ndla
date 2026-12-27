@@ -393,12 +393,20 @@ const translations = {
       shared: "Shared: {{ shared }}",
       createLearningpath: "Create new learning path",
       pagination: "Learning path pages",
+      savedLearningpaths: {
+        title: "Learning paths shared by others",
+        pagination: "Pages of learning paths shared by others",
+        author: "Author: {{ author }}",
+        authorFallback: "NDLA user",
+      },
       menu: {
         edit: "Edit",
         delete: "Delete",
         share: "Share",
         unShare: "Stop Sharing",
         goTo: "Go to",
+        goToLearningpath: "Go to learning path",
+        unsave: "Remove link to shared learning path",
         copy: "Copy Link",
         clone: "Copy Learning Path",
       },
@@ -848,6 +856,10 @@ const translations = {
         title: "You haven't created any learning paths yet",
         description: "When you create a new learning path, it will show up in the list here.",
       },
+      savedLearningpaths: {
+        title: "No shared learning paths",
+        description: "When you save a learning path someone else has shared, it will appear in the list here.",
+      },
       quizzes: {
         title: "You haven't created a quiz yet",
         description: "When you create a new quiz, it will show up in the list here.",
@@ -1087,6 +1099,15 @@ const translations = {
     externalWarning:
       "This learning path has been developed by an external teacher, who holds the editorial responsibility. Please note that it may contain texts and links that do not originate from ndla.no.",
     externalLink: "Open in a new window",
+    saveLink: "Save link to learning path",
+    unsaveLink: "Remove saved link to learning path",
+    loginSaveLinkPitch: "Do you want to save the link to this learning path?",
+    toast: {
+      saved: '"{{title}}" has been saved',
+      saveFailed: "Could not save the learning path",
+      unsaved: 'The saved link to "{{title}}" has been removed',
+      unsaveFailed: "Could not remove the saved link",
+    },
     bylineSuffix:
       "The learning path has been developed by a teacher. NDLA does not have editorial responsibility for this learning path. The learning path may contain texts and links that do not originate from ndla.no.",
   },

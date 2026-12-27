@@ -6,17 +6,20 @@
  *
  */
 
-import { Text } from "@ndla/primitives";
+import { Heading, Text } from "@ndla/primitives";
 import { SafeLinkButton } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
+import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { MyNdlaTitle } from "../../../components/MyNdla/MyNdlaTitle";
+import { PageRainbowSpinner } from "../../../components/PageSpinner";
 import { PageTitle } from "../../../components/PageTitle";
 import { routes } from "../../../routeHelpers";
 import { PrivateRoute } from "../../PrivateRoute/PrivateRoute";
 import { MyNdlaPageSection, MyNdlaPageContent } from "../components/MyNdlaPageSection";
 import { MyNdlaPageWrapper } from "../components/MyNdlaPageWrapper";
 import { LearningpathList } from "./components/LearningpathList";
+import { SAVED_LEARNINGPATHS_HEADING_ID, SavedLearningpathList } from "./components/SavedLearningpathList";
 
 const Component = () => {
   return <PrivateRoute element={<LearningpathPage />} />;
@@ -43,6 +46,14 @@ export const LearningpathPage = () => {
           {t("myNdla.learningpath.createLearningpath")}
         </StyledSafeLinkButton>
         <LearningpathList />
+      </MyNdlaPageSection>
+      <MyNdlaPageSection>
+        <Heading textStyle="heading.small" asChild consumeCss id={SAVED_LEARNINGPATHS_HEADING_ID}>
+          <h2>{t("myNdla.learningpath.savedLearningpaths.title")}</h2>
+        </Heading>
+        <Suspense fallback={<PageRainbowSpinner />}>
+          <SavedLearningpathList />
+        </Suspense>
       </MyNdlaPageSection>
     </MyNdlaPageWrapper>
   );

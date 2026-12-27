@@ -14,7 +14,6 @@ import {
   DialogTrigger,
   DialogContent,
   DialogHeader,
-  IconButton,
   DialogTitle,
   DialogBody,
   Button,
@@ -22,7 +21,6 @@ import {
   Text,
 } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
-import { styled } from "@ndla/styled-system/jsx";
 import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
@@ -37,12 +35,6 @@ import { AuthContext } from "../../AuthenticationContext";
 import { DialogCloseButton } from "../../DialogCloseButton";
 import { LoginModalContent } from "../../MyNdla/LoginModalContent";
 import { useToast } from "../../ToastContext";
-
-const StyledFileCopyLine = styled(FileCopyLine, {
-  base: {
-    fill: "icon.strong",
-  },
-});
 
 interface Props {
   learningpath: GQLCopyLearningpath_LearningpathFragment;
@@ -113,13 +105,7 @@ export const CopyLearningPath = ({ learningpath }: Props) => {
   return (
     <DialogRoot open={open} onOpenChange={(details) => setOpen(details.open)}>
       <DialogTrigger asChild>
-        <IconButton
-          title={t("myNdla.learningpath.copy.title")}
-          aria-label={t("myNdla.learningpath.copy.title")}
-          variant="tertiary"
-        >
-          <StyledFileCopyLine />
-        </IconButton>
+        <Button variant="secondary">{t("myNdla.learningpath.copy.title")}</Button>
       </DialogTrigger>
       {authenticated && user ? (
         <DialogContent>

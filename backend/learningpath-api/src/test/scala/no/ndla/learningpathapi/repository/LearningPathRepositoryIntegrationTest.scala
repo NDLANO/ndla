@@ -601,8 +601,93 @@ class LearningPathRepositoryIntegrationTest extends DatabaseIntegrationSuite wit
     learningpaths.head.id should be(lp2.id)
   }
 
+  test("That saving a learningpath twice only stores it once, and unsaving removes it") {
+    val lp = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true)).get
+    val id = lp.id.get
+
+    repository.saveExistingLearningPath(id, "feide-1", NDLADate.now()).get
+    repository.saveExistingLearningPath(id, "feide-1", NDLADate.now()).get
+    repository.countSavedByUser("feide-1").get should be(1)
+    repository.savedLearningPathIds(Seq(id), "feide-1").get should be(Set(id))
+    repository.savedLearningPathIds(Seq(id), "feide-2").get should be(Set.empty)
+
+    repository.unsaveLearningPath(id, "feide-1").get
+    repository.countSavedByUser("feide-1").get should be(0)
+  }
+
+  test("That saved learningpaths are listed most recently saved first, and paginated") {
+    val lps = (1 to 3).map { i =>
+      repository
+        .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true, owner = s"o-$i"))
+        .get
+    }
+    lps
+      .zipWithIndex
+      .foreach { case (lp, i) =>
+        repository.saveExistingLearningPath(lp.id.get, "feide-1", NDLADate.now().plusSeconds(i.toLong)).get
+      }
+
+    val all = repository.getSavedByUser("feide-1", pageSize = 10, page = 1).get
+    all.map(_.id.get) should be(lps.map(_.id.get).reverse)
+
+    val page2 = repository.getSavedByUser("feide-1", pageSize = 2, page = 2).get
+    page2.map(_.id.get) should be(Seq(lps.head.id.get))
+    repository.countSavedByUser("feide-1").get should be(3)
+  }
+
+  test("That saved learningpaths that are deleted or made private by someone else are left out") {
+    val unlisted = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o", isMyNDLAOwner = true))
+      .get
+    val deleted = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o", isMyNDLAOwner = true))
+      .get
+    val private_ = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "o", isMyNDLAOwner = true))
+      .get
+    val own = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, owner = "feide-1", isMyNDLAOwner = true))
+      .get
+    List(unlisted, deleted, private_, own).foreach(lp =>
+      repository.saveExistingLearningPath(lp.id.get, "feide-1", NDLADate.now()).get
+    )
+
+    repository.update(deleted.copy(status = LearningPathStatus.DELETED)).get
+    repository.update(private_.copy(status = LearningPathStatus.PRIVATE)).get
+    repository.update(own.copy(status = LearningPathStatus.PRIVATE)).get
+
+    val ids = repository.getSavedByUser("feide-1", 10, 1).get.map(_.id.get).toSet
+    ids should be(Set(unlisted.id.get, own.id.get))
+    repository.countSavedByUser("feide-1").get should be(2)
+  }
+
+  test("That saveExistingLearningPath keeps the given date and skips deleted, missing or non-MyNDLA learningpaths") {
+    val lp      = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true)).get
+    val ndla    = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED)).get
+    val deleted = repository
+      .insert(DefaultLearningPath.copy(status = LearningPathStatus.DELETED, isMyNDLAOwner = true))
+      .get
+    val date = NDLADate.of(2020, 1, 2, 3, 4, 5)
+
+    repository.saveExistingLearningPath(lp.id.get, "feide-1", date).get should be(true)
+    repository.saveExistingLearningPath(lp.id.get, "feide-1", date).get should be(false)
+    repository.saveExistingLearningPath(deleted.id.get, "feide-1", date).get should be(false)
+    repository.saveExistingLearningPath(ndla.id.get, "feide-1", date).get should be(false)
+    repository.saveExistingLearningPath(Long.MaxValue, "feide-1", date).get should be(false)
+
+    repository.savedLearningPathIds(Seq(lp.id.get, deleted.id.get), "feide-1").get should be(Set(lp.id.get))
+  }
+
+  test("That saved rows are removed when the learningpath is deleted") {
+    val lp = repository.insert(DefaultLearningPath.copy(status = LearningPathStatus.UNLISTED, isMyNDLAOwner = true)).get
+    repository.saveExistingLearningPath(lp.id.get, "feide-1", NDLADate.now()).get
+    repository.deletePath(lp.id.get).get
+    repository.savedLearningPathIds(Seq(lp.id.get), "feide-1").get should be(Set.empty)
+  }
+
   def emptyTestDatabase: Boolean = {
     DBUtil.writeSession(implicit session => {
+      sql"delete from saved_learningpaths;".execute()(using session)
       sql"delete from learningpaths;".execute()(using session)
     })
   }

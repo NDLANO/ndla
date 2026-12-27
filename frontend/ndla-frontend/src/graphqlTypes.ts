@@ -914,6 +914,7 @@ type GQLLearningpathMenu_Learningpath_Learningpath_Fragment = {
   lastUpdated: string;
   basedOn: string | null;
   isMyNDLAOwner: boolean;
+  isSaved: boolean;
   copyright: {
     __typename: "LearningpathCopyright";
     license: { __typename: "License"; license: string };
@@ -2400,6 +2401,23 @@ type GQLQuizStep_LearningpathStep_MyNdlaLearningpathStep_Fragment = {
 export type GQLQuizStep_LearningpathStepFragment =
   | GQLQuizStep_LearningpathStep_LearningpathStep_Fragment
   | GQLQuizStep_LearningpathStep_MyNdlaLearningpathStep_Fragment;
+
+type GQLSaveLearningpath_Learningpath_Learningpath_Fragment = {
+  __typename: "Learningpath";
+  isSaved: boolean;
+  id: number;
+  title: string;
+};
+
+type GQLSaveLearningpath_Learningpath_MyNdlaLearningpath_Fragment = {
+  __typename: "MyNdlaLearningpath";
+  id: number;
+  title: string;
+};
+
+export type GQLSaveLearningpath_LearningpathFragment =
+  | GQLSaveLearningpath_Learningpath_Learningpath_Fragment
+  | GQLSaveLearningpath_Learningpath_MyNdlaLearningpath_Fragment;
 
 type GQLTextStep_LearningpathStep_LearningpathStep_Fragment = {
   __typename: "LearningpathStep";
@@ -4535,6 +4553,7 @@ export type GQLLearningpathPage_NodeFragment = {
     basedOn: string | null;
     isMyNDLAOwner: boolean;
     introduction: string | null;
+    isSaved: boolean;
     coverphoto: {
       __typename: "ImageMetaInformationV3";
       id: string;
@@ -6371,6 +6390,41 @@ export type GQLResourcePickerSearchQuery = {
   } | null;
 };
 
+export type GQLSavedLearningpathFragment = {
+  __typename: "Learningpath";
+  id: number;
+  title: string;
+  created: string;
+  copyright: {
+    __typename: "LearningpathCopyright";
+    contributors: Array<{ __typename: "Contributor"; type: string; name: string }>;
+  };
+};
+
+export type GQLSavedLearningpathsQueryVariables = Exact<{
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+export type GQLSavedLearningpathsQuery = {
+  savedLearningpaths: {
+    __typename: "SavedLearningpathSearchResult";
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    results: Array<{
+      __typename: "Learningpath";
+      id: number;
+      title: string;
+      created: string;
+      copyright: {
+        __typename: "LearningpathCopyright";
+        contributors: Array<{ __typename: "Contributor"; type: string; name: string }>;
+      };
+    }>;
+  };
+};
+
 export type GQLMyLearningpathsQueryVariables = Exact<{
   page?: number | null | undefined;
   pageSize?: number | null | undefined;
@@ -7091,6 +7145,7 @@ export type GQLPlainLearningpathContainer_LearningpathFragment = {
   lastUpdated: string;
   basedOn: string | null;
   isMyNDLAOwner: boolean;
+  isSaved: boolean;
   introduction: string | null;
   coverphoto: { __typename: "ImageMetaInformationV3"; image: { __typename: "ImageV3"; imageUrl: string } } | null;
   learningsteps: Array<{
@@ -7350,6 +7405,7 @@ export type GQLPlainLearningpathPageQuery = {
     lastUpdated: string;
     basedOn: string | null;
     isMyNDLAOwner: boolean;
+    isSaved: boolean;
     introduction: string | null;
     coverphoto: { __typename: "ImageMetaInformationV3"; image: { __typename: "ImageV3"; imageUrl: string } } | null;
     learningsteps: Array<{
@@ -8341,6 +8397,7 @@ export type GQLResourcePageQuery = {
       basedOn: string | null;
       isMyNDLAOwner: boolean;
       introduction: string | null;
+      isSaved: boolean;
       coverphoto: {
         __typename: "ImageMetaInformationV3";
         id: string;
@@ -13549,6 +13606,18 @@ export type GQLUpdateLearningpathStepSeqNoMutationVariables = Exact<{
 export type GQLUpdateLearningpathStepSeqNoMutation = {
   updateLearningpathStepSeqNo: { __typename: "LearningpathSeqNo"; seqNo: number };
 };
+
+export type GQLSaveLearningpathMutationVariables = Exact<{
+  learningpathId: number;
+}>;
+
+export type GQLSaveLearningpathMutation = { saveLearningpath: number };
+
+export type GQLUnsaveLearningpathMutationVariables = Exact<{
+  learningpathId: number;
+}>;
+
+export type GQLUnsaveLearningpathMutation = { unsaveLearningpath: number };
 
 export type GQLQuizFragment = {
   __typename: "Quiz";

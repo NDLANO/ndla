@@ -13,7 +13,15 @@ import type { LearningPathV2DTO } from "@ndla/types-backend/learningpath-api";
 import type { Node } from "@ndla/types-backend/taxonomy-api";
 import DataLoader from "dataloader";
 import keyBy from "lodash/keyBy";
-import { fetchArticles, fetchLearningpaths, fetchNode, fetchFrontpage, fetchFilmFrontpage, queryNodes } from "./api";
+import {
+  fetchArticles,
+  fetchLearningpaths,
+  fetchSavedLearningpathIds,
+  fetchNode,
+  fetchFrontpage,
+  fetchFilmFrontpage,
+  queryNodes,
+} from "./api";
 import { fetchSubjectPages } from "./api/frontpageApi";
 import { fetchImages } from "./api/imageApi";
 import { type NodeQueryParams, searchNodes } from "./api/taxonomyApi";
@@ -31,6 +39,16 @@ export function learningpathsLoader(context: Context): DataLoader<number, Learni
   return new DataLoader(async (learningpathIds) => {
     return fetchLearningpaths(learningpathIds, context);
   });
+}
+
+export function learningpathSavedLoader(context: Context): DataLoader<number, boolean> {
+  return new DataLoader(
+    async (learningpathIds) => {
+      const savedIds = new Set(await fetchSavedLearningpathIds(learningpathIds, context));
+      return learningpathIds.map((id) => savedIds.has(id));
+    },
+    { maxBatchSize: 100 },
+  );
 }
 
 export function frontpageLoader(context: Context): DataLoader<string, FrontPageDTO> {

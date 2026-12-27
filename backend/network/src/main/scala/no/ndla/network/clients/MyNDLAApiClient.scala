@@ -11,7 +11,7 @@ package no.ndla.network.clients
 import com.typesafe.scalalogging.StrictLogging
 import no.ndla.common.CirceUtil
 import no.ndla.common.configuration.BaseProps
-import no.ndla.common.model.api.{MyNDLABundleDTO, SingleResourceStatsDTO}
+import no.ndla.common.model.api.{FavoritedResourceDTO, MyNDLABundleDTO, SingleResourceStatsDTO}
 import no.ndla.common.model.domain.ResourceType
 import no.ndla.network.NdlaClient
 import no.ndla.network.model.*
@@ -34,6 +34,14 @@ class MyNDLAApiClient(using props: BaseProps, ndlaClient: NdlaClient) extends My
     val req = quickRequest.get(url)
     val res = ndlaClient.fetch[Map[String, Map[String, Long]]](req)
     res.map(favMap => MyNDLABundleDTO(favMap))
+  }
+
+  /** Gets a page of the resources of the given type that MyNDLA users have favorited. Pages start at 1. */
+  def getFavoritedResources(resourceType: ResourceType, page: Int, pageSize: Int): Try[List[FavoritedResourceDTO]] = {
+    val url =
+      uri"$internEndpoint/favorited-resources?resource-type=${resourceType.toString}&page=$page&page-size=$pageSize"
+    val req = quickRequest.get(url)
+    ndlaClient.fetch[List[FavoritedResourceDTO]](req)
   }
 
   override def getFeideUserWrapperFromIdToken(idToken: FeideIdToken): Either[AuthException, FeideUserWrapper] = {

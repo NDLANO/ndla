@@ -7,7 +7,7 @@
  */
 
 import { ark } from "@ark-ui/react/factory";
-import { CloseLine, MenuFold, MenuLine } from "@ndla/icons";
+import { ArrowLeftShortLine, ArrowRightShortLine, CloseLine, MenuLine } from "@ndla/icons";
 import {
   Button,
   DialogBody,
@@ -152,19 +152,6 @@ const LaunchpadContainer = styled(
   { baseComponent: true },
 );
 
-const StyledIconButton = styled(IconButton, {
-  variants: {
-    collapsed: {
-      true: {},
-      false: {
-        "& svg": {
-          transform: "rotate(180deg)",
-        },
-      },
-    },
-  },
-});
-
 const HeaderContainer = styled("div", {
   base: {
     width: "full",
@@ -261,16 +248,15 @@ export const Launchpad = ({ type, name, actions, children, loading, context, ari
             <ActionsContainer>
               {collapsed ? null : actions}
               {context === "desktop" && (
-                <StyledIconButton
+                <IconButton
                   variant="tertiary"
                   onClick={() => setCollapsed((prev) => !prev)}
-                  collapsed={collapsed}
                   aria-label={collapsed ? t("launchpad.expand") : t("launchpad.collapse")}
                   title={collapsed ? t("launchpad.expand") : t("launchpad.collapse")}
                   aria-controls={containerId}
                 >
-                  <MenuFold />
-                </StyledIconButton>
+                  {collapsed ? <ArrowRightShortLine /> : <ArrowLeftShortLine />}
+                </IconButton>
               )}
             </ActionsContainer>
           </HeaderContainer>

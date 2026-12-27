@@ -689,6 +689,7 @@ export type GQLLearningpath = GQLBaseLearningpath & {
   introduction?: Maybe<Scalars['String']['output']>;
   isBasedOn?: Maybe<Scalars['Int']['output']>;
   isMyNDLAOwner: Scalars['Boolean']['output'];
+  isSaved: Scalars['Boolean']['output'];
   lastUpdated: Scalars['String']['output'];
   learningstepUrl: Scalars['String']['output'];
   learningsteps: Array<GQLLearningpathStep>;
@@ -944,12 +945,14 @@ export type GQLMutation = {
   moveMyNdlaResources: Scalars['Boolean']['output'];
   newLearningpath: GQLMyNdlaLearningpath;
   newLearningpathStep: GQLMyNdlaLearningpathStep;
+  saveLearningpath: Scalars['Int']['output'];
   saveQuiz: Scalars['String']['output'];
   sortFolders: GQLSortResult;
   sortResources: GQLSortResult;
   sortSavedSharedFolders: GQLSortResult;
   transformArticleContent: Scalars['String']['output'];
   unFavoriteSharedFolder: Scalars['String']['output'];
+  unsaveLearningpath: Scalars['Int']['output'];
   unsaveQuiz: Scalars['String']['output'];
   updateFolder: GQLFolder;
   updateFolderStatus: Array<Scalars['String']['output']>;
@@ -1103,6 +1106,11 @@ export type GQLMutationNewLearningpathStepArgs = {
 };
 
 
+export type GQLMutationSaveLearningpathArgs = {
+  learningpathId: Scalars['Int']['input'];
+};
+
+
 export type GQLMutationSaveQuizArgs = {
   quizId: Scalars['String']['input'];
 };
@@ -1137,6 +1145,11 @@ export type GQLMutationTransformArticleContentArgs = {
 
 export type GQLMutationUnFavoriteSharedFolderArgs = {
   folderId: Scalars['String']['input'];
+};
+
+
+export type GQLMutationUnsaveLearningpathArgs = {
+  learningpathId: Scalars['Int']['input'];
 };
 
 
@@ -1617,6 +1630,7 @@ export type GQLQuery = {
   resourceTypes?: Maybe<Array<GQLResourceTypeDefinition>>;
   revisionHistory?: Maybe<GQLArticleRevisionHistory>;
   revisions: Array<Scalars['Int']['output']>;
+  savedLearningpaths: GQLSavedLearningpathSearchResult;
   savedQuizzes: GQLQuizSearchResult;
   search?: Maybe<GQLSearch>;
   searchWithoutPagination?: Maybe<GQLSearchWithoutPagination>;
@@ -1871,6 +1885,12 @@ export type GQLQueryRevisionsArgs = {
 };
 
 
+export type GQLQuerySavedLearningpathsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
 export type GQLQuerySavedQuizzesArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
   pageSize?: InputMaybe<Scalars['Int']['input']>;
@@ -2122,6 +2142,14 @@ export type GQLResourceTypeDefinition = {
   id: Scalars['String']['output'];
   name: Scalars['String']['output'];
   subtypes?: Maybe<Array<GQLResourceTypeDefinition>>;
+};
+
+export type GQLSavedLearningpathSearchResult = {
+  __typename?: 'SavedLearningpathSearchResult';
+  page: Scalars['Int']['output'];
+  pageSize: Scalars['Int']['output'];
+  results: Array<GQLLearningpath>;
+  totalCount: Scalars['Int']['output'];
 };
 
 export type GQLSearch = {
@@ -2733,6 +2761,7 @@ export type GQLResolversTypes = {
   ResourceMetaData: ResolverTypeWrapper<GQLResourceMetaData>;
   ResourceType: ResolverTypeWrapper<GQLResourceType>;
   ResourceTypeDefinition: ResolverTypeWrapper<GQLResourceTypeDefinition>;
+  SavedLearningpathSearchResult: ResolverTypeWrapper<GQLSavedLearningpathSearchResult>;
   Search: ResolverTypeWrapper<Omit<GQLSearch, 'results'> & { results: Array<GQLResolversTypes['SearchResult']> }>;
   SearchContext: ResolverTypeWrapper<GQLSearchContext>;
   SearchContextResourceTypes: ResolverTypeWrapper<GQLSearchContextResourceTypes>;
@@ -2913,6 +2942,7 @@ export type GQLResolversParentTypes = {
   ResourceMetaData: GQLResourceMetaData;
   ResourceType: GQLResourceType;
   ResourceTypeDefinition: GQLResourceTypeDefinition;
+  SavedLearningpathSearchResult: GQLSavedLearningpathSearchResult;
   Search: Omit<GQLSearch, 'results'> & { results: Array<GQLResolversParentTypes['SearchResult']> };
   SearchContext: GQLSearchContext;
   SearchContextResourceTypes: GQLSearchContextResourceTypes;
@@ -3486,6 +3516,7 @@ export type GQLLearningpathResolvers<ContextType = any, ParentType extends GQLRe
   introduction?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   isBasedOn?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   isMyNDLAOwner?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
+  isSaved?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
   lastUpdated?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   learningstepUrl?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   learningsteps?: Resolver<Array<GQLResolversTypes['LearningpathStep']>, ParentType, ContextType>;
@@ -3638,12 +3669,14 @@ export type GQLMutationResolvers<ContextType = any, ParentType extends GQLResolv
   moveMyNdlaResources?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType, RequireFields<GQLMutationMoveMyNdlaResourcesArgs, 'resourceIds'>>;
   newLearningpath?: Resolver<GQLResolversTypes['MyNdlaLearningpath'], ParentType, ContextType, RequireFields<GQLMutationNewLearningpathArgs, 'params'>>;
   newLearningpathStep?: Resolver<GQLResolversTypes['MyNdlaLearningpathStep'], ParentType, ContextType, RequireFields<GQLMutationNewLearningpathStepArgs, 'learningpathId' | 'params'>>;
+  saveLearningpath?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType, RequireFields<GQLMutationSaveLearningpathArgs, 'learningpathId'>>;
   saveQuiz?: Resolver<GQLResolversTypes['String'], ParentType, ContextType, RequireFields<GQLMutationSaveQuizArgs, 'quizId'>>;
   sortFolders?: Resolver<GQLResolversTypes['SortResult'], ParentType, ContextType, RequireFields<GQLMutationSortFoldersArgs, 'sortedIds'>>;
   sortResources?: Resolver<GQLResolversTypes['SortResult'], ParentType, ContextType, RequireFields<GQLMutationSortResourcesArgs, 'sortedIds'>>;
   sortSavedSharedFolders?: Resolver<GQLResolversTypes['SortResult'], ParentType, ContextType, RequireFields<GQLMutationSortSavedSharedFoldersArgs, 'sortedIds'>>;
   transformArticleContent?: Resolver<GQLResolversTypes['String'], ParentType, ContextType, RequireFields<GQLMutationTransformArticleContentArgs, 'content'>>;
   unFavoriteSharedFolder?: Resolver<GQLResolversTypes['String'], ParentType, ContextType, RequireFields<GQLMutationUnFavoriteSharedFolderArgs, 'folderId'>>;
+  unsaveLearningpath?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType, RequireFields<GQLMutationUnsaveLearningpathArgs, 'learningpathId'>>;
   unsaveQuiz?: Resolver<GQLResolversTypes['String'], ParentType, ContextType, RequireFields<GQLMutationUnsaveQuizArgs, 'quizId'>>;
   updateFolder?: Resolver<GQLResolversTypes['Folder'], ParentType, ContextType, RequireFields<GQLMutationUpdateFolderArgs, 'id'>>;
   updateFolderStatus?: Resolver<Array<GQLResolversTypes['String']>, ParentType, ContextType, RequireFields<GQLMutationUpdateFolderStatusArgs, 'folderId' | 'status'>>;
@@ -4008,6 +4041,7 @@ export type GQLQueryResolvers<ContextType = any, ParentType extends GQLResolvers
   resourceTypes?: Resolver<Maybe<Array<GQLResolversTypes['ResourceTypeDefinition']>>, ParentType, ContextType>;
   revisionHistory?: Resolver<Maybe<GQLResolversTypes['ArticleRevisionHistory']>, ParentType, ContextType, RequireFields<GQLQueryRevisionHistoryArgs, 'id'>>;
   revisions?: Resolver<Array<GQLResolversTypes['Int']>, ParentType, ContextType, RequireFields<GQLQueryRevisionsArgs, 'articleId'>>;
+  savedLearningpaths?: Resolver<GQLResolversTypes['SavedLearningpathSearchResult'], ParentType, ContextType, Partial<GQLQuerySavedLearningpathsArgs>>;
   savedQuizzes?: Resolver<GQLResolversTypes['QuizSearchResult'], ParentType, ContextType, Partial<GQLQuerySavedQuizzesArgs>>;
   search?: Resolver<Maybe<GQLResolversTypes['Search']>, ParentType, ContextType, Partial<GQLQuerySearchArgs>>;
   searchWithoutPagination?: Resolver<Maybe<GQLResolversTypes['SearchWithoutPagination']>, ParentType, ContextType, Partial<GQLQuerySearchWithoutPaginationArgs>>;
@@ -4138,6 +4172,13 @@ export type GQLResourceTypeDefinitionResolvers<ContextType = any, ParentType ext
   id?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   name?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   subtypes?: Resolver<Maybe<Array<GQLResolversTypes['ResourceTypeDefinition']>>, ParentType, ContextType>;
+};
+
+export type GQLSavedLearningpathSearchResultResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['SavedLearningpathSearchResult'] = GQLResolversParentTypes['SavedLearningpathSearchResult']> = {
+  page?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
+  pageSize?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
+  results?: Resolver<Array<GQLResolversTypes['Learningpath']>, ParentType, ContextType>;
+  totalCount?: Resolver<GQLResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type GQLSearchResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Search'] = GQLResolversParentTypes['Search']> = {
@@ -4540,6 +4581,7 @@ export type GQLResolvers<ContextType = any> = {
   ResourceMetaData?: GQLResourceMetaDataResolvers<ContextType>;
   ResourceType?: GQLResourceTypeResolvers<ContextType>;
   ResourceTypeDefinition?: GQLResourceTypeDefinitionResolvers<ContextType>;
+  SavedLearningpathSearchResult?: GQLSavedLearningpathSearchResultResolvers<ContextType>;
   Search?: GQLSearchResolvers<ContextType>;
   SearchContext?: GQLSearchContextResolvers<ContextType>;
   SearchContextResourceTypes?: GQLSearchContextResourceTypesResolvers<ContextType>;

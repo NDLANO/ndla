@@ -83,7 +83,11 @@ class ComponentRegistry(properties: LearningpathApiProperties) extends TapirAppl
 
   implicit lazy val standaloneIndexing: StandaloneIndexing = new StandaloneIndexing
 
-  override implicit lazy val standaloneJobs: Seq[StandaloneJob]      = Seq(standaloneIndexing)
+  implicit lazy val standaloneSavedLearningpathsMigration: StandaloneSavedLearningpathsMigration =
+    new StandaloneSavedLearningpathsMigration
+
+  override implicit lazy val standaloneJobs: Seq[StandaloneJob] =
+    Seq(standaloneIndexing, standaloneSavedLearningpathsMigration)
   implicit lazy val standaloneJobController: StandaloneJobController = new StandaloneJobController
 
   given swaggerInfo: SwaggerInfo =
