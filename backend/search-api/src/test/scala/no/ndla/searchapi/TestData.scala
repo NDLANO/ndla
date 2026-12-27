@@ -207,6 +207,7 @@ object TestData {
     None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -237,6 +238,7 @@ object TestData {
     None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -267,6 +269,7 @@ object TestData {
     None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -586,6 +589,7 @@ object TestData {
     revisionDate = None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     disclaimer = OptLanguageFields.empty,
     traits = List.empty,
   )
@@ -622,6 +626,7 @@ object TestData {
     responsible = None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     comments = Seq.empty,
     priority = Priority.Unspecified,
     started = false,
@@ -690,6 +695,7 @@ object TestData {
     responsible = None,
     slug = None,
     pageTemplate = None,
+    headerLinks = None,
     comments = Seq.empty,
     priority = Priority.Unspecified,
     started = false,

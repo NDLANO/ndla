@@ -18,6 +18,7 @@ import no.ndla.common.model.domain.*
 import no.ndla.common.model.domain.language.OptLanguageFields
 import no.ndla.language.model.{Iso639, LanguageField}
 import no.ndla.mapping.License.getLicense
+import no.ndla.validation.HeaderLinksValidator.validateHeaderLinks
 import no.ndla.validation.HtmlTagRules.{allLegalTags, stringToJsoupDocument}
 import no.ndla.validation.PageTemplateValidator.validatePageTemplate
 import no.ndla.validation.SlugValidator.validateSlug
@@ -72,7 +73,8 @@ class ContentValidator(using articleRepository: ArticleRepository, props: Props)
       article.visualElement.flatMap(v => validateVisualElement(v)) ++
       validateRevisionDate(article.revisionDate) ++
       validateSlug(article.slug, article.articleType, article.id, slugExists) ++
-      validatePageTemplate(article.pageTemplate, article.articleType)
+      validatePageTemplate(article.pageTemplate, article.articleType) ++
+      validateHeaderLinks(article.headerLinks, article.articleType)
     if (validationErrors.isEmpty) {
       Success(article)
     } else {

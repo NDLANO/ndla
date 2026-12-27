@@ -183,6 +183,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       responsible = None,
       slug = None,
       pageTemplate = None,
+      headerLinks = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -233,6 +234,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       responsible = None,
       slug = None,
       pageTemplate = None,
+      headerLinks = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -273,6 +275,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       responsible = None,
       slug = None,
       pageTemplate = None,
+      headerLinks = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -346,6 +349,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       responsible = None,
       slug = None,
       pageTemplate = None,
+      headerLinks = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -394,6 +398,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       responsible = None,
       slug = None,
       pageTemplate = None,
+      headerLinks = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -589,6 +594,32 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     deleted.pageTemplate should be(None)
     updated.pageTemplate should be(Some(PageTemplate.Landing))
     unchanged.pageTemplate should be(Some(PageTemplate.Landing))
+  }
+
+  test("toDomainArticle(UpdateArticle) should update headerLinks correctly") {
+    val beforeUpdate = TestData.sampleDomainArticle.copy(headerLinks = Some(Seq(1L, 2L)))
+
+    val Success(cleared) = service.toDomainArticle(
+      beforeUpdate,
+      TestData.sampleApiUpdateArticle.copy(headerLinks = Some(Seq.empty)),
+      TestData.userWithWriteAccess,
+    ): @unchecked
+
+    val Success(updated) = service.toDomainArticle(
+      beforeUpdate,
+      TestData.sampleApiUpdateArticle.copy(headerLinks = Some(Seq(3L))),
+      TestData.userWithWriteAccess,
+    ): @unchecked
+
+    val Success(unchanged) = service.toDomainArticle(
+      beforeUpdate,
+      TestData.sampleApiUpdateArticle.copy(headerLinks = None),
+      TestData.userWithWriteAccess,
+    ): @unchecked
+
+    cleared.headerLinks should be(None)
+    updated.headerLinks should be(Some(Seq(3L)))
+    unchanged.headerLinks should be(Some(Seq(1L, 2L)))
   }
 
   test("toDomainArticle should clone files if existing files appear in new language") {
@@ -797,6 +828,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
       responsible = None,
       slug = Some("kjempe-slug"),
       pageTemplate = None,
+      headerLinks = None,
       comments = Seq.empty,
       priority = Priority.Unspecified,
       started = false,
@@ -838,6 +870,7 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
         revisionDate = None,
         slug = Some("kjempe-slug"),
         pageTemplate = None,
+        headerLinks = None,
         disclaimer = OptLanguageFields.withValue("articleDisclaimer", "nb"),
         traits = List.empty,
       )

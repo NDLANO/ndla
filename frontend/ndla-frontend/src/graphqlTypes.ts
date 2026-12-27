@@ -3070,6 +3070,7 @@ export type GQLAboutPageLeaf_ArticleFragment = {
   title: string;
   metaDescription: string;
   supportedLanguages: Array<string>;
+  headerLinks: Array<{ __typename: "Article"; id: number; title: string; slug: string | null }>;
   visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
   requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
   transformedContent: {
@@ -3272,6 +3273,7 @@ export type GQLAboutPageQuery = {
     title: string;
     metaDescription: string;
     supportedLanguages: Array<string>;
+    headerLinks: Array<{ __typename: "Article"; id: number; title: string; slug: string | null }>;
     visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
     requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
     transformedContent: {

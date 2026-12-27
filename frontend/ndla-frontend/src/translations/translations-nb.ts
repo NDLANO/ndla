@@ -1038,6 +1038,7 @@ const translations = {
   },
   aboutPage: {
     nav: "Informasjonssider",
+    shortcuts: "Snarveier",
   },
   toolboxPage: {
     introduction:

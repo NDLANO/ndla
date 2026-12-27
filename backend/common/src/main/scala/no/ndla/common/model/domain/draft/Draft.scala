@@ -50,6 +50,7 @@ case class Draft(
     responsible: Option[Responsible],
     slug: Option[String],
     pageTemplate: Option[PageTemplate],
+    headerLinks: Option[Seq[Long]],
     comments: Seq[Comment],
     priority: Priority,
     started: Boolean,

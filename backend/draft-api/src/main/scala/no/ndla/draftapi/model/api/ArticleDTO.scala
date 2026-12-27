@@ -89,6 +89,8 @@ case class ArticleDTO(
     slug: Option[String],
     @description("The page template used to render the frontpage article. Possible values are landing")
     pageTemplate: Option[PageTemplate],
+    @description("Ids of the frontpage articles linked from the header of the frontpage article")
+    headerLinks: Seq[Long],
     @description("Information about comments attached to the article")
     comments: Seq[CommentDTO],
     @description("If the article should be prioritized. Possible values are prioritized, on-hold, unspecified")

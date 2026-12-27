@@ -33,6 +33,7 @@ import type {
   GQLResourceEmbed,
   GQLTransformedArticleContent,
 } from "../types/schema";
+import { loadManyOrThrow } from "../utils/apiHelpers";
 
 export const Query = {
   async article(_: any, { id, revision }: GQLQueryArticleArgs, context: ContextWithLoaders): Promise<ArticleV2DTO> {
@@ -176,6 +177,13 @@ export const resolvers = {
       context: ContextWithLoaders,
     ): Promise<GQLRelatedContent[]> {
       return fetchRelatedContent(article, args, context);
+    },
+    async headerLinks(article: ArticleV2DTO, _: any, context: ContextWithLoaders): Promise<ArticleV2DTO[]> {
+      const articles = await loadManyOrThrow(
+        context.loaders.articlesLoader,
+        (article.headerLinks ?? []).map((id) => `${id}`),
+      );
+      return articles.filter((headerLink): headerLink is ArticleV2DTO => !!headerLink);
     },
     visualElementEmbed(
       article: ArticleV2DTO,

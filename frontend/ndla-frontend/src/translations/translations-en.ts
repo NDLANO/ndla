@@ -1038,6 +1038,7 @@ const translations = {
   },
   aboutPage: {
     nav: "Information pages",
+    shortcuts: "Shortcuts",
   },
   subjectPage: {
     topicsTitle: "Topics in {{topic}}",

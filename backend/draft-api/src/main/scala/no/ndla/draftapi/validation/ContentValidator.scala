@@ -29,6 +29,7 @@ import no.ndla.draftapi.service.ConverterService
 import no.ndla.language.model.Iso639
 import no.ndla.mapping.License.getLicense
 import no.ndla.network.tapir.auth.TokenUser
+import no.ndla.validation.HeaderLinksValidator.validateHeaderLinks
 import no.ndla.validation.HtmlTagRules.{allLegalTags, stringToJsoupDocument}
 import no.ndla.validation.PageTemplateValidator.validatePageTemplate
 import no.ndla.validation.SlugValidator.validateSlug
@@ -109,6 +110,7 @@ class ContentValidator(using
         article.visualElement.flatMap(v => validateVisualElement(v)) ++
         validateSlug(article.slug, article.articleType, article.id, slugExists) ++
         validatePageTemplate(article.pageTemplate, article.articleType) ++
+        validateHeaderLinks(article.headerLinks, article.articleType) ++
         validateResponsible(article)
       else Seq.empty
 

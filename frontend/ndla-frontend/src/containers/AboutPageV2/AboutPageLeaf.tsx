@@ -34,10 +34,11 @@ import config from "../../config";
 import { ABOUT_PATH } from "../../constants";
 import type { GQLAboutPageLeaf_ArticleFragment } from "../../graphqlTypes";
 import type { Breadcrumb } from "../../interfaces";
+import { toAbout } from "../../routeHelpers";
 import { getArticleScripts } from "../../util/getArticleScripts";
 import { structuredArticleDataFragment } from "../../util/getStructuredDataFromArticle";
 import { baseArticleFragment, transformArticle } from "../../util/transformArticle";
-import { AboutPageHeader } from "./AboutPageHeader";
+import { AboutPageHeader, type AboutPageHeaderLink } from "./AboutPageHeader";
 
 interface Props {
   article: GQLAboutPageLeaf_ArticleFragment;
@@ -124,15 +125,25 @@ interface TemplateProps {
   licenseAccordion: ReactNode;
   breadcrumbs: SimpleBreadcrumbItem[];
   visualElement?: ImageMetaData;
+  headerLinks: AboutPageHeaderLink[];
 }
 
-const LandingTemplate = ({ title, introduction, content, licenseProps, breadcrumbs, visualElement }: TemplateProps) => (
+const LandingTemplate = ({
+  title,
+  introduction,
+  content,
+  licenseProps,
+  breadcrumbs,
+  visualElement,
+  headerLinks,
+}: TemplateProps) => (
   <>
     <AboutPageHeader
       title={title}
       introduction={introduction}
       breadcrumbs={breadcrumbs}
       hero={!!visualElement && <HeroImage embed={visualElement} />}
+      links={headerLinks}
     />
     <ArticleWrapper {...licenseProps}>
       <LandingArticleContent>{content}</LandingArticleContent>
@@ -173,8 +184,16 @@ interface AboutPageBodyProps extends TemplateProps {
 
 const AboutPageBody = ({ pageTemplate, breadcrumbs, ...props }: AboutPageBodyProps) => {
   switch (pageTemplate) {
-    case "landing":
-      return <LandingTemplate {...props} breadcrumbs={breadcrumbs.length > 2 ? breadcrumbs : []} />;
+    case "landing": {
+      const isSubpage = breadcrumbs.length > 2;
+      return (
+        <LandingTemplate
+          {...props}
+          breadcrumbs={isSubpage ? breadcrumbs : []}
+          headerLinks={isSubpage ? [] : props.headerLinks}
+        />
+      );
+    }
     case null:
       return <ArticleTemplate {...props} breadcrumbs={breadcrumbs} />;
     default:
@@ -254,6 +273,9 @@ export const AboutPageLeaf = ({ article: _article, crumbs }: Props) => {
         licenseAccordion={licenseAccordion}
         breadcrumbs={crumbs.map((crumb) => ({ ...crumb, to: crumb.url }))}
         visualElement={visualElement}
+        headerLinks={_article.headerLinks.flatMap((link) =>
+          link.slug ? [{ id: link.id, title: link.title, to: toAbout(link.slug) }] : [],
+        )}
       />
     </main>
   );
@@ -272,6 +294,11 @@ AboutPageLeaf.fragments = {
       language
       published
       pageTemplate
+      headerLinks {
+        id
+        title
+        slug
+      }
       visualElementEmbed {
         content
       }

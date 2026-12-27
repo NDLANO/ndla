@@ -6,11 +6,20 @@
  *
  */
 
+import { ArrowRightLine } from "@ndla/icons";
 import { Heading, PageContent } from "@ndla/primitives";
+import { SafeLinkButton } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import { HomeBreadcrumb, type SimpleBreadcrumbItem } from "@ndla/ui";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { SKIP_TO_CONTENT_ID } from "../../constants";
+
+export interface AboutPageHeaderLink {
+  id: number;
+  title: string;
+  to: string;
+}
 
 interface Props {
   title: ReactNode;
@@ -18,6 +27,7 @@ interface Props {
   breadcrumbs?: SimpleBreadcrumbItem[];
   hero?: ReactNode;
   variant?: "frontpage" | "article";
+  links?: AboutPageHeaderLink[];
 }
 
 const HeroWrapper = styled("div", {
@@ -82,6 +92,52 @@ const TitleWrapper = styled("div", {
   },
 });
 
+const HeaderBody = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "medium",
+    tablet: {
+      gap: "large",
+    },
+    desktop: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: "xxlarge",
+      "& > *": {
+        flex: "1",
+      },
+    },
+  },
+});
+
+const LinkList = styled("ul", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "small",
+    listStyle: "none",
+    tablet: {
+      flexDirection: "row",
+      "& > li": {
+        flex: "1",
+      },
+    },
+    desktop: {
+      flexDirection: "column",
+      gap: "xxsmall",
+      padding: "small",
+    },
+  },
+});
+
+const HeaderLink = styled(SafeLinkButton, {
+  base: {
+    width: "full",
+    justifyContent: "space-between",
+  },
+});
+
 const Introduction = styled("p", {
   base: {
     textStyle: "body.large",
@@ -99,21 +155,46 @@ const Introduction = styled("p", {
   },
 });
 
-export const AboutPageHeader = ({ title, introduction, breadcrumbs, hero, variant = "frontpage" }: Props) => (
-  <div>
-    {!!hero && <HeroWrapper>{hero}</HeroWrapper>}
-    <HeaderSection breadcrumbs={!!breadcrumbs?.length}>
-      <PageContent variant={variant === "article" ? "content" : "page"}>
-        <HeaderContent>
-          {!!breadcrumbs?.length && <HomeBreadcrumb items={breadcrumbs} />}
-          <TitleWrapper>
-            <Heading id={SKIP_TO_CONTENT_ID} tabIndex={-1}>
-              {title}
-            </Heading>
-            {!!introduction && <Introduction variant={variant}>{introduction}</Introduction>}
-          </TitleWrapper>
-        </HeaderContent>
-      </PageContent>
-    </HeaderSection>
-  </div>
-);
+export const AboutPageHeader = ({ title, introduction, breadcrumbs, hero, variant = "frontpage", links }: Props) => {
+  const { t } = useTranslation();
+  const titleWrapper = (
+    <TitleWrapper>
+      <Heading id={SKIP_TO_CONTENT_ID} tabIndex={-1}>
+        {title}
+      </Heading>
+      {!!introduction && <Introduction variant={variant}>{introduction}</Introduction>}
+    </TitleWrapper>
+  );
+
+  return (
+    <div>
+      {!!hero && <HeroWrapper>{hero}</HeroWrapper>}
+      <HeaderSection breadcrumbs={!!breadcrumbs?.length}>
+        <PageContent variant={variant === "article" ? "content" : "page"}>
+          <HeaderContent>
+            {!!breadcrumbs?.length && <HomeBreadcrumb items={breadcrumbs} />}
+            {links?.length ? (
+              <HeaderBody>
+                {titleWrapper}
+                <nav aria-label={t("aboutPage.shortcuts")}>
+                  <LinkList>
+                    {links.map((link) => (
+                      <li key={link.id}>
+                        <HeaderLink to={link.to} variant="secondary">
+                          {link.title}
+                          <ArrowRightLine />
+                        </HeaderLink>
+                      </li>
+                    ))}
+                  </LinkList>
+                </nav>
+              </HeaderBody>
+            ) : (
+              titleWrapper
+            )}
+          </HeaderContent>
+        </PageContent>
+      </HeaderSection>
+    </div>
+  );
+};

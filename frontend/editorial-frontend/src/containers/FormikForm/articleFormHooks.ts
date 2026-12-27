@@ -87,6 +87,7 @@ export interface TopicArticleFormType extends ArticleFormType {
 export interface FrontpageArticleFormType extends ArticleFormType {
   visualElement: Descendant[];
   pageTemplate?: PageTemplate;
+  headerLinks: number[];
 }
 
 type HooksInputObject<T extends ArticleFormType> = {

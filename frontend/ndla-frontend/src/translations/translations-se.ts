@@ -1033,6 +1033,7 @@ const translations = {
   },
   aboutPage: {
     nav: "Informasjonssider",
+    shortcuts: "Snarveier",
   },
   subjectPage: {
     topicsTitle: "Emner i {{topic}}",
