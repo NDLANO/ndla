@@ -169,6 +169,7 @@ def _deploy_command(
             }
         },
     }
+    kubectl.get_cronjob_names.return_value = []
     hooks = Mock()
     monkeypatch.setattr(deploy, "environment_is_correctly_set_up", lambda: True)
     monkeypatch.setattr(deploy, "_validate_branch", lambda _ci, _assume_yes: None)

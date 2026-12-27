@@ -19,6 +19,10 @@ module "deployment_concept_api" {
   env_from_secrets = [
     "concept-api-database",
   ]
+
+  standalone_cronjobs = {
+    index = local.index_cronjob
+  }
 }
 
 resource "kubernetes_service_v1" "concept_api" {

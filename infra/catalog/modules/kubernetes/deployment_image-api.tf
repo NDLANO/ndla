@@ -23,6 +23,10 @@ module "deployment_image_api" {
     "image-api-secrets",
     "image-api-database",
   ]
+
+  standalone_cronjobs = {
+    index = local.index_cronjob
+  }
 }
 
 resource "kubernetes_service_v1" "image_api" {

@@ -23,6 +23,10 @@ module "deployment_draft_api" {
     "draft-api-database",
     "draft-api-secrets",
   ]
+
+  standalone_cronjobs = {
+    index = local.index_cronjob
+  }
 }
 
 resource "kubernetes_service_v1" "draft_api" {

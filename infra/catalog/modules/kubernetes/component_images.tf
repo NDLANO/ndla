@@ -4,7 +4,6 @@ locals {
     "article-api",
     "audio-api",
     "concept-api",
-    "cronjob-index-api",
     "cronjob-sitemap",
     "draft-api",
     "editorial-frontend",

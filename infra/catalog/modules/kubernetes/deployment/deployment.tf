@@ -16,9 +16,10 @@ locals {
     name = var.name
   }
 
-  template_labels = local.metadata_labels
-  container_name  = coalesce(var.container_name, var.name)
-  primary_port    = var.ports[0].container_port
+  template_labels      = local.metadata_labels
+  container_name       = coalesce(var.container_name, var.name)
+  primary_port         = var.ports[0].container_port
+  service_account_name = var.create_service_account ? kubernetes_service_account_v1.this[0].metadata[0].name : var.service_account_name
 
   template_annotations = var.instrumentation_inject == null ? {} : {
     "instrumentation.opentelemetry.io/inject-${var.instrumentation_inject}" = "true"
@@ -120,7 +121,7 @@ resource "kubernetes_deployment_v1" "this" {
       }
 
       spec {
-        service_account_name = var.create_service_account ? kubernetes_service_account_v1.this[0].metadata[0].name : var.service_account_name
+        service_account_name = local.service_account_name
 
         container {
           name  = local.container_name
