@@ -6,15 +6,25 @@
  *
  */
 
-import { PageContent, SwitchControl, SwitchHiddenInput, SwitchLabel, SwitchRoot, SwitchThumb } from "@ndla/primitives";
+import {
+  MessageBox,
+  PageContent,
+  SwitchControl,
+  SwitchHiddenInput,
+  SwitchLabel,
+  SwitchRoot,
+  SwitchThumb,
+} from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
 import type { ArticleRevisionHistoryDTO, ArticleDTO, PageTemplate } from "@ndla/types-backend/draft-api";
 import { useField, useFormikContext } from "formik";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import FormAccordion from "../../../../components/Accordion/FormAccordion";
 import FormAccordions from "../../../../components/Accordion/FormAccordions";
+import { landingPageSectionTypes } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
 import { STORED_HIDE_COMMENTS } from "../../../../constants";
+import { findNodesByType } from "../../../../util/slateHelpers";
 import { CopyrightFieldGroup, VersionAndNotesPanel, MetaDataField } from "../../../FormikForm";
 import type { FrontpageArticleFormType } from "../../../FormikForm/articleFormHooks";
 import { useLocalStorageBooleanState } from "../../../WelcomePage/hooks/storedFilterHooks";
@@ -58,9 +68,12 @@ interface Props {
 const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLanguage, articleChanged }: Props) => {
   const [hideComments, setHideComments] = useLocalStorageBooleanState(STORED_HIDE_COMMENTS);
   const { t } = useTranslation();
-  const { errors } = useFormikContext<FrontpageArticleFormType>();
+  const { errors, values } = useFormikContext<FrontpageArticleFormType>();
   const [pageTemplateField, , pageTemplateHelpers] = useField<PageTemplate | undefined>("pageTemplate");
   const isLandingPage = pageTemplateField.value === "landing";
+  const [blocked, setBlocked] = useState(false);
+  const hasLandingPageBlocks = findNodesByType(values.content, ...landingPageSectionTypes).length > 0;
+  if (blocked && !hasLandingPageBlocks) setBlocked(false);
 
   const contentTitleFields = useMemo<FlatArticleKeys[]>(
     () => ["title.title", "introduction.introduction", "content.content"],
@@ -75,7 +88,11 @@ const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLangua
       <StyledControls>
         <SwitchRoot
           checked={isLandingPage}
-          onCheckedChange={(details) => pageTemplateHelpers.setValue(details.checked ? "landing" : undefined)}
+          onCheckedChange={(details) => {
+            const isBlocked = !details.checked && hasLandingPageBlocks;
+            setBlocked(isBlocked);
+            if (!isBlocked) pageTemplateHelpers.setValue(details.checked ? "landing" : undefined);
+          }}
         >
           <SwitchLabel>{t("frontpageArticleForm.isFrontpageArticle.toggleArticle")}</SwitchLabel>
           <SwitchControl>
@@ -93,6 +110,9 @@ const FrontpageArticlePanels = ({ article, articleRevisionHistory, articleLangua
           </SwitchRoot>
         )}
       </StyledControls>
+      {!!blocked && (
+        <MessageBox variant="warning">{t("frontpageArticleForm.isFrontpageArticle.landingBlocksOnly")}</MessageBox>
+      )}
       <StyledWrapper showComments={!hideComments}>
         <FormAccordions defaultOpen={["frontpage-article-content"]}>
           <FormAccordion

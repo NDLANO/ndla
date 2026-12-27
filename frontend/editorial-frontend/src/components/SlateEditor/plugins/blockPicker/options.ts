@@ -16,9 +16,11 @@ export interface BlockPickerOptions {
   actionsToShowInAreas: { [key: string]: string[] };
 }
 
+export const defaultIllegalAreas: Element["type"][] = [BLOCK_QUOTE_ELEMENT_TYPE, LIST_ELEMENT_TYPE];
+
 const defaultOptions: BlockPickerOptions = {
   allowedPickAreas: [PARAGRAPH_ELEMENT_TYPE, HEADING_ELEMENT_TYPE],
-  illegalAreas: [BLOCK_QUOTE_ELEMENT_TYPE, LIST_ELEMENT_TYPE],
+  illegalAreas: defaultIllegalAreas,
   actionsToShowInAreas: {},
 };
 

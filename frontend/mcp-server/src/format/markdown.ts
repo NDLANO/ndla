@@ -58,6 +58,10 @@ const link = (href: string | undefined, text: string | undefined): string => {
 const placeholder = (kind: string, content: string, credit?: string): string =>
   `<p><strong>${kind}:</strong> ${content}${credit ? ` (${plain(credit)})` : ""}</p>`;
 
+/** Links in blocks are either absolute, e.g. mailto:, or paths on ndla.no. */
+const blockUrl = (url: string | undefined): string | undefined =>
+  url && /^[a-z][a-z\d+.-]*:/i.test(url) ? url : toNdlaUrl(url);
+
 export const htmlToMarkdown = (html: string | undefined | null): string => (html ? turndown.turndown(html).trim() : "");
 
 interface EmbedContext {
@@ -181,6 +185,10 @@ const renderEmbed = (meta: EmbedMetaData, inner: string, ctx: EmbedContext): str
     case "link-block": {
       const date = meta.embedData.date ? ` (${plain(meta.embedData.date)})` : "";
       return `<p>${link(toNdlaUrl(meta.embedData.url), meta.embedData.title)}${date}</p>`;
+    }
+    case "page-teaser": {
+      const url = meta.embedData.url ? `<p>${link(blockUrl(meta.embedData.url), meta.embedData.urlText)}</p>` : "";
+      return `<p><strong>${plain(meta.embedData.title)}</strong></p>${inner}${url}`;
     }
     case "symbol":
     case "comment":

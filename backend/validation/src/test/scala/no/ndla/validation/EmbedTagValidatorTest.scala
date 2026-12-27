@@ -844,4 +844,30 @@ class EmbedTagValidatorTest extends UnitSuite {
     val res = TagValidator.validate("content", s"""<$EmbedTagName $attrs></$EmbedTagName>""")
     res.headOption should be(None)
   }
+
+  test("validate should accept rich text in page teasers but not headings") {
+    val attrs = Map[TagAttribute, String](
+      TagAttribute.DataResource   -> EmbedType.PageTeaser.toString,
+      TagAttribute.DataTitle      -> "Om strategien",
+      TagAttribute.DataImageSide  -> "left",
+      TagAttribute.DataBackground -> "brand1",
+    )
+    val valid = generateTagWithAttrsAndChildren(attrs, "<p>Tekst</p><ul><li>Punkt</li></ul>")
+    TagValidator.validate("content", valid) should be(Seq.empty)
+
+    val invalid = generateTagWithAttrsAndChildren(attrs, "<h2>Overskrift</h2>")
+    findErrorByMessage(TagValidator.validate("content", invalid), "can only have the following children tags") should
+      not be None
+  }
+
+  test("validate should reject an unknown background on page teasers") {
+    val tag = generateTagWithAttrs(
+      Map(
+        TagAttribute.DataResource   -> EmbedType.PageTeaser.toString,
+        TagAttribute.DataTitle      -> "Om strategien",
+        TagAttribute.DataBackground -> "pink",
+      )
+    )
+    TagValidator.validate("content", tag).map(_.field) should be(Seq("content"))
+  }
 }

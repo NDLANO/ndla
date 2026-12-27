@@ -57,6 +57,7 @@ import { markSerializer } from "../components/SlateEditor/plugins/mark";
 import { mathmlSerializer } from "../components/SlateEditor/plugins/mathml/mathSerializer";
 import { noEmbedSerializer } from "../components/SlateEditor/plugins/noEmbed";
 import { noopSerializer } from "../components/SlateEditor/plugins/noop";
+import { pageTeaserSerializer } from "../components/SlateEditor/plugins/pageTeaser";
 import { paragraphSerializer } from "../components/SlateEditor/plugins/paragraph";
 import { pitchSerializer } from "../components/SlateEditor/plugins/pitch";
 import { relatedSerializer } from "../components/SlateEditor/plugins/related";
@@ -138,6 +139,7 @@ const extendedRules: SlateSerializer<any>[] = [
   keyFigureSerializer,
   contactBlockSerializer,
   campaignBlockSerializer,
+  pageTeaserSerializer,
   linkBlockListSerializer,
   audioSerializer,
   imageSerializer,

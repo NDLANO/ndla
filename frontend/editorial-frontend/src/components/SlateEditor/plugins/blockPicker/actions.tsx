@@ -15,6 +15,7 @@ import {
   ExpandDiagonalLine,
   FileListFill,
   GlobalLine,
+  ImageLine,
   LayoutColumnLine,
   LineChartLine,
   LinkMedium,
@@ -48,6 +49,7 @@ import { H5P_ELEMENT_TYPE } from "../h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
+import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
 import { RELATED_ELEMENT_TYPE } from "../related/types";
 import { TABLE_ELEMENT_TYPE } from "../table/types";
@@ -167,9 +169,16 @@ export const frontpageActions = commonActions.concat(
   },
 );
 
-const landingPageSectionActions: Action[] = [];
+const landingPageSectionActions: Action[] = [
+  {
+    data: { type: PAGE_TEASER_ELEMENT_TYPE, object: "pageTeaser" },
+    icon: <ImageLine />,
+  },
+];
 
 export const landingPageActions = frontpageActions.concat(landingPageSectionActions);
+
+export const landingPageSectionTypes = landingPageSectionActions.map((action) => action.data.type);
 
 export const learningResourceActions = commonActions.concat(
   {

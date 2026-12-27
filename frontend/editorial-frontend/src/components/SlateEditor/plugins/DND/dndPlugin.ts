@@ -20,6 +20,7 @@ import { BLOCK_QUOTE_ELEMENT_TYPE } from "../blockquote/blockquoteTypes";
 import { COPYRIGHT_ELEMENT_TYPE } from "../copyright/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
+import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
 import { TABLE_CAPTION_ELEMENT_TYPE } from "../table/types";
 import { DND_PLUGIN, type DndPluginOptions } from "./dndTypes";
@@ -63,6 +64,7 @@ export const dndPlugin = createPlugin<any, DndPluginOptions>({
       copyright: textBlockElements,
       details: textBlockElements,
       quote: [PARAGRAPH_ELEMENT_TYPE],
+      [PAGE_TEASER_ELEMENT_TYPE]: [PARAGRAPH_ELEMENT_TYPE, LIST_ELEMENT_TYPE],
     },
   },
   transform: (editor) => {
