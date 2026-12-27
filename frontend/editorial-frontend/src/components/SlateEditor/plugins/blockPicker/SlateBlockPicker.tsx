@@ -51,6 +51,8 @@ import { defaultExternalBlock } from "../external/utils";
 import { FILE_ELEMENT_TYPE } from "../file/types";
 import { FRAMED_CONTENT_ELEMENT_TYPE } from "../framedContent/framedContentTypes";
 import { defaultFramedContentBlock } from "../framedContent/utils";
+import { GOALS_SECTION_ELEMENT_TYPE } from "../goalsSection/types";
+import { defaultGoalsSectionBlock } from "../goalsSection/utils";
 import { isGridElement } from "../grid/queries";
 import { GRID_ELEMENT_TYPE } from "../grid/types";
 import { defaultGridBlock } from "../grid/utils";
@@ -128,6 +130,8 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
       return { type: "block", element: defaultCampaignBlock() };
     case PAGE_TEASER_ELEMENT_TYPE:
       return { type: "block", element: defaultPageTeaserBlock() };
+    case GOALS_SECTION_ELEMENT_TYPE:
+      return { type: "block", element: defaultGoalsSectionBlock() };
     case LINK_BLOCK_LIST_ELEMENT_TYPE:
       return { type: "block", element: defaultLinkBlockList() };
     case GLOSS_BLOCK_ELEMENT_TYPE:

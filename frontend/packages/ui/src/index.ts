@@ -127,6 +127,7 @@ export { GoalsSection } from "./GoalsSection/GoalsSection";
 export type { GoalsSectionProps } from "./GoalsSection/GoalsSection";
 export { GoalCard } from "./GoalsSection/GoalCard";
 export type { GoalCardProps } from "./GoalsSection/GoalCard";
+export { GoalsSectionEmbed, GoalCardEmbed } from "./GoalsSection/GoalsSectionEmbed";
 export { QuoteSection } from "./QuoteSection/QuoteSection";
 export type { QuoteSectionProps } from "./QuoteSection/QuoteSection";
 export { CallToActionSection } from "./CallToActionSection/CallToActionSection";

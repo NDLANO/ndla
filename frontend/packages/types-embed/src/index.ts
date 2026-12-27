@@ -32,6 +32,13 @@ import type { OembedEmbedData, OembedMetaData, OembedData } from "./externalType
 import type { FileEmbedData, FileMetaData } from "./fileTypes";
 import type { FootnoteData, FootnoteEmbedData, FootnoteMetaData } from "./footnoteTypes";
 import type {
+  GoalCardEmbedData,
+  GoalCardMeta,
+  GoalCardMetaData,
+  GoalsSectionEmbedData,
+  GoalsSectionMetaData,
+} from "./goalsSectionTypes";
+import type {
   H5pMetaData,
   H5pEmbedData,
   OembedProxyData,
@@ -74,7 +81,9 @@ export type EmbedData =
   | CopyrightEmbedData
   | CommentEmbedData
   | SymbolEmbedData
-  | PageTeaserEmbedData;
+  | PageTeaserEmbedData
+  | GoalsSectionEmbedData
+  | GoalCardEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -98,7 +107,9 @@ export type EmbedMetaData =
   | CopyrightMetaData
   | CommentMetaData
   | SymbolMetaData
-  | PageTeaserMetaData;
+  | PageTeaserMetaData
+  | GoalsSectionMetaData
+  | GoalCardMetaData;
 
 export type {
   ConceptMetaData,
@@ -122,6 +133,8 @@ export type {
   CommentMetaData,
   SymbolMetaData,
   PageTeaserMetaData,
+  GoalsSectionMetaData,
+  GoalCardMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -145,6 +158,8 @@ export type {
   CommentEmbedData,
   SymbolEmbedData,
   PageTeaserEmbedData,
+  GoalsSectionEmbedData,
+  GoalCardEmbedData,
 };
 
 export type { PitchMeta };
@@ -159,7 +174,7 @@ export type { ConceptData, ConceptVisualElement, ConceptVisualElementMeta };
 export type { AudioMeta };
 export type { H5pData };
 export type { CampaignBlockMeta };
-export type { PageTeaserMeta };
+export type { PageTeaserMeta, GoalCardMeta };
 export type { OembedProxyData, H5pPreviewResponse, H5pOembedData, H5pLicenseInformation, H5pInfo };
 export type { UUDisclaimerData };
 export type { MetaData } from "./baseTypes";

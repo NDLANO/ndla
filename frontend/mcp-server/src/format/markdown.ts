@@ -190,6 +190,15 @@ const renderEmbed = (meta: EmbedMetaData, inner: string, ctx: EmbedContext): str
       const url = meta.embedData.url ? `<p>${link(blockUrl(meta.embedData.url), meta.embedData.urlText)}</p>` : "";
       return `<p><strong>${plain(meta.embedData.title)}</strong></p>${inner}${url}`;
     }
+    case "goals-section": {
+      const description = meta.embedData.description ? ` ${plain(meta.embedData.description)}` : "";
+      return `<p><strong>${plain(meta.embedData.title)}</strong>${description}</p>${inner}`;
+    }
+    case "goal-card": {
+      const label = meta.embedData.label ? `${plain(meta.embedData.label)}: ` : "";
+      const url = meta.embedData.url ? `<p>${link(blockUrl(meta.embedData.url), meta.embedData.urlText)}</p>` : "";
+      return `<p><strong>${label}${plain(meta.embedData.title)}</strong></p>${inner}${url}`;
+    }
     case "symbol":
     case "comment":
       return inner;

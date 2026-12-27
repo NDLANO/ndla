@@ -8,19 +8,20 @@
 
 import { PageContent, Text } from "@ndla/primitives";
 import { styled } from "@ndla/styled-system/jsx";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { HeadingLevel } from "../types";
 
-export interface GoalsSectionProps {
+export interface GoalsSectionProps extends Omit<ComponentPropsWithRef<"section">, "title"> {
   title: ReactNode;
   description?: ReactNode;
   headingLevel?: HeadingLevel;
-  children: ReactNode;
-  className?: string;
+  /** Marks the parts that aren't editable text when the section is shown in the editor. */
+  inEditor?: boolean;
 }
 
 const StyledSection = styled("section", {
   base: {
+    fontFamily: "sans",
     background: "surface.brand.1.subtle",
     paddingBlock: "xxlarge",
     desktop: {
@@ -70,11 +71,12 @@ export const GoalsSection = ({
   description,
   headingLevel: InternalHeading = "h2",
   children,
-  className,
+  inEditor,
+  ...rest
 }: GoalsSectionProps) => (
-  <StyledSection className={className} data-embed-type="goals-section">
+  <StyledSection data-embed-type="goals-section" data-section="" {...rest}>
     <PageContent variant="page">
-      <Header>
+      <Header contentEditable={inEditor ? false : undefined}>
         <Text asChild consumeCss textStyle="heading.small">
           <InternalHeading>{title}</InternalHeading>
         </Text>

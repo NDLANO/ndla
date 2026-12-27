@@ -166,6 +166,7 @@ object TagAttribute extends Enum[TagAttribute] with CirceEnum[TagAttribute] {
   case object DataImage_Id            extends TagAttribute("data-image-id")
   case object DataIsDecorative        extends TagAttribute("data-is-decorative")
   case object DataJobTitle            extends TagAttribute("data-job-title")
+  case object DataLabel               extends TagAttribute("data-label")
   case object DataLanguage            extends TagAttribute("data-language")
   case object DataLinkText            extends TagAttribute("data-link-text")
   case object DataLowerRightX         extends TagAttribute("data-lower-right-x")

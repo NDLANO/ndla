@@ -13,6 +13,7 @@ import {
   CodeView,
   DownloadLine,
   ExpandDiagonalLine,
+  FocusMode,
   FileListFill,
   GlobalLine,
   ImageLine,
@@ -44,6 +45,7 @@ import { DETAILS_ELEMENT_TYPE } from "../details/detailsTypes";
 import { EXTERNAL_ELEMENT_TYPE } from "../external/types";
 import { FILE_ELEMENT_TYPE } from "../file/types";
 import { FRAMED_CONTENT_ELEMENT_TYPE } from "../framedContent/framedContentTypes";
+import { GOALS_SECTION_ELEMENT_TYPE } from "../goalsSection/types";
 import { GRID_ELEMENT_TYPE } from "../grid/types";
 import { H5P_ELEMENT_TYPE } from "../h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
@@ -173,6 +175,10 @@ const landingPageSectionActions: Action[] = [
   {
     data: { type: PAGE_TEASER_ELEMENT_TYPE, object: "pageTeaser" },
     icon: <ImageLine />,
+  },
+  {
+    data: { type: GOALS_SECTION_ELEMENT_TYPE, object: "goalsSection" },
+    icon: <FocusMode />,
   },
 ];
 

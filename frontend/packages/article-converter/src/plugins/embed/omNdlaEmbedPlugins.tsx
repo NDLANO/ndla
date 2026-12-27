@@ -6,8 +6,8 @@
  *
  */
 
-import type { PageTeaserMetaData } from "@ndla/types-embed";
-import { PageTeaserEmbed } from "@ndla/ui";
+import type { GoalCardMetaData, GoalsSectionMetaData, PageTeaserMetaData } from "@ndla/types-embed";
+import { GoalCardEmbed, GoalsSectionEmbed, PageTeaserEmbed } from "@ndla/ui";
 import { attributesToProps, type DOMNode, domToReact, type Element } from "html-react-parser";
 import type { PluginType } from "../types";
 
@@ -16,8 +16,22 @@ const parseMetaData = <T,>(element: Element): T => {
   return JSON.parse(props["data-json"] as string) as T;
 };
 
+const elementChildren = (element: Element) => element.children.filter((child) => child.type === "tag") as DOMNode[];
+
 export const pageTeaserEmbedPlugin: PluginType = (element, opts, transformOpts) => (
   <PageTeaserEmbed embed={parseMetaData<PageTeaserMetaData>(element)} path={transformOpts.path}>
     {domToReact(element.children as DOMNode[], opts)}
   </PageTeaserEmbed>
+);
+
+export const goalsSectionEmbedPlugin: PluginType = (element, opts) => (
+  <GoalsSectionEmbed embed={parseMetaData<GoalsSectionMetaData>(element)}>
+    {domToReact(elementChildren(element), opts)}
+  </GoalsSectionEmbed>
+);
+
+export const goalCardEmbedPlugin: PluginType = (element, opts, transformOpts) => (
+  <GoalCardEmbed embed={parseMetaData<GoalCardMetaData>(element)} path={transformOpts.path}>
+    {domToReact(element.children as DOMNode[], opts)}
+  </GoalCardEmbed>
 );

@@ -23,7 +23,7 @@ import { iframeEmbedPlugin } from "./iframeEmbedPlugin";
 import { imageEmbedPlugin } from "./imageEmbedPlugin";
 import { keyFigureEmbedPlugin } from "./KeyFigureEmbedPlugin";
 import { linkBlockPlugin } from "./linkBlockEmbedPlugin";
-import { pageTeaserEmbedPlugin } from "./omNdlaEmbedPlugins";
+import { goalCardEmbedPlugin, goalsSectionEmbedPlugin, pageTeaserEmbedPlugin } from "./omNdlaEmbedPlugins";
 import { pitchEmbedPlugin } from "./pitchEmbedPlugin";
 import { relatedContentEmbedPlugin } from "./relatedContentEmbedPlugin";
 import { symbolEmbedPlugin } from "./symbolEmbedPlugin";
@@ -51,4 +51,6 @@ export const embedPlugins: Record<string, PluginType> = {
   copyright: copyrightEmbedPlugin,
   symbol: symbolEmbedPlugin,
   "page-teaser": pageTeaserEmbedPlugin,
+  "goals-section": goalsSectionEmbedPlugin,
+  "goal-card": goalCardEmbedPlugin,
 };

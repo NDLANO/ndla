@@ -240,4 +240,34 @@ describe("articleToMarkdown", () => {
       "**Hvem er vi?**\n\nNDLA er et samarbeid.\n\n[Les mer](https://test.ndla.no/om/hvem-er-vi)",
     );
   });
+
+  test("renders goals sections with their goal cards", () => {
+    const card = embed(
+      {
+        resource: "goal-card",
+        status: "success",
+        embedData: {
+          resource: "goal-card",
+          title: "Åpne læremidler",
+          label: "Mål 1",
+          url: "/om/strategi",
+          urlText: "Les mer",
+        },
+        data: {},
+      },
+      "<ul><li><p>Høy kvalitet</p></li></ul>",
+    );
+    const section = embed(
+      {
+        resource: "goals-section",
+        status: "success",
+        embedData: { resource: "goals-section", title: "Våre mål", description: "Tre hovedmål" },
+        data: {},
+      },
+      card,
+    );
+    expect(articleToMarkdown(section)).toBe(
+      "**Våre mål** Tre hovedmål\n\n**Mål 1: Åpne læremidler**\n\n- Høy kvalitet\n\n[Les mer](https://test.ndla.no/om/strategi)",
+    );
+  });
 });

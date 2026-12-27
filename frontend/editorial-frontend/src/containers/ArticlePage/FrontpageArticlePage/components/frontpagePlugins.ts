@@ -31,6 +31,7 @@ import { externalPlugin, iframePlugin } from "../../../../components/SlateEditor
 import { filePlugin } from "../../../../components/SlateEditor/plugins/file";
 import { footnotePlugin } from "../../../../components/SlateEditor/plugins/footnote";
 import { framedContentPlugin } from "../../../../components/SlateEditor/plugins/framedContent/framedContentPlugin";
+import { goalCardPlugin, goalsSectionPlugin } from "../../../../components/SlateEditor/plugins/goalsSection";
 import { gridCellPlugin } from "../../../../components/SlateEditor/plugins/grid/gridCellPlugin";
 import { gridPlugin } from "../../../../components/SlateEditor/plugins/grid/gridPlugin";
 import { h5pPlugin } from "../../../../components/SlateEditor/plugins/h5p";
@@ -126,6 +127,8 @@ export const frontpagePlugins: SlatePlugin[] = [
   pitchPlugin,
   campaignBlockPlugin,
   pageTeaserPlugin,
+  goalsSectionPlugin,
+  goalCardPlugin,
   linkBlockListPlugin,
   disclaimerPlugin,
   copyrightPlugin,
