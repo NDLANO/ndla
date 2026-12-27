@@ -178,6 +178,7 @@ object TagAttribute extends Enum[TagAttribute] with CirceEnum[TagAttribute] {
   case object DataPath                extends TagAttribute("data-path")
   case object DataPlayer              extends TagAttribute("data-player")
   case object DataPublisher           extends TagAttribute("data-publisher")
+  case object DataQuote               extends TagAttribute("data-quote")
   case object DataRecursive           extends TagAttribute("data-recursive")
   case object DataResource            extends TagAttribute("data-resource")
   case object DataResource_Id         extends TagAttribute("data-resource_id")

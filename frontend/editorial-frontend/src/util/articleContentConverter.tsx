@@ -61,6 +61,7 @@ import { noopSerializer } from "../components/SlateEditor/plugins/noop";
 import { pageTeaserSerializer } from "../components/SlateEditor/plugins/pageTeaser";
 import { paragraphSerializer } from "../components/SlateEditor/plugins/paragraph";
 import { pitchSerializer } from "../components/SlateEditor/plugins/pitch";
+import { quoteSectionSerializer } from "../components/SlateEditor/plugins/quoteSection";
 import { relatedSerializer } from "../components/SlateEditor/plugins/related";
 import { sectionSerializer } from "../components/SlateEditor/plugins/section";
 import { spanSerializer } from "../components/SlateEditor/plugins/span";
@@ -142,6 +143,7 @@ const extendedRules: SlateSerializer<any>[] = [
   campaignBlockSerializer,
   pageTeaserSerializer,
   goalsSectionSerializer,
+  quoteSectionSerializer,
   linkBlockListSerializer,
   audioSerializer,
   imageSerializer,
