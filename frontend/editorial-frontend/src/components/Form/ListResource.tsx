@@ -7,7 +7,7 @@
  */
 
 import { DeleteBinLine, ImageLine } from "@ndla/icons";
-import { IconButton, ListItemContent, ListItemHeading, ListItemImage, ListItemRoot } from "@ndla/primitives";
+import { IconButton, ListItemContent, ListItemHeading, ListItemImage, ListItemRoot, Text } from "@ndla/primitives";
 import { SafeLink } from "@ndla/safelink";
 import { styled } from "@ndla/styled-system/jsx";
 import type { ReactNode } from "react";
@@ -33,8 +33,17 @@ const BigListItemImage = styled(ListItemImage, {
   },
 });
 
+const TextWrapper = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+  },
+});
+
 interface Props {
   title?: string;
+  /** Short text shown below the title, such as the resource type. */
+  description?: string;
   metaImage?: { alt?: string; url?: string };
   url: string;
   isExternal?: boolean;
@@ -45,6 +54,7 @@ interface Props {
 
 const ListResource = ({
   title,
+  description,
   metaImage,
   url,
   isExternal,
@@ -62,11 +72,18 @@ const ListResource = ({
         fallbackWidth={136}
       />
       <ListItemContent>
-        <ListItemHeading asChild consumeCss>
-          <SafeLink to={url} target={isExternal ? "_blank" : undefined}>
-            {title}
-          </SafeLink>
-        </ListItemHeading>
+        <TextWrapper>
+          <ListItemHeading asChild consumeCss>
+            <SafeLink to={url} target={isExternal ? "_blank" : undefined}>
+              {title}
+            </SafeLink>
+          </ListItemHeading>
+          {!!description && (
+            <Text textStyle="label.small" color="text.subtle">
+              {description}
+            </Text>
+          )}
+        </TextWrapper>
         {!!onDelete && (
           <IconButton
             size="small"

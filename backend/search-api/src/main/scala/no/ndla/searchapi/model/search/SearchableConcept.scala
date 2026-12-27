@@ -19,6 +19,7 @@ import no.ndla.common.model.api.search.{
 }
 import no.ndla.common.model.domain.Responsible
 import no.ndla.common.model.domain.concept.Concept
+import no.ndla.search.model.domain.EmbedValues
 
 case class SearchableConcept(
     id: Long,
@@ -43,6 +44,7 @@ case class SearchableConcept(
     favorited: Long,
     learningResourceType: LearningResourceType,
     typeName: List[String],
+    embedResourcesAndIds: List[EmbedValues],
 )
 
 object SearchableConcept {

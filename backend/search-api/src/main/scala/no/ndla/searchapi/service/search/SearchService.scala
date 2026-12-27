@@ -19,9 +19,12 @@ import com.sksamuel.elastic4s.requests.searches.{SearchHit, SearchResponse}
 import SortOrder.{Asc, Desc}
 import com.sksamuel.elastic4s.RequestSuccess
 import com.sksamuel.elastic4s.requests.explain.Explanation
+import com.sksamuel.elastic4s.requests.common.FetchSourceContext
 import com.typesafe.scalalogging.StrictLogging
+import no.ndla.common.errors.{ValidationException, ValidationMessage}
 import no.ndla.common.model.api.search.{
   MultiSearchSuggestionDTO,
+  MultiSearchSummaryDTO,
   MultiSummaryBaseDTO,
   SearchSuggestionDTO,
   SearchType,
@@ -167,15 +170,29 @@ abstract class SearchService(using
     }
   }
 
+  private val MatchedEmbedIdPrefix = "embedId:"
+
+  /** The most embed ids a search can filter on. Each id becomes its own nested query in [[buildNestedEmbedFilter]]. */
+  val MaxEmbedIds = 100
+
+  protected def validateEmbedIds(ids: List[String]): Try[Unit] =
+    if (ids.sizeIs <= MaxEmbedIds) Success(())
+    else Failure(
+      new ValidationException(
+        "Too many embed ids",
+        Seq(ValidationMessage("embedIds", s"Can search for at most $MaxEmbedIds embed ids, got ${ids.size}")),
+      )
+    )
+
   private def buildTermQueryForEmbed(
       path: String,
       resource: List[String],
-      id: Option[String],
+      ids: List[String],
       language: String,
       fallback: Boolean,
   ): List[Query] = {
     val resourceQueries = boolQuery().should(resource.map(q => termQuery(s"$path.resource", q)))
-    val idQuery         = id.map(q => termQuery(s"$path.id", q))
+    val idQuery         = Option.when(ids.nonEmpty)(termsQuery(s"$path.id", ids))
 
     val queries = idQuery.toList :+ resourceQueries
     if (queries.isEmpty || language == Language.AllLanguages || fallback) queries
@@ -184,19 +201,62 @@ abstract class SearchService(using
 
   protected def buildNestedEmbedField(
       resource: List[String],
-      id: Option[String],
+      ids: List[String],
       language: String,
       fallback: Boolean,
   ): Option[NestedQuery] = {
-    if (resource.isEmpty && id.isEmpty) {
+    if (resource.isEmpty && ids.isEmpty) {
       None
     } else {
       Some(
         nestedQuery(
           "embedResourcesAndIds",
-          boolQuery().must(buildTermQueryForEmbed("embedResourcesAndIds", resource, id, language, fallback)),
+          boolQuery().must(buildTermQueryForEmbed("embedResourcesAndIds", resource, ids, language, fallback)),
         ).ignoreUnmapped(true)
       )
+    }
+  }
+
+  /** Same filter as [[buildNestedEmbedField]], but when ids are given it is built as one nested query per id, each
+    * returning at most one matching embed as a named inner hit. That lets each search hit report which of the requested
+    * ids it contains (see [[matchedEmbedIds]]), without one frequent id crowding out the others. Only use this once per
+    * request, since inner hit names must be unique.
+    */
+  protected def buildNestedEmbedFilter(
+      resource: List[String],
+      ids: List[String],
+      language: String,
+      fallback: Boolean,
+  ): Option[Query] =
+    if (ids.isEmpty) buildNestedEmbedField(resource, ids, language, fallback)
+    else Some(
+      boolQuery().should(
+        ids
+          .distinct
+          .flatMap(id =>
+            buildNestedEmbedField(resource, List(id), language, fallback).map(
+              _.inner(innerHits(s"$MatchedEmbedIdPrefix$id").size(1).fetchSource(FetchSourceContext(false)))
+            )
+          )
+      )
+    )
+
+  /** The requested embed ids the hit contains, or None if the search did not filter on embed ids. Elasticsearch returns
+    * every named inner hit, with no hits for the ids the document does not contain.
+    */
+  private def matchedEmbedIds(hit: SearchHit): Option[List[String]] = {
+    val embedInnerHits = hit
+      .innerHits
+      .filter { case (name, _) =>
+        name.startsWith(MatchedEmbedIdPrefix)
+      }
+    Option.when(embedInnerHits.nonEmpty) {
+      embedInnerHits
+        .collect {
+          case (name, inner) if inner.hits.nonEmpty => name.stripPrefix(MatchedEmbedIdPrefix)
+        }
+        .toList
+        .sorted
     }
   }
 
@@ -220,7 +280,10 @@ abstract class SearchService(using
             case Language.AllLanguages => searchConverterService.getLanguageFromHit(result).getOrElse(language)
             case _                     => language
           }
-          hitToApiModel(result, matchedLanguage, filterInactive)
+          hitToApiModel(result, matchedLanguage, filterInactive).map {
+            case summary: MultiSearchSummaryDTO => summary.copy(matchedEmbedIds = matchedEmbedIds(result))
+            case other                          => other
+          }
         })
       case _ => Success(Seq.empty)
     }

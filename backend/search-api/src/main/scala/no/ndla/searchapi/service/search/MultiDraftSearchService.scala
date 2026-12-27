@@ -190,8 +190,8 @@ class MultiDraftSearchService(using
         Some(nestedQuery("contexts", contextIdQuery).ignoreUnmapped(true)),
         Some(termQuery("contextids", queryString.underlying)),
         Some(idsQuery(queryString.underlying)),
-        buildNestedEmbedField(List(queryString.underlying), None, settings.language, settings.fallback),
-        buildNestedEmbedField(List.empty, Some(queryString.underlying), settings.language, settings.fallback),
+        buildNestedEmbedField(List(queryString.underlying), List.empty, settings.language, settings.fallback),
+        buildNestedEmbedField(List.empty, List(queryString.underlying), settings.language, settings.fallback),
       ).flatten
 
       val draftFieldQueries = draftSearchFields
@@ -232,6 +232,7 @@ class MultiDraftSearchService(using
   }
 
   def executeSearch(settings: MultiDraftSearchSettings, baseQuery: BoolQuery): Try[SearchResult] = permitTry {
+    validateEmbedIds(settings.embedIds).?
     val searchLanguage = settings.language match {
       case lang if Iso639.get(lang).isSuccess && !settings.fallback => lang
       case _                                                        => AllLanguages
@@ -319,7 +320,7 @@ class MultiDraftSearchService(using
     val hasPublishedVersionFilter = settings.hasPublishedVersion.map(hasPublishedVersionQuery)
 
     val embedResourceAndIdFilter =
-      buildNestedEmbedField(settings.embedResource, settings.embedId, settings.language, settings.fallback)
+      buildNestedEmbedFilter(settings.embedResource, settings.embedIds, settings.language, settings.fallback)
 
     val statusFilter       = draftStatusFilter(settings.statusFilter, settings.includeOtherStatuses)
     val usersFilter        = boolUsersFilter(settings.userFilter)

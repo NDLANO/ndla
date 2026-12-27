@@ -27,6 +27,7 @@ import { SearchPagination } from "./components/results/SearchPagination";
 import { SearchPageContainer } from "./components/SearchPageContainer";
 import { SearchResultSummary } from "./components/SearchResultSummary";
 import SearchSort, { type SortType } from "./components/sort/SearchSort";
+import { useImageUsages } from "./useImageUsages";
 import { useStableSearchPageParams } from "./useStableSearchPageParams";
 
 const Component = () => <PrivateRoute component={<ImageSearch />} />;
@@ -76,6 +77,9 @@ export const ImageSearch = () => {
   const searchQuery = useQuery(searchImagesQueryOptions(parsedParams));
   useQuery(searchImagesQueryOptions({ ...parsedParams, page: parsedParams.page ? parsedParams.page + 1 : 2 })); // preload next page.
 
+  const imageIds = useMemo(() => searchQuery.data?.results.map((image) => image.id) ?? [], [searchQuery.data]);
+  const usages = useImageUsages(imageIds);
+
   return (
     <SearchPageContainer asChild consumeCss>
       <main>
@@ -105,7 +109,7 @@ export const ImageSearch = () => {
             resultLength={searchQuery.data?.totalCount ?? 0}
           >
             {searchQuery.data?.results.map((image) => (
-              <SearchImage image={image} key={image.id} />
+              <SearchImage image={image} usages={usages.get(image.id)} key={image.id} />
             ))}
           </GenericSearchList>
           <SearchPagination

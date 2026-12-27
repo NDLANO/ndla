@@ -9,7 +9,6 @@
 import { tDynamic } from "@ndla/locales";
 import { Badge } from "@ndla/primitives";
 import type { AudioMetaInformationDTO } from "@ndla/types-backend/audio-api";
-import type { ConceptSummaryDTO } from "@ndla/types-backend/concept-api";
 import type { MultiSearchSummaryDTO } from "@ndla/types-backend/search-api";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,9 +30,8 @@ interface Props {
 
 export const PodcastFormHeader = ({ audio, language }: Props) => {
   const { t } = useTranslation();
-  const [articles, setArticles] = useState<MultiSearchSummaryDTO[]>([]);
-  const [concepts, setConcepts] = useState<ConceptSummaryDTO[]>([]);
-  const hasConnections = !!articles.length || !!concepts.length;
+  const [usages, setUsages] = useState<MultiSearchSummaryDTO[]>([]);
+  const hasConnections = !!usages.length;
 
   const isNewLanguage = !!audio?.id && !audio.supportedLanguages.includes(language);
   return (
@@ -45,14 +43,7 @@ export const PodcastFormHeader = ({ audio, language }: Props) => {
         </FormHeaderHeadingContainer>
         <FormHeaderStatusWrapper>
           <HeaderFavoriteStatus id={audio?.id} type="audio" />
-          <EmbedConnection
-            id={audio?.id}
-            type="audio"
-            articles={articles}
-            setArticles={setArticles}
-            concepts={concepts}
-            setConcepts={setConcepts}
-          />
+          <EmbedConnection id={audio?.id} type="audio" usages={usages} setUsages={setUsages} />
         </FormHeaderStatusWrapper>
       </FormHeaderSegment>
       {audio?.id ? (

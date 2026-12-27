@@ -423,6 +423,7 @@ class SearchConverterService(using
 
     val status               = StatusDTO(c.status.current.toString, c.status.other.map(_.toString).toSeq)
     val learningResourceType = LearningResourceType.fromConceptType(c.conceptType)
+    val embedResourcesAndIds = c.visualElement.flatMap(v => getEmbedValues(v.visualElement, v.language)).toList
 
     Success(
       SearchableConcept(
@@ -448,6 +449,7 @@ class SearchConverterService(using
         favorited = favorited,
         learningResourceType = learningResourceType,
         typeName = getTypeNames(learningResourceType),
+        embedResourcesAndIds = embedResourcesAndIds,
       )
     )
   }
@@ -758,6 +760,7 @@ class SearchConverterService(using
           revision = searchableArticle.domainObject.revision,
           started = false,
           grepCodes = Seq.empty,
+          matchedEmbedIds = None,
         )
       )
     }
@@ -851,6 +854,7 @@ class SearchConverterService(using
           revision = searchableDraft.domainObject.revision,
           started = searchableDraft.domainObject.started,
           grepCodes = searchableDraft.domainObject.grepCodes,
+          matchedEmbedIds = None,
         )
       )
     }
@@ -942,6 +946,7 @@ class SearchConverterService(using
         resultType = SearchType.LearningPaths,
         revision = searchableLearningPath.domainObject.revision,
         grepCodes = searchableLearningPath.grepCodes,
+        matchedEmbedIds = None,
         started = false,
       )
     )
@@ -1008,6 +1013,7 @@ class SearchConverterService(using
         resultType = SearchType.Concepts,
         revision = None,
         grepCodes = Seq.empty,
+        matchedEmbedIds = None,
         started = false,
       )
     )
