@@ -45,7 +45,8 @@ target "frontend" {
 }
 
 target "backend" {
-  context = "backend"
-  args    = { MODULE = MODULE }
-  tags    = ["ndla/${MODULE}:${COMPONENT_VERSION}"]
+  context  = "backend"
+  contexts = { embed-tag-rules = "frontend/packages/types-embed/rules" }
+  args     = { MODULE = MODULE }
+  tags     = ["ndla/${MODULE}:${COMPONENT_VERSION}"]
 }

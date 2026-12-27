@@ -7,6 +7,7 @@ ENV COURSIER_REPOSITORIES="ivy2Local|https://maven-central.storage-download.goog
 WORKDIR /app
 RUN apk add --no-cache curl
 COPY . .
+COPY --from=embed-tag-rules . ../frontend/packages/types-embed/rules
 RUN ./fetch-mill.sh
 RUN ./mill -i ${MODULE}.assembly
 

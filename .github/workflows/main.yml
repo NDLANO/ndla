@@ -67,6 +67,7 @@ jobs:
           paths: |
             backend
             mise/config.backend.toml
+            frontend/packages/types-embed/rules
             docker-bake.hcl
       - if: steps.changed.outputs.changed == 'true'
         uses: ./.github/actions/backend-setup
