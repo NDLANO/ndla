@@ -65,6 +65,7 @@ import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { defaultKeyFigureBlock } from "../keyFigure/utils";
 import { defaultLinkBlockList } from "../linkBlockList";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
+import { NEWSLETTER_LINK_ELEMENT_TYPE, NEWSLETTER_LINKS_ELEMENT_TYPE } from "../newsletterLinks/types";
 import { PAGE_TEASER_ELEMENT_TYPE } from "../pageTeaser/types";
 import { defaultPageTeaserBlock } from "../pageTeaser/utils";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
@@ -142,6 +143,11 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
       return { type: "block", element: defaultVoidEmbedBlock(data.type) };
     case CONTACT_SECTION_ELEMENT_TYPE:
       return { type: "block", element: defaultContainerBlock(CONTACT_SECTION_ELEMENT_TYPE, CONTACT_CARD_ELEMENT_TYPE) };
+    case NEWSLETTER_LINKS_ELEMENT_TYPE:
+      return {
+        type: "block",
+        element: defaultContainerBlock(NEWSLETTER_LINKS_ELEMENT_TYPE, NEWSLETTER_LINK_ELEMENT_TYPE),
+      };
     case LINK_BLOCK_LIST_ELEMENT_TYPE:
       return { type: "block", element: defaultLinkBlockList() };
     case GLOSS_BLOCK_ELEMENT_TYPE:

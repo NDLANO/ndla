@@ -220,6 +220,13 @@ const renderEmbed = (meta: EmbedMetaData, inner: string, ctx: EmbedContext): str
       const description = meta.embedData.description ? `: ${plain(meta.embedData.description)}` : "";
       return `<p>${name}${jobTitle}${email}${description}</p>`;
     }
+    case "newsletter-links":
+      return `<p><strong>${plain(meta.embedData.title)}</strong></p>${inner}`;
+    case "newsletter-link": {
+      const date = meta.embedData.date ? ` (${plain(meta.embedData.date)})` : "";
+      const description = meta.embedData.description ? ` – ${plain(meta.embedData.description)}` : "";
+      return `<p>${link(blockUrl(meta.embedData.url), meta.embedData.title)}${date}${description}</p>`;
+    }
     case "symbol":
     case "comment":
       return inner;

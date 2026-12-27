@@ -60,6 +60,12 @@ import type { IframeMetaData, IframeEmbedData, IframeData } from "./iframeTypes"
 import type { ImageEmbedData, ImageMetaData } from "./imageTypes";
 import type { KeyFigureEmbedData, KeyFigureMeta, KeyFigureMetaData } from "./keyFigureTypes";
 import type { LinkBlockEmbedData, LinkBlockMetaData } from "./linkBlockTypes";
+import type {
+  NewsletterLinkEmbedData,
+  NewsletterLinkMetaData,
+  NewsletterLinksEmbedData,
+  NewsletterLinksMetaData,
+} from "./newsletterLinksTypes";
 import type { PageTeaserEmbedData, PageTeaserMeta, PageTeaserMetaData } from "./pageTeaserTypes";
 import type { PitchEmbedData, PitchMetaData, PitchMeta } from "./pitchTypes";
 import type { QuoteSectionEmbedData, QuoteSectionMetaData } from "./quoteSectionTypes";
@@ -96,7 +102,9 @@ export type EmbedData =
   | QuoteSectionEmbedData
   | CallToActionSectionEmbedData
   | ContactSectionEmbedData
-  | ContactCardEmbedData;
+  | ContactCardEmbedData
+  | NewsletterLinksEmbedData
+  | NewsletterLinkEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -126,7 +134,9 @@ export type EmbedMetaData =
   | QuoteSectionMetaData
   | CallToActionSectionMetaData
   | ContactSectionMetaData
-  | ContactCardMetaData;
+  | ContactCardMetaData
+  | NewsletterLinksMetaData
+  | NewsletterLinkMetaData;
 
 export type {
   ConceptMetaData,
@@ -156,6 +166,8 @@ export type {
   CallToActionSectionMetaData,
   ContactSectionMetaData,
   ContactCardMetaData,
+  NewsletterLinksMetaData,
+  NewsletterLinkMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -185,6 +197,8 @@ export type {
   CallToActionSectionEmbedData,
   ContactSectionEmbedData,
   ContactCardEmbedData,
+  NewsletterLinksEmbedData,
+  NewsletterLinkEmbedData,
 };
 
 export type { PitchMeta };

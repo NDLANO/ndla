@@ -139,6 +139,11 @@ export type { ContactSectionProps } from "./ContactSection/ContactSection";
 export { ContactCard } from "./ContactSection/ContactCard";
 export type { ContactCardProps } from "./ContactSection/ContactCard";
 export { ContactSectionEmbed, ContactCardEmbed } from "./ContactSection/ContactSectionEmbed";
+export { NewsletterLinks } from "./NewsletterLinks/NewsletterLinks";
+export type { NewsletterLinksProps } from "./NewsletterLinks/NewsletterLinks";
+export { NewsletterLink } from "./NewsletterLinks/NewsletterLink";
+export type { NewsletterLinkProps } from "./NewsletterLinks/NewsletterLink";
+export { NewsletterLinksEmbed, NewsletterLinkEmbed } from "./NewsletterLinks/NewsletterLinksEmbed";
 
 export { Gloss } from "./Gloss/Gloss";
 export { GlossExample } from "./Gloss/GlossExample";
