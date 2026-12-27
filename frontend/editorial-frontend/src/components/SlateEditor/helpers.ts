@@ -16,6 +16,7 @@ import { CAMPAIGN_BLOCK_ELEMENT_TYPE } from "./plugins/campaignBlock/types";
 import { CODE_BLOCK_ELEMENT_TYPE } from "./plugins/codeBlock/types";
 import { COMMENT_INLINE_ELEMENT_TYPE } from "./plugins/comment/inline/types";
 import { CONCEPT_INLINE_ELEMENT_TYPE } from "./plugins/concept/inline/types";
+import { CONTACT_SECTION_ELEMENT_TYPE } from "./plugins/contactSection/types";
 import { DETAILS_ELEMENT_TYPE } from "./plugins/details/detailsTypes";
 import { EXTERNAL_ELEMENT_TYPE, IFRAME_ELEMENT_TYPE } from "./plugins/external/types";
 import { FILE_ELEMENT_TYPE } from "./plugins/file/types";
@@ -72,6 +73,7 @@ export const blocks: ElementType[] = [
   GOALS_SECTION_ELEMENT_TYPE,
   QUOTE_SECTION_ELEMENT_TYPE,
   CALL_TO_ACTION_SECTION_ELEMENT_TYPE,
+  CONTACT_SECTION_ELEMENT_TYPE,
 ];
 
 export const isVisualElementSlateElement = (node: Node | undefined) =>

@@ -17,8 +17,13 @@ import no.ndla.common.model.domain.{ArticleContent, ArticleType, PageTemplate}
 import scala.jdk.CollectionConverters.*
 
 object PageTemplateValidator {
-  val landingPageEmbeds: Seq[EmbedType] =
-    Seq(EmbedType.PageTeaser, EmbedType.GoalsSection, EmbedType.QuoteSection, EmbedType.CallToAction)
+  val landingPageEmbeds: Seq[EmbedType] = Seq(
+    EmbedType.PageTeaser,
+    EmbedType.GoalsSection,
+    EmbedType.QuoteSection,
+    EmbedType.CallToAction,
+    EmbedType.ContactSection,
+  )
 
   def validatePageTemplate(pageTemplate: Option[PageTemplate], articleType: ArticleType): Option[ValidationMessage] =
     pageTemplate match {

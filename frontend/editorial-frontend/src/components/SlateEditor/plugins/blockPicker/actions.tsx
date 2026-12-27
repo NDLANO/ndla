@@ -16,6 +16,7 @@ import {
   FocusMode,
   FileListFill,
   GlobalLine,
+  GroupLine,
   ImageLine,
   LayoutColumnLine,
   Quote,
@@ -43,6 +44,7 @@ import { CODE_BLOCK_ELEMENT_TYPE } from "../codeBlock/types";
 import { COMMENT_BLOCK_ELEMENT_TYPE } from "../comment/block/types";
 import { GLOSS_BLOCK_ELEMENT_TYPE } from "../concept/block/types";
 import { CONTACT_BLOCK_ELEMENT_TYPE } from "../contactBlock/types";
+import { CONTACT_SECTION_ELEMENT_TYPE } from "../contactSection/types";
 import { DETAILS_ELEMENT_TYPE } from "../details/detailsTypes";
 import { EXTERNAL_ELEMENT_TYPE } from "../external/types";
 import { FILE_ELEMENT_TYPE } from "../file/types";
@@ -190,6 +192,10 @@ const landingPageSectionActions: Action[] = [
   {
     data: { type: CALL_TO_ACTION_SECTION_ELEMENT_TYPE, object: "callToActionSection" },
     icon: <DownloadLine />,
+  },
+  {
+    data: { type: CONTACT_SECTION_ELEMENT_TYPE, object: "contactSection" },
+    icon: <GroupLine />,
   },
 ];
 

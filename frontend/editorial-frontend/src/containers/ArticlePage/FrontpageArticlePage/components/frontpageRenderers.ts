@@ -19,6 +19,7 @@ import { commentInlineRenderer } from "../../../../components/SlateEditor/plugin
 import { blockConceptRenderer } from "../../../../components/SlateEditor/plugins/concept/block/render";
 import { inlineConceptRenderer } from "../../../../components/SlateEditor/plugins/concept/inline/render";
 import { contactBlockRenderer } from "../../../../components/SlateEditor/plugins/contactBlock/render";
+import { contactSectionRenderer } from "../../../../components/SlateEditor/plugins/contactSection/render";
 import { copyrightRenderer } from "../../../../components/SlateEditor/plugins/copyright/render";
 import { definitionListRenderer } from "../../../../components/SlateEditor/plugins/definitionList/render";
 import { detailsRenderer } from "../../../../components/SlateEditor/plugins/details/render";
@@ -96,6 +97,7 @@ export const frontpageRenderers: SlatePlugin[] = [
   goalsSectionRenderer,
   quoteSectionRenderer,
   callToActionSectionRenderer,
+  contactSectionRenderer,
   linkBlockListRenderer,
   disclaimerRenderer,
   copyrightRenderer,

@@ -30,6 +30,8 @@ object EmbedType extends Enum[EmbedType] with CirceEnum[EmbedType] {
   case object Comment         extends EmbedType("comment")
   case object Concept         extends EmbedType("concept")
   case object ContactBlock    extends EmbedType("contact-block")
+  case object ContactCard     extends EmbedType("contact-card")
+  case object ContactSection  extends EmbedType("contact-section")
   case object ContentLink     extends EmbedType("content-link")
   case object Copyright       extends EmbedType("copyright")
   case object Error           extends EmbedType("error")
