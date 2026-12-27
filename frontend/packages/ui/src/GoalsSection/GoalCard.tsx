@@ -100,6 +100,7 @@ const Points = styled("div", {
     },
     "& ul > li": {
       position: "relative",
+      minHeight: "[1lh]",
       marginBlock: "0",
       paddingInlineStart: "medium",
       _before: {
