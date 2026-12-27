@@ -30,8 +30,7 @@ class StandaloneIndexing(using
     grepIndexService: GrepIndexService,
     nodeIndexService: NodeIndexService,
 ) extends StandaloneJob {
-  override val name: String                      = "index"
-  override val legacyEnabledFlag: Option[String] = Some("STANDALONE_INDEXING_ENABLED")
+  override val name: String = "index"
 
   override def execute(): Try[Unit] = for {
     grepBundle    <- grepApiClient.getGrepBundle()

@@ -9,7 +9,6 @@
 package no.ndla.common.job
 
 import com.typesafe.scalalogging.StrictLogging
-import no.ndla.common.Environment.booleanPropOrFalse
 import no.ndla.common.configuration.BaseProps
 
 import scala.util.Properties.propOrNone
@@ -20,10 +19,6 @@ import scala.util.{Failure, Success, Try}
   */
 abstract class StandaloneJob(using props: BaseProps) extends StrictLogging {
   val name: String
-
-  // TODO: Remove after this has been deployed to all environments and deploy CLI has been migrated.
-  /** Boolean environment variable that also selects this job, for deployments that predate `STANDALONE_JOB` */
-  val legacyEnabledFlag: Option[String] = None
 
   protected def execute(): Try[Unit]
 
@@ -68,6 +63,6 @@ object StandaloneJob {
             )
           )
       }
-    case None => Success(jobs.find(_.legacyEnabledFlag.exists(booleanPropOrFalse)))
+    case None => Success(None)
   }
 }

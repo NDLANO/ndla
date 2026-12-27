@@ -36,8 +36,7 @@ class StandaloneVariantGeneration(using
   private val ProcessableContentTypes: Set[ImageContentType] = Set(ImageContentType.Png, ImageContentType.Jpeg)
   private val BatchSize                                      = 20
 
-  override val name: String                      = "variant-generation"
-  override val legacyEnabledFlag: Option[String] = Some("STANDALONE_VARIANT_GENERATION_ENABLED")
+  override val name: String = "variant-generation"
 
   override def execute(): Try[Unit] = for {
     mode <- propOrNone("STANDALONE_VARIANT_GENERATION_MODE")
