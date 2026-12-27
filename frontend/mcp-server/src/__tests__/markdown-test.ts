@@ -280,4 +280,23 @@ describe("articleToMarkdown", () => {
     };
     expect(articleToMarkdown(embed(meta))).toBe("> Sammen skaper vi framtidas læring\n> \n> – NDLA");
   });
+
+  test("renders calls to action and keeps mailto links", () => {
+    const meta = {
+      resource: "call-to-action-section",
+      status: "success",
+      embedData: {
+        resource: "call-to-action-section",
+        title: "Spørsmål?",
+        description: "Ta kontakt med oss.",
+        icon: "mail",
+        url: "mailto:post@ndla.no",
+        urlText: "Send e-post",
+      },
+      data: {},
+    };
+    expect(articleToMarkdown(embed(meta))).toBe(
+      "**Spørsmål?** Ta kontakt med oss.\n\n[Send e-post](mailto:post@ndla.no)",
+    );
+  });
 });

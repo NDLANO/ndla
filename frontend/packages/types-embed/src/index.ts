@@ -15,6 +15,7 @@ import type {
   BrightcoveApiType,
   BrightcoveCopyright,
 } from "./brightcoveTypes";
+import type { CallToActionSectionEmbedData, CallToActionSectionMetaData } from "./callToActionSectionTypes";
 import type { CampaignBlockEmbedData, CampaignBlockMeta, CampaignBlockMetaData } from "./campaignBlockTypes";
 import type { CodeEmbedData, CodeMetaData } from "./codeTypes";
 import type { CommentEmbedData, CommentMetaData } from "./commentTypes";
@@ -85,7 +86,8 @@ export type EmbedData =
   | PageTeaserEmbedData
   | GoalsSectionEmbedData
   | GoalCardEmbedData
-  | QuoteSectionEmbedData;
+  | QuoteSectionEmbedData
+  | CallToActionSectionEmbedData;
 
 export type EmbedMetaData =
   | AudioMetaData
@@ -112,7 +114,8 @@ export type EmbedMetaData =
   | PageTeaserMetaData
   | GoalsSectionMetaData
   | GoalCardMetaData
-  | QuoteSectionMetaData;
+  | QuoteSectionMetaData
+  | CallToActionSectionMetaData;
 
 export type {
   ConceptMetaData,
@@ -139,6 +142,7 @@ export type {
   GoalsSectionMetaData,
   GoalCardMetaData,
   QuoteSectionMetaData,
+  CallToActionSectionMetaData,
 };
 export type {
   ConceptEmbedData,
@@ -165,6 +169,7 @@ export type {
   GoalsSectionEmbedData,
   GoalCardEmbedData,
   QuoteSectionEmbedData,
+  CallToActionSectionEmbedData,
 };
 
 export type { PitchMeta };
