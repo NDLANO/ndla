@@ -21,7 +21,7 @@ import no.ndla.common.model.api.{
   UpdatedCommentDTO,
 }
 import sttp.tapir.Schema.annotations.description
-import no.ndla.common.model.domain.Priority
+import no.ndla.common.model.domain.{PageTemplate, Priority}
 import sttp.tapir.Schema
 import no.ndla.common.DeriveHelpers
 import no.ndla.common.model.domain.draft.DraftStatus
@@ -81,6 +81,8 @@ case class UpdatedArticleDTO(
     responsibleId: UpdateOrDelete[String],
     @description("The path to the frontpage article")
     slug: Option[String],
+    @description("The page template used to render the frontpage article. Possible values are landing")
+    pageTemplate: UpdateOrDelete[PageTemplate],
     @description("Information about a comment attached to an article")
     comments: Option[List[UpdatedCommentDTO]],
     @description("If the article should be prioritized. Possible values are prioritized, on-hold, unspecified")

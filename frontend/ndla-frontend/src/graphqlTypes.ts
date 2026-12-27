@@ -97,6 +97,8 @@ export type GQLMyNdlaResourceMetaSearchInput = {
   resourceType: string;
 };
 
+export type GQLPageTemplate = "landing";
+
 export type GQLQuestionAnswerInput = {
   questionId: string;
   selectedAlternativeIds: Array<string>;
@@ -3061,353 +3063,161 @@ export type GQLAboutPageLeaf_ArticleFragment = {
   slug: string | null;
   language: string;
   published: string;
+  pageTemplate: GQLPageTemplate | null;
   htmlTitle: string;
   revised: string;
   revisionDate: string | null;
   title: string;
   metaDescription: string;
   supportedLanguages: Array<string>;
-  requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
-  transformedContent: {
-    __typename: "TransformedArticleContent";
-    content: string;
-    metaData: {
-      __typename: "ArticleMetaData";
-      copyText: string | null;
-      footnotes: Array<{
-        __typename: "FootNote";
-        ref: number;
-        title: string;
-        year: string;
-        authors: Array<string>;
-        edition: string | null;
-        publisher: string | null;
-        url: string | null;
-      }>;
-      concepts: Array<{
-        __typename: "ConceptLicense";
-        id: string;
-        title: string;
-        src: string | null;
-        copyright: {
-          __typename: "ConceptCopyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string } | null;
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-      }>;
-      glosses: Array<{
-        __typename: "GlossLicense";
-        id: string;
-        title: string;
-        src: string | null;
-        copyright: {
-          __typename: "ConceptCopyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string } | null;
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-      }>;
-      h5ps: Array<{
-        __typename: "H5pLicense";
-        id: string;
-        title: string;
-        src: string | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-      }>;
-      brightcoves: Array<{
-        __typename: "BrightcoveLicense";
-        src: string | null;
-        title: string;
-        cover: string | null;
-        description: string | null;
-        download: string | null;
-        uploadDate: string | null;
-        id: string;
-        copyright: {
-          __typename: "Copyright";
-          processed: boolean | null;
-          origin: string | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-        iframe: { __typename: "BrightcoveIframe"; width: number; height: number; src: string } | null;
-      }>;
-      audios: Array<{
-        __typename: "AudioLicense";
-        src: string;
-        title: string;
-        id: string;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-      podcasts: Array<{
-        __typename: "PodcastLicense";
-        src: string;
-        title: string;
-        description: string | null;
-        id: string;
-        copyText: string | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-      images: Array<{
-        __typename: "ImageLicense";
-        src: string;
-        title: string;
-        id: string;
-        altText: string;
-        copyText: string | null;
-        aiGenerated: GQLAiGenerated | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-      textblocks: Array<{
-        __typename: "TextblockLicense";
-        title: string | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-    } | null;
-  };
-  copyright: {
-    __typename: "Copyright";
-    processed: boolean | null;
-    origin: string | null;
-    license: { __typename: "License"; url: string | null; license: string };
-    creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-    processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-    rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-  };
-  metaImage: {
-    __typename: "ImageMetaInformationV3";
-    image: { __typename: "ImageV3"; imageUrl: string };
-    alttext: { __typename: "ImageAltText"; alttext: string };
-  } | null;
-  competenceGoals: Array<{
-    __typename: "CompetenceGoal";
-    id: string;
-    code: string | null;
-    title: string;
-    type: string;
-  }>;
-  coreElements: Array<{ __typename: "CoreElement"; id: string; title: string }>;
-};
-
-export type GQLAboutPageNode_ArticleFragment = {
-  __typename: "Article";
-  id: number;
-  title: string;
-  introduction: string | null;
-  htmlIntroduction: string | null;
-  slug: string | null;
-  language: string;
-  created: string;
-  updated: string;
-  published: string;
-  oembed: string | null;
-  htmlTitle: string;
-  revised: string;
-  metaDescription: string;
-  supportedLanguages: Array<string>;
-  revisionDate: string | null;
-  requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
-  metaImage: {
-    __typename: "ImageMetaInformationV3";
-    image: { __typename: "ImageV3"; imageUrl: string };
-    alttext: { __typename: "ImageAltText"; alttext: string };
-  } | null;
-  transformedContent: {
-    __typename: "TransformedArticleContent";
-    content: string;
-    metaData: {
-      __typename: "ArticleMetaData";
-      copyText: string | null;
-      footnotes: Array<{
-        __typename: "FootNote";
-        ref: number;
-        title: string;
-        year: string;
-        authors: Array<string>;
-        edition: string | null;
-        publisher: string | null;
-        url: string | null;
-      }>;
-      concepts: Array<{
-        __typename: "ConceptLicense";
-        id: string;
-        title: string;
-        src: string | null;
-        copyright: {
-          __typename: "ConceptCopyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string } | null;
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-      }>;
-      glosses: Array<{
-        __typename: "GlossLicense";
-        id: string;
-        title: string;
-        src: string | null;
-        copyright: {
-          __typename: "ConceptCopyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string } | null;
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-      }>;
-      h5ps: Array<{
-        __typename: "H5pLicense";
-        id: string;
-        title: string;
-        src: string | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-      }>;
-      brightcoves: Array<{
-        __typename: "BrightcoveLicense";
-        src: string | null;
-        title: string;
-        cover: string | null;
-        description: string | null;
-        download: string | null;
-        uploadDate: string | null;
-        id: string;
-        copyright: {
-          __typename: "Copyright";
-          processed: boolean | null;
-          origin: string | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        } | null;
-        iframe: { __typename: "BrightcoveIframe"; width: number; height: number; src: string } | null;
-      }>;
-      audios: Array<{
-        __typename: "AudioLicense";
-        src: string;
-        title: string;
-        id: string;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-      podcasts: Array<{
-        __typename: "PodcastLicense";
-        src: string;
-        title: string;
-        description: string | null;
-        id: string;
-        copyText: string | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-      images: Array<{
-        __typename: "ImageLicense";
-        src: string;
-        title: string;
-        id: string;
-        altText: string;
-        copyText: string | null;
-        aiGenerated: GQLAiGenerated | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; url: string | null; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-      textblocks: Array<{
-        __typename: "TextblockLicense";
-        title: string | null;
-        copyright: {
-          __typename: "Copyright";
-          origin: string | null;
-          processed: boolean | null;
-          license: { __typename: "License"; license: string };
-          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
-          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
-        };
-      }>;
-    } | null;
-  };
   visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
+  requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
+  transformedContent: {
+    __typename: "TransformedArticleContent";
+    content: string;
+    metaData: {
+      __typename: "ArticleMetaData";
+      copyText: string | null;
+      footnotes: Array<{
+        __typename: "FootNote";
+        ref: number;
+        title: string;
+        year: string;
+        authors: Array<string>;
+        edition: string | null;
+        publisher: string | null;
+        url: string | null;
+      }>;
+      concepts: Array<{
+        __typename: "ConceptLicense";
+        id: string;
+        title: string;
+        src: string | null;
+        copyright: {
+          __typename: "ConceptCopyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; license: string } | null;
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        } | null;
+      }>;
+      glosses: Array<{
+        __typename: "GlossLicense";
+        id: string;
+        title: string;
+        src: string | null;
+        copyright: {
+          __typename: "ConceptCopyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; license: string } | null;
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        } | null;
+      }>;
+      h5ps: Array<{
+        __typename: "H5pLicense";
+        id: string;
+        title: string;
+        src: string | null;
+        copyright: {
+          __typename: "Copyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; license: string };
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        } | null;
+      }>;
+      brightcoves: Array<{
+        __typename: "BrightcoveLicense";
+        src: string | null;
+        title: string;
+        cover: string | null;
+        description: string | null;
+        download: string | null;
+        uploadDate: string | null;
+        id: string;
+        copyright: {
+          __typename: "Copyright";
+          processed: boolean | null;
+          origin: string | null;
+          license: { __typename: "License"; url: string | null; license: string };
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        } | null;
+        iframe: { __typename: "BrightcoveIframe"; width: number; height: number; src: string } | null;
+      }>;
+      audios: Array<{
+        __typename: "AudioLicense";
+        src: string;
+        title: string;
+        id: string;
+        copyright: {
+          __typename: "Copyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; url: string | null; license: string };
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        };
+      }>;
+      podcasts: Array<{
+        __typename: "PodcastLicense";
+        src: string;
+        title: string;
+        description: string | null;
+        id: string;
+        copyText: string | null;
+        copyright: {
+          __typename: "Copyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; url: string | null; license: string };
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        };
+      }>;
+      images: Array<{
+        __typename: "ImageLicense";
+        src: string;
+        title: string;
+        id: string;
+        altText: string;
+        copyText: string | null;
+        aiGenerated: GQLAiGenerated | null;
+        copyright: {
+          __typename: "Copyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; url: string | null; license: string };
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        };
+      }>;
+      textblocks: Array<{
+        __typename: "TextblockLicense";
+        title: string | null;
+        copyright: {
+          __typename: "Copyright";
+          origin: string | null;
+          processed: boolean | null;
+          license: { __typename: "License"; license: string };
+          creators: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
+          rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
+        };
+      }>;
+    } | null;
+  };
   copyright: {
     __typename: "Copyright";
     processed: boolean | null;
@@ -3417,6 +3227,11 @@ export type GQLAboutPageNode_ArticleFragment = {
     processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
     rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
   };
+  metaImage: {
+    __typename: "ImageMetaInformationV3";
+    image: { __typename: "ImageV3"; imageUrl: string };
+    alttext: { __typename: "ImageAltText"; alttext: string };
+  } | null;
   competenceGoals: Array<{
     __typename: "CompetenceGoal";
     id: string;
@@ -3427,10 +3242,10 @@ export type GQLAboutPageNode_ArticleFragment = {
   coreElements: Array<{ __typename: "CoreElement"; id: string; title: string }>;
 };
 
-export type GQLAboutPageNode_FrontpageMenuFragment = {
+export type GQLAboutPage_FrontpageMenuFragment = {
   __typename: "FrontpageMenu";
   articleId: number;
-  article: { __typename: "Article"; id: number; title: string; slug: string | null; metaDescription: string };
+  article: { __typename: "Article"; id: number; title: string; slug: string | null };
 };
 
 export type GQLAboutPageQueryVariables = Exact<{
@@ -3450,13 +3265,14 @@ export type GQLAboutPageQuery = {
     slug: string | null;
     language: string;
     published: string;
-    title: string;
-    oembed: string | null;
+    pageTemplate: GQLPageTemplate | null;
     htmlTitle: string;
     revised: string;
     revisionDate: string | null;
+    title: string;
     metaDescription: string;
     supportedLanguages: Array<string>;
+    visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
     requiredLibraries: Array<{ __typename: "ArticleRequiredLibrary"; url: string; mediaType: string }>;
     transformedContent: {
       __typename: "TransformedArticleContent";
@@ -3604,12 +3420,6 @@ export type GQLAboutPageQuery = {
         }>;
       } | null;
     };
-    metaImage: {
-      __typename: "ImageMetaInformationV3";
-      image: { __typename: "ImageV3"; imageUrl: string };
-      alttext: { __typename: "ImageAltText"; alttext: string };
-    } | null;
-    visualElementEmbed: { __typename: "ResourceEmbed"; content: string } | null;
     copyright: {
       __typename: "Copyright";
       processed: boolean | null;
@@ -3619,6 +3429,11 @@ export type GQLAboutPageQuery = {
       processors: Array<{ __typename: "Contributor"; name: string; type: string }>;
       rightsholders: Array<{ __typename: "Contributor"; name: string; type: string }>;
     };
+    metaImage: {
+      __typename: "ImageMetaInformationV3";
+      image: { __typename: "ImageV3"; imageUrl: string };
+      alttext: { __typename: "ImageAltText"; alttext: string };
+    } | null;
     competenceGoals: Array<{
       __typename: "CompetenceGoal";
       id: string;
@@ -3640,13 +3455,13 @@ export type GQLAboutPageQuery = {
         menu: Array<{
           __typename: "FrontpageMenu";
           articleId: number;
-          article: { __typename: "Article"; id: number; title: string; slug: string | null; metaDescription: string };
+          article: { __typename: "Article"; id: number; title: string; slug: string | null };
         }>;
-        article: { __typename: "Article"; id: number; title: string; slug: string | null; metaDescription: string };
+        article: { __typename: "Article"; id: number; title: string; slug: string | null };
       }>;
-      article: { __typename: "Article"; id: number; title: string; slug: string | null; metaDescription: string };
+      article: { __typename: "Article"; id: number; title: string; slug: string | null };
     }>;
-    article: { __typename: "Article"; id: number; title: string; slug: string | null; metaDescription: string };
+    article: { __typename: "Article"; id: number; title: string; slug: string | null };
   } | null;
 };
 

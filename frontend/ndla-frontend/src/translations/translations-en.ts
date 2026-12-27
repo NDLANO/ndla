@@ -1037,7 +1037,6 @@ const translations = {
     grades: "Grades",
   },
   aboutPage: {
-    menuItems: "Subpages",
     nav: "Information pages",
   },
   subjectPage: {

@@ -1037,7 +1037,6 @@ const translations = {
     videoResultsHeader: "Filmer i faget",
   },
   aboutPage: {
-    menuItems: "Undersider",
     nav: "Informasjonssider",
   },
   toolboxPage: {

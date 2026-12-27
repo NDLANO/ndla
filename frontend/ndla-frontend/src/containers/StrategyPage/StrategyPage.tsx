@@ -15,8 +15,8 @@ import { PageTitle } from "../../components/PageTitle";
 import { SocialMediaMetadata } from "../../components/SocialMediaMetadata";
 import config from "../../config";
 import { toAbout } from "../../routeHelpers";
+import { AboutPageHeader } from "../AboutPageV2/AboutPageHeader";
 import { getStrategyContent, STRATEGY_SLUG, strategyPdfUrl } from "./strategyContent";
-import { StrategyHeader } from "./StrategyHeader";
 
 const DownloadLink = styled(Button, {
   base: {
@@ -39,11 +39,21 @@ export const StrategyPage = () => {
         trackableContent={{ supportedLanguages: ["nb", "nn", "en"] }}
         useLocationForCanonicalPath={true}
       />
-      <StrategyHeader
+      <AboutPageHeader
         title={content.title}
         introduction={content.introduction}
-        imageSrc="/static/strategi/hero.webp"
-        imageSrcSet="/static/strategi/hero-1440.webp 1440w, /static/strategi/hero.webp 2880w"
+        hero={
+          <img
+            src="/static/strategi/hero.webp"
+            srcSet="/static/strategi/hero-1440.webp 1440w, /static/strategi/hero.webp 2880w"
+            sizes="100vw"
+            alt=""
+            width={2880}
+            height={1094}
+            fetchPriority="high"
+            style={{ objectPosition: "bottom" }}
+          />
+        }
         breadcrumbs={[
           { name: t("breadcrumb.toFrontpage"), to: "/" },
           { name: content.aboutNdla, to: toAbout("om-ndla") },

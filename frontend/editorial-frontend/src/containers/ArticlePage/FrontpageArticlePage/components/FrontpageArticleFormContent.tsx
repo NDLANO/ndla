@@ -22,7 +22,7 @@ import { FormField } from "../../../../components/FormField";
 import { FormActionsContainer, FormContent } from "../../../../components/FormikForm";
 import LastUpdatedLine from "../../../../components/LastUpdatedLine/LastUpdatedLine";
 import { AUDIO_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/audio/audioTypes";
-import { frontpageActions } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
+import { frontpageActions, landingPageActions } from "../../../../components/SlateEditor/plugins/blockPicker/actions";
 import { createBlockpickerOptions } from "../../../../components/SlateEditor/plugins/blockPicker/options";
 import SlateBlockPicker from "../../../../components/SlateEditor/plugins/blockPicker/SlateBlockPicker";
 import { CODE_BLOCK_ELEMENT_TYPE } from "../../../../components/SlateEditor/plugins/codeBlock/types";
@@ -97,7 +97,7 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
   const [field, meta, helpers] = useField("content");
 
   const { initialValues, values, isSubmitting } = useFormikContext<FrontpageArticleFormType>();
-  const { slug, id, creators, language } = values;
+  const { slug, id, creators, language, pageTemplate } = values;
 
   const [showAlert, setShowAlert] = useState(false);
   const pathname = useBasePathname();
@@ -173,7 +173,7 @@ const FrontpageArticleFormContent = ({ articleLanguage }: Props) => {
           language={articleLanguage}
           blockPicker={
             <SlateBlockPicker
-              actions={frontpageActions}
+              actions={pageTemplate === "landing" ? landingPageActions : frontpageActions}
               articleLanguage={articleLanguage}
               {...createBlockpickerOptions({ actionsToShowInAreas })}
             />

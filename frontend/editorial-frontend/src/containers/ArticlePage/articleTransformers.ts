@@ -124,6 +124,7 @@ export const draftApiTypeToFrontpageArticleFormType = (
   return {
     ...draftApiTypeToArticleFormType(article, language, "frontpage-article", ndlaId, blockContentToEditorValue),
     visualElement: embedTagToEditorValue(article?.visualElement?.visualElement ?? ""),
+    pageTemplate: article?.pageTemplate,
   };
 };
 
@@ -190,6 +191,7 @@ export const frontpageArticleFormTypeToDraftApiType = (
   return {
     revision: 0,
     slug: article.slug || getSlugFromTitle(editorValueToPlainText(article.title)),
+    pageTemplate: article.pageTemplate ?? null,
     articleType: "frontpage-article",
     content: blockContentToHTML(article.content),
     copyright: {

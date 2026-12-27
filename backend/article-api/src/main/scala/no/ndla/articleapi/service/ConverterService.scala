@@ -288,6 +288,7 @@ class ConverterService(using props: Props) extends StrictLogging {
           relatedContent = article.relatedContent.map(toApiRelatedContent),
           revisionDate = article.revisionDate,
           slug = article.slug,
+          pageTemplate = article.pageTemplate,
           disclaimer = disclaimer,
           traits = article.traits,
         )

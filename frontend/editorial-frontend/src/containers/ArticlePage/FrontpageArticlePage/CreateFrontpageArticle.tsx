@@ -9,7 +9,6 @@
 import { PageContent } from "@ndla/primitives";
 import type { UpdatedArticleDTO } from "@ndla/types-backend/draft-api";
 import { useTranslation } from "react-i18next";
-import { WideArticleEditorProvider } from "../../../components/WideArticleEditorProvider";
 import { convertUpdateToNewDraft } from "../../../util/articleUtil";
 import { useLocaleNavigate } from "../../../util/localePath";
 import { toEditArticle } from "../../../util/routeHelpers";
@@ -34,17 +33,15 @@ const CreateFrontpageArticle = () => {
   };
 
   return (
-    <WideArticleEditorProvider initialValue={false}>
-      <PageContent variant="wide">
-        <title>{t("htmlTitles.createFrontPageArticePage")}</title>
-        <FrontpageArticleForm
-          updateArticle={createArticleAndPushRoute}
-          articleChanged={false}
-          articleLanguage={i18n.language}
-          translatedFieldsToNN={[]}
-        />
-      </PageContent>
-    </WideArticleEditorProvider>
+    <PageContent variant="wide">
+      <title>{t("htmlTitles.createFrontPageArticePage")}</title>
+      <FrontpageArticleForm
+        updateArticle={createArticleAndPushRoute}
+        articleChanged={false}
+        articleLanguage={i18n.language}
+        translatedFieldsToNN={[]}
+      />
+    </PageContent>
   );
 };
 
