@@ -66,7 +66,7 @@ test("a request method the route can't handle keeps its 405 status and is logged
   const status = await renderRequest(new Request("http://localhost/", { method: "PUT" }));
 
   expect(status).toBe(405);
-  expect(screen.getByText("405 / Hunden spiste siden")).toBeTruthy();
+  expect(screen.getByText("405 / Hunden spiste sida")).toBeTruthy();
   expect(screen.getByText("405")).toBeTruthy();
   expect(handleError).toHaveBeenCalledWith(
     expect.objectContaining({
