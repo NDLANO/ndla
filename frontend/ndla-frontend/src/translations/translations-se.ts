@@ -22,7 +22,7 @@ const translations = {
     unpublished: `Ressursen er avpublisert - ${titleTemplate}`,
     accessDenied: `Ingen tilgang - ${titleTemplate}`,
     subject: "Fága",
-    podcast: `Podkast - Side {{pageNumber}} - ${titleTemplate}`,
+    podcast: `Podkast - Side {{page}} - ${titleTemplate}`,
     lti: `LTI - ${titleTemplate}`,
     movedResourcePage: `Siidu lea sirdojuvvon - ${titleTemplate}`,
     myNdlaPage: `Mu NDLA - ${titleTemplate}`,

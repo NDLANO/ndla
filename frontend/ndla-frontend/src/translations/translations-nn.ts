@@ -12,7 +12,7 @@ const titleTemplate = "NDLA";
 const translations = {
   htmlTitles: {
     titleTemplate,
-    welcomePage: `Læringsressursar for videregåande opplæring - ${titleTemplate}`,
+    welcomePage: `Læringsressursar for vidaregåande opplæring - ${titleTemplate}`,
     topicPage: "Emne",
     subjectsPage: `Alle fag - ${titleTemplate}`,
     searchPage: `Søk - ${titleTemplate}`,
@@ -134,10 +134,10 @@ const translations = {
     removeConfirmed: "{{subject}} er fjerna frå favorittfag",
     addFavorite: "Legg til favorittfag",
     removeFavorite: "Fjern favorittfag",
-    confirmRemove: "Er du sikker på at du vil fjerne {{subject}} fra favorittfag?",
-    subjectFavoritePitch: "Ønsker du å favorittmerke dette faget?",
+    confirmRemove: "Er du sikker på at du vil fjerne {{subject}} frå favorittfag?",
+    subjectFavoritePitch: "Ønskjer du å favorittmerke dette faget?",
     subjectFavoriteGuide:
-      "For å favorittmerke eit fag må du logge inn på Min NDLA. Du finn faget øverst på denne sida etter at du har logga inn.",
+      "For å favorittmerke eit fag må du logge inn på Min NDLA. Du finn faget øvst på denne sida etter at du har logga inn.",
     searchLabel: "Søk etter ressursar og emner i dette faget",
     moreHits: "Vis fleire treff",
     multidisciplinaryCases: "Tverrfaglege tema",
@@ -214,7 +214,7 @@ const translations = {
       add: "Legg til mappe",
       remove: "Fjern frå mappe",
       removeTitle: "Fjern ressurs",
-      confirmRemove: "Er du sikker på at du ønsker å fjerne ressursen frå denne mappa?",
+      confirmRemove: "Er du sikker på at du ønskjer å fjerne ressursen frå denne mappa?",
       copy: "Kopier",
       copied: "Kopiert",
       copyLink: "Kopier lenke",
@@ -223,7 +223,7 @@ const translations = {
       addedToMyNdla: "Lagt i Min NDLA",
       copyToMyNdla: "Kopier til Min NDLA",
       addedToFolder: "Ressurs er lagt i ",
-      removedFrom: 'Fjerna fra "{{name}}"',
+      removedFrom: 'Fjerna frå "{{name}}"',
       removedFromFailed: 'Klarte ikkje å fjerne ressurs frå "{{name}}"',
       titleUpdated: "Tittel oppdatert",
       tagsUpdated: "Emneknaggar oppdaterte",
@@ -236,8 +236,8 @@ const translations = {
       moveResourceFailed: "Klarte ikkje å flytte ressursen",
       movedResource: "Flytta ressursen",
       moveResourceTitle: "Flytt ressurs",
-      batchSelect: "Velg fleire",
-      selectResource: "Velg {{resourceName}}",
+      batchSelect: "Vel fleire",
+      selectResource: "Vel {{resourceName}}",
       moveResourcesDialogTitle: "Flytt ressursar",
       copyResourcesDialogTitle: "Kopier ressursar",
       deleteResourcesDialogTitle: "Fjern ressursar frå mappe",
@@ -255,7 +255,7 @@ const translations = {
         "Det er berre læringsressursar som kan brukast i nye læringsstiar. Dersom du har læringsstiar laga av NDLA i utvalet ditt, blir dei ikkje med vidare.",
     },
     sharedFolder: {
-      learningpathUnsupportedTitle: "Læringsstier støttast ikkje",
+      learningpathUnsupportedTitle: "Læringsstiar støttast ikkje",
       resourceRemovedTitle: "Ressurs ikkje tilgjengeleg",
       folderCopied: "Mappa vart kopiert.",
       sharedBy: "Delt av: {{sharedBy}}",
@@ -266,7 +266,7 @@ const translations = {
       drawerButton: "Vis mapper og ressursar",
       drawerTitle: "Mapper og ressursar",
       learningpathUnsupported:
-        "Læringsstiar og tverrfaglege caser kan ikkje visast direkte i delte mapper. Dersom du trykker på lenka i navigasjonsmenyen til venstre, blir stien opna i ei ny fane.",
+        "Læringsstiar og tverrfaglege casar kan ikkje visast direkte i delte mapper. Dersom du trykker på lenka i navigasjonsmenyen til venstre, blir stien opna i ei ny fane.",
       description:
         "I denne delte mappa finn du fagstoff og oppgåver frå NDLA. Læringsressursane er samla og delt av ein lærar.",
       willOpenInNewTab: "Blir opna i ny fane.",
@@ -287,8 +287,8 @@ const translations = {
       editLearningpath: "Rediger læringssti",
       editLearningpathTitle: "Rediger læringsstitittel",
       alert: {
-        title: "Du har ulagrede endringar i steget",
-        content: "Du har ulagrede endringar i steget. Om du fortsettar vil du miste endringane dine.",
+        title: "Du har ulagra endringar i steget",
+        content: "Du har ulagra endringar i steget. Om du fortset vil du miste endringane dine.",
         continue: "Fortsett",
         cancel: "Avbryt",
       },
@@ -335,7 +335,7 @@ const translations = {
               labelHelper: "Skriv eller lim inn innhaldet ditt her.",
             },
             copyright:
-              "Alt du skriv i ein læringssti på NDLA blir publisert under lisensen CC BY-SA. Dette betyr at andre kan bruke, tilpasse og bygge videre på arbeidet ditt, så lenge dei gir deg kreditering.",
+              "Alt du skriv i ein læringssti på NDLA blir publisert under lisensen CC BY-SA. Dette betyr at andre kan bruke, tilpasse og bygge vidare på arbeidet ditt, så lenge dei gir deg kreditering.",
             copyrightLink: "Les meir om NDLA og deling av innhald her",
             editingDisabled: {
               message:
@@ -402,20 +402,20 @@ const translations = {
         clone: "Kopier sti",
       },
       toast: {
-        createdFailed: "Klarte ikkje oppretta læringssti.",
+        createdFailed: "Klarte ikkje å opprette læringssti.",
         deleted: 'Læringsstien "{{ name }}" er sletta.',
         deletedFailed: 'Kunne ikkje slette læringsstien "{{ name }}".',
         unshared: 'Læringsstien "{{ name }}" er ikkje lenger delt.',
         unshareFailed: "Kunne ikkje avslutte delinga av læringsstien.",
         copy: 'Kopierte lenka til læringsstien "{{ name }}".',
-        cloned: 'Kopiert læringsstien til "{{ name }}".',
+        cloned: 'Kopierte læringsstien til "{{ name }}".',
         shared: "Læringsstien er delt.",
         shareFailed: "Kunne ikkje dele læringsstien.",
         createdStep: 'Eit steg med tittel "{{ name }}" blei oppretta.',
         createdStepFailed: 'Kunne ikkje opprette steg med tittel "{{ name }}".',
         deletedStep: 'Eit steg med tittel "{{ name }}" blei sletta.',
         deletedStepFailed: 'Kunne ikkje slette steg med tittel "{{ name }}".',
-        updateStepFailed: 'Kunne ikkje oppdatare steg med tittel "{{ name }}".',
+        updateStepFailed: 'Kunne ikkje oppdatere steg med tittel "{{ name }}".',
       },
       status: {
         shared: "Delt",
@@ -444,7 +444,7 @@ const translations = {
         saveAndClose: "Lagre og lukk",
         pageHeading: "Lagre og del",
         pageDescription:
-          "Lagre og del læringsstien din. Når du deler ein læringssti, opprettar du ei delbar lenkje som du kan sende til elevar eller lærarar. Læringsstien din vil vere tilgjengeleg for alle som har lenkja. Du kan endre innhaldet eller avslutte delinga når du ønskjer det.",
+          "Lagre og del læringsstien din. Når du deler ein læringssti, opprettar du ei delbar lenke som du kan sende til elevar eller lærarar. Læringsstien din vil vere tilgjengeleg for alle som har lenka. Du kan endre innhaldet eller avslutte delinga når du ønskjer det.",
       },
       previewLearningpath: {
         pageHeading: "Sjå gjennom",
@@ -585,8 +585,8 @@ const translations = {
         shareQuiz: "Del kviss",
         unshareQuiz: "Avslutt deling av kviss",
         cancel: "Avbryt",
-        back: "Forrige",
-        next: "Gå videre",
+        back: "Førre",
+        next: "Gå vidare",
         share: "Del",
         unshare: "Avslutt deling",
       },
@@ -637,7 +637,7 @@ const translations = {
         beforeStart: {
           title: "Før du byrjar:",
           selectAnswer: "Du må velje minst eitt svaralternativ per spørsmål.",
-          retry: "Viss du svarer feil kan du prøve kvissen på nytt seinare!",
+          retry: "Viss du svarar feil kan du prøve kvissen på nytt seinare!",
         },
         singleChoiceHint: "Vel eitt rett svar.",
         multipleChoiceHint: "Fleire rette svar.",
@@ -687,7 +687,7 @@ const translations = {
     },
     description:
       "Min NDLA: Organiser fagstoffet på din måte! Bruk NDLAs praterobot (AI/KI). Lagre og del med kollegaer og elevar.",
-    mainMenu: "Hovedmeny",
+    mainMenu: "Hovudmeny",
     myNDLA: "Min NDLA",
     myNDLAMenu: "Min NDLA meny",
     support: "Brukarstøtte",
@@ -713,7 +713,7 @@ const translations = {
       edit: "Rediger mappe",
       editShort: "Rediger",
       copy: "Kopier mappe",
-      open: "Åpne mappe",
+      open: "Opne mappe",
       close: "Lukk mappe",
       updated: "Mappa har blitt oppdatert",
       updatedFailed: "Klarte ikkje å oppdatere mappa.",
@@ -745,15 +745,15 @@ const translations = {
         removeLink: "Fjern lenke til mappe",
         savedLink: "Lenka til  {{ name }} er lagt til i Mine mapper.",
         savedLinkFailed: "Klarte ikkje å legge til lenka til Mine mapper.",
-        unSavedLink: "Lenka til  {{ name }} er fjernet fra Mine mapper.",
-        unSavedLinkFailed: "Klarte ikkje å fjerne lenka fra Mine mapper.",
+        unSavedLink: "Lenka til  {{ name }} er fjerna frå Mine mapper.",
+        unSavedLinkFailed: "Klarte ikkje å fjerne lenka frå Mine mapper.",
         sharedHeader: "Denne mappa er delt",
         folderShared: "Denne mappa er delt.",
         folderSharedFailed: "Klarte ikkje å dele mappa.",
         description: {
           copy: "Trykk på lenke for å kopiere",
           private:
-            "Når du deler ei mappe, lagar du ei lenke som er open for alle som har lenka. Du kan endre innhaldet eller avslutte delinga når du ønsker det.",
+            "Når du deler ei mappe, lagar du ei lenke som er open for alle som har lenka. Du kan endre innhaldet eller avslutte delinga når du ønskjer det.",
           shared:
             "No kan du dele denne lenka med elevar eller andre lærarar. Dersom du gjer endringar i mappa, blir dei synlege for alle du har delt lenka med.",
         },
@@ -795,7 +795,7 @@ const translations = {
     moreTags_other: "Vis {{count}} emneknaggar til",
     confirmDeleteFolder:
       "Er du sikker på at du vil slette mappa? Dersom mappa har undermapper vil desse også slettast. Denne handlinga kan ikkje endrast.",
-    confirmDeleteTag: "Er du sikker på at du vil slette tag? Denne handlinga kan ikkje endrast.",
+    confirmDeleteTag: "Er du sikker på at du vil slette emneknaggen? Denne handlinga kan ikkje endrast.",
     myFolders: "Mine mapper",
     myFavorites: "Mine favorittar",
     sharedByOthersFolders: "Mapper andre har delt",
@@ -806,19 +806,19 @@ const translations = {
     favourites: "Favorittar",
     addToFavourites: "Legg til i mine favorittar",
     alreadyInFolder: "Finst allereie i mappa.",
-    alreadyInFolderError: "Denne ressursen finst allereie i mappa. Velg ein anna mappe.",
+    alreadyInFolderError: "Denne ressursen finst allereie i mappa. Vel ei anna mappe.",
     addInSharedFolder: "Denne mappa er delt. Innhald du legg til vil også bli delt.",
     examLockInfo: "Redigering av innhald på Min NDLA er deaktivert for elevar i eksamensperioden.",
     copyFolderDisclaimer:
       "Dette lagar ein kopi av mappa. Eventuelle endringar i originalmappa vil ikkje bli oppdatert her.",
-    loginCopyFolderPitch: "Ønsker du å kopiere denne mappa?",
-    loginSaveFolderLinkPitch: "Ønsker du å lagra lenka til denne delte mappa?",
+    loginCopyFolderPitch: "Ønskjer du å kopiere denne mappa?",
+    loginSaveFolderLinkPitch: "Ønskjer du å lagre lenka til denne delte mappa?",
     help: "Hjelp",
     more: "Fleire val",
-    selectView: "Velg visning",
-    listView: "Listevisning",
-    detailView: "Detaljert listevisning",
-    shortView: "Kortvisning",
+    selectView: "Vel vising",
+    listView: "Listevising",
+    detailView: "Detaljert listevising",
+    shortView: "Kortvising",
     userPictureAltText: "Profilbilete",
     emptyState: {
       favoriteSubjects: {
@@ -860,16 +860,16 @@ const translations = {
       myPage: "Mi side",
       deleteAccount: "Slett brukarprofil",
       loginPitch:
-        "Velkommen til Min NDLA! Her kan du lagre favorittressursane dine frå NDLA, organisere dei og dele dei med andre. Logg inn med din Feide-konto for å komme i gang.",
+        "Velkommen til Min NDLA! Her kan du lagre favorittressursane dine frå NDLA, organisere dei og dele dei med andre. Logg inn med din Feide-konto for å kome i gang.",
       loginPitchButton: "Logg inn med Feide",
       logout: "Logg ut av Min NDLA",
       loginIngress:
         "I Min NDLA kan du organisere fagstoffet på <b>din</b> måte! Bruk hjarteknappen for å markere favorittfaga eller favorittressursane dine og enkelt finne dei igjen.",
       loginText:
-        "For å kunne bruke tjenesten Min NDLA må du vere elev eller jobbe på ein skule i eit fylke som er med i NDLA-samarbeidet.",
+        "For å kunne bruke tenesta Min NDLA må du vere elev eller jobbe på ein skule i eit fylke som er med i NDLA-samarbeidet.",
       loginTextLink: "Les personvernerklæringa vår her",
       loginTerms: "Logg på med Feide for å få tilgang. Ved å logge på godkjenner du vilkåra våre for bruk",
-      loginResourcePitch: "Ønsker du å favorittmerke denne ressursen?",
+      loginResourcePitch: "Ønskjer du å favorittmerke denne ressursen?",
       loginWelcome: "Velkommen til Min NDLA!",
       welcome:
         "Velkommen til Min NDLA! No kan du lagre favorittressursane dine frå NDLA og organisere dei i mapper og med emneknaggar.",
@@ -877,8 +877,8 @@ const translations = {
       privacy: "personvernerklæringa",
       privacyLink: "https://ndla.no/article/personvernerklaering",
       questions: { question: "Lurer du på noko?", ask: "Spør NDLA" },
-      wishToDelete: "Vil du ikkje ha brukerprofil hos oss lenger?",
-      downloadUserData: "Last ned alt innhaldet i dine mappar og dine læringsstiar.",
+      wishToDelete: "Vil du ikkje ha brukarprofil hos oss lenger?",
+      downloadUserData: "Last ned alt innhaldet i dine mapper og dine læringsstiar.",
       recentFavourites: {
         title: "Nyleg lagt til i mappene mine",
         link: "Sjå alle mappene dine",
@@ -943,7 +943,7 @@ const translations = {
       content: "Innhald",
       description: "Beskriving",
       introduction: "Ingress",
-      url: "Lenka",
+      url: "Lenke",
       shareable: "Delbar",
     },
     required: "Dette feltet er påkravd",
@@ -951,7 +951,7 @@ const translations = {
     notUnique: "Finst allereie",
     maxLength: "Dette feltet kan innehalde maks {{count}} teikn",
     maxLengthField: "$t(validation.fields.{{field}}) kan innehalde maks {{count}} teikn",
-    properUrl: "Dette feltet kan berre innehalde ein gyldig lenke. Eks: https://ndla.no",
+    properUrl: "Dette feltet kan berre innehalde ei gyldig lenke. Eks: https://ndla.no",
   },
   lti: {
     embed: "Sett inn",
@@ -967,10 +967,10 @@ const translations = {
     audio: "Audio",
   },
   contentTypes: {
-    multidisciplinary: "Tverrfagleg case",
+    multidisciplinary: "Tverrfagleg tema",
   },
   multidisciplinary: {
-    casesCount: "{{count}} caser",
+    casesCount: "{{count}} casar",
   },
   tabs: {
     competenceGoals: "Kategoriar",
@@ -993,11 +993,11 @@ const translations = {
     },
     menu: {
       button: "Meny",
-      goToMainMenu: "Gå til hovedmeny",
+      goToMainMenu: "Gå til hovudmeny",
       search: "Søk",
       title: "Kva kan vi hjelpe deg med?",
       modalLabel: "Vel innhald",
-      open: "Åpne meny",
+      open: "Opne meny",
       close: "Lukk meny",
       myNdla: {
         yourFavouriteSubjects: "Dine favorittfag",
@@ -1012,7 +1012,7 @@ const translations = {
           title: "Fag og utdanningsprogram",
           programmes: "Utdanningsprogram",
           subjects: "Alle fag",
-          multidisciplinary: "Tverrfaglige tema",
+          multidisciplinary: "Tverrfaglege tema",
           film: "NDLA Film",
         },
         tips: {
@@ -1034,7 +1034,7 @@ const translations = {
     grades: "Trinn",
   },
   aboutPage: {
-    menuItems: "Undersidar",
+    menuItems: "Undersider",
     nav: "Informasjonssider",
   },
   subjectPage: {
@@ -1044,7 +1044,7 @@ const translations = {
   },
   toolboxPage: {
     introduction:
-      "Kva vil det seie å arbeide utforskande? Korleis kan du lære betre? Kva skal til for å få gruppearbeid til å fungere? I Verktøykassa finn både elevar og lærerar ressursar som er aktuelle for alle fag, og som støtter opp under læringsarbeid og utvikling av kunnskap, ferdigheter og forståing.",
+      "Kva vil det seie å arbeide utforskande? Korleis kan du lære betre? Kva skal til for å få gruppearbeid til å fungere? I Verktøykassa finn både elevar og lærarar ressursar som er aktuelle for alle fag, og som støttar opp under læringsarbeid og utvikling av kunnskap, ferdigheiter og forståing.",
   },
   welcomePage: {
     resetSearch: "Tøm søk",
@@ -1053,7 +1053,7 @@ const translations = {
       heading: "Nasjonal digital læringsarena",
     },
     quickLinks: {
-      title: "Våre tjenester",
+      title: "Våre tenester",
       myNdla: {
         title: "Min NDLA",
         description:
@@ -1066,12 +1066,12 @@ const translations = {
       arena: {
         title: "NDLA Arena",
         description:
-          "Del undervisningsopplegg, diskuter fag og samarbeid med andre lærarar! Arenaen er eit fagleg fellesskap for lærarar i vidaregåande opplæring.",
+          "Del undervisingsopplegg, diskuter fag og samarbeid med andre lærarar! Arenaen er eit fagleg fellesskap for lærarar i vidaregåande opplæring.",
       },
       film: {
         title: "NDLA Film",
         description:
-          "Sjekk vårt store utval av spelefilmar, dokumentarar, TV-seriar og undervisningsklipp. Vi tilbyr oppgåver til fleire av dei.",
+          "Sjekk vårt store utval av spelefilmar, dokumentarar, TV-seriar og undervisingsklipp. Vi tilbyr oppgåver til fleire av dei.",
       },
     },
   },
@@ -1081,10 +1081,10 @@ const translations = {
     learningsteps: "Læringssteg",
     stepCompleted: "Fullført",
     externalWarning:
-      "Denne læringsstien er utarbeidd av ein ekstern lærar, som har det redaksjonelle ansvaret. Ver merksam på at ho kan innehalde tekstar og lenkjer som ikkje kjem frå ndla.no.",
+      "Denne læringsstien er utarbeidd av ein ekstern lærar, som har det redaksjonelle ansvaret. Ver merksam på at ho kan innehalde tekstar og lenker som ikkje kjem frå ndla.no.",
     externalLink: "Opne i nytt vindauge",
     bylineSuffix:
-      "Læringsstien er satt saman av ein lærar. NDLA har ikkje redaksjonelt ansvar for denne stien. Stien kan innehalde tekstar og lenker som ikkje kjem frå ndla.no.",
+      "Læringsstien er sett saman av ein lærar. NDLA har ikkje redaksjonelt ansvar for denne stien. Stien kan innehalde tekstar og lenker som ikkje kjem frå ndla.no.",
   },
   movedResourcePage: {
     title: "Sida har flytta, men du finn ho her:",
@@ -1136,7 +1136,7 @@ const translations = {
         selectTextFirst: "Marker teksten du vil setje språk på",
       },
       heading: {
-        label: "Velg teksttype",
+        label: "Vel teksttype",
         "normal-text": "Normal",
         "heading-2": "Overskrift 2",
         "heading-3": "Overskrift 3",
@@ -1229,9 +1229,9 @@ const translations = {
     outdatedContent:
       "{{type}} er i eit fag som følgjer ein utgått læreplan. Versjonen du ser på, kan innehalde utdatert informasjon eller ha andre feil.",
     upcomingContent:
-      "{{type}} er i eit fag som følgjer ein kommande læreplan. Innhaldet er under utvikling og kan vere ufullstendig.",
+      "{{type}} er i eit fag som følgjer ein komande læreplan. Innhaldet er under utvikling og kan vere ufullstendig.",
     betaContent: "{{type}} er i eit fag som er under utvikling. Vi fyller på med ressursar fortløpande.",
-    subjectUpcoming: "Dette faget følgjer ein kommande læreplan.",
+    subjectUpcoming: "Dette faget følgjer ein komande læreplan.",
     subjectBeta: "Dette faget er under utvikling. Vi fyller på med ressursar fortløpande.",
     frontPageExpired:
       "Utgåtte fag blir det ikkje undervist i lenger, men det kan framleis vere mogleg å ta eksamen i faget som privatist.",
@@ -1336,7 +1336,7 @@ const translations = {
     showLess: "Vis færre",
   },
   resourcePage: {
-    previous: "Forrige",
+    previous: "Førre",
     next: "Neste",
     backToTopic: "Tilbake til emnet",
     menuTrigger: "Sjå innhaldsliste",
@@ -1363,7 +1363,7 @@ const translations = {
     subtitle: "Eksportert frå ndla.no {{date}} kl {{time}}",
     disclaimer: "Lærestoffet på NDLA kan ha blitt oppdatert etter at denne PDF-en vart generert.",
     description:
-      "Denne PDF-en inneheld kanskje læringsressursar med innebygde filmer, simuleringar og andre interaktive elementer. Slikt innhold lar seg ikkje vise i ein PDF, og er difor ikkje med. Du kan finne innhaldet på <safelink>ndla.no</safelink>.",
+      "Denne PDF-en inneheld kanskje læringsressursar med innebygde filmar, simuleringar og andre interaktive element. Slikt innhald lèt seg ikkje vise i ein PDF, og er difor ikkje med. Du kan finne innhaldet på <safelink>ndla.no</safelink>.",
     reportError: "Vil du melde frå om ein feil i læringsressursen, send ein e-post til <a>hjelp@ndla.no</a>.",
     content: "Innhald",
     contentSubtitle: "{{number}} læringsressursar frå mappa {{folder}}",
