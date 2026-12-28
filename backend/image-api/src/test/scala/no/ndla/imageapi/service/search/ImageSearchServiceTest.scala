@@ -153,6 +153,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.Yes),
+    originalFiles = Seq.empty,
   )
 
   val image2 = new ImageMetaInformation(
@@ -171,6 +172,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq(EditorNote(NDLADate.now(), "someone", "Lillehjelper")),
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val image3 = new ImageMetaInformation(
@@ -189,6 +191,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.Partial),
+    originalFiles = Seq.empty,
   )
 
   val image4 = new ImageMetaInformation(
@@ -207,6 +210,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val image5 = new ImageMetaInformation(
@@ -229,6 +233,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.Yes),
+    originalFiles = Seq.empty,
   )
 
   val image6 = new ImageMetaInformation(
@@ -251,6 +256,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = true,
     aiGenerated = None,
+    originalFiles = Seq.empty,
   )
 
   val image7 = new ImageMetaInformation(
@@ -269,6 +275,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val image8 = new ImageMetaInformation(
@@ -287,6 +294,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.Partial),
+    originalFiles = Seq.empty,
   )
 
   val image9 = new ImageMetaInformation(
@@ -305,6 +313,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   val image10 = new ImageMetaInformation(
@@ -323,6 +332,7 @@ class ImageSearchServiceTest extends ElasticsearchIntegrationSuite with UnitSuit
     editorNotes = Seq.empty,
     inactive = false,
     aiGenerated = Some(AiGenerated.No),
+    originalFiles = Seq.empty,
   )
 
   override def beforeAll(): Unit = {

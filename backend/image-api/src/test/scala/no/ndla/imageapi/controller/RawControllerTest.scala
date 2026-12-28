@@ -299,6 +299,28 @@ class RawControllerTest extends UnitSuite with TestEnvironment with TapirControl
     res.body should be(TestData.ndlaLogoImageS3Object.stream.readAllBytes())
   }
 
+  test("that original files are not served publicly") {
+    reset(imageStorage)
+    when(imageStorage.getRaw(any[String])).thenReturn(Success(TestData.ndlaLogoImageS3Object))
+    when(imageStorage.getRawMetadata(any[String])).thenReturn(
+      Success(NdlaS3HeadObject("bucket", "originals/abc.jpg", "image/jpeg", 100L))
+    )
+
+    val variantRoute = req.get(uri"http://localhost:$serverPort/image-api/raw/originals/abc.jpg").send()
+    val encodedRoute = req.get(uri"http://localhost:$serverPort/image-api/raw/originals%2Fabc.jpg").send()
+    val headRoute    = req.head(uri"http://localhost:$serverPort/image-api/raw/originals/abc.jpg").send()
+    val dotDotRoute  = req
+      .get(uri"http://localhost:$serverPort/image-api/raw/..%2Foriginals%2Fabc.jpg/medium.webp")
+      .send()
+
+    dotDotRoute.code.code should be(404)
+    variantRoute.code.code should be(404)
+    encodedRoute.code.code should be(404)
+    headRoute.code.code should be(404)
+    verify(imageStorage, never).getRaw(any[String])
+    verify(imageStorage, never).getRawMetadata(any[String])
+  }
+
   test("that GET /image.jpeg?download | /id/1?download sets Content-Disposition and returns raw unprocessed image") {
     when(imageStorage.getRaw(any[String])).thenAnswer(_ => Success(TestData.ndlaLogoImageS3Object))
     val res1 = req.get(uri"http://localhost:$serverPort/image-api/raw/image.jpg?download").send()

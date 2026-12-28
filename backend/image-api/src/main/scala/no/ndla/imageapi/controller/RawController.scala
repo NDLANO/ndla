@@ -11,7 +11,7 @@ package no.ndla.imageapi.controller
 import no.ndla.common.errors.{MissingBucketKeyException, ValidationException, ValidationMessage}
 import no.ndla.imageapi.Props
 import no.ndla.imageapi.model.ImageNotFoundException
-import no.ndla.imageapi.model.domain.{ImageStream, ProcessableImage}
+import no.ndla.imageapi.model.domain.{ImageStream, OriginalImageFile, ProcessableImage}
 import no.ndla.imageapi.service.*
 import no.ndla.network.tapir.*
 import no.ndla.network.tapir.TapirUtil.errorOutputsFor
@@ -78,14 +78,14 @@ class RawController(using
     .summary("Fetch an image with options to resize and crop")
     .description("Fetches a image with options to resize and crop")
     .out(ImageResponse.endpointOutput)
-    .serverLogicPure(getImageResponse)
+    .serverLogicPure((fileName, imageParams) => publicKey(fileName).flatMap(getImageResponse(_, imageParams)))
 
   def headImageByFileName: ServerEndpoint[Any, Eff] = imageByFileNameEndpoint
     .head
     .summary("Fetch headers for an image with options to resize and crop")
     .description("Fetches the headers of an image with options to resize and crop, without the image itself")
     .out(ImageHeadResponse.endpointOutput)
-    .serverLogicPure(getImageHeadResponse)
+    .serverLogicPure((fileName, imageParams) => publicKey(fileName).flatMap(getImageHeadResponse(_, imageParams)))
 
   def getImageVariantByFileName: ServerEndpoint[Any, Eff] = imageVariantByFileNameEndpoint
     .get
@@ -93,8 +93,8 @@ class RawController(using
     .description("Fetches a specific image variant size")
     .out(ImageResponse.endpointOutput)
     .serverLogicPure { (fileName, variantName) =>
-      imageStorage
-        .getRaw(s"$fileName/$variantName")
+      publicKey(s"$fileName/$variantName")
+        .flatMap(imageStorage.getRaw)
         .map(s3Object => ImageResponse(s3Object.stream, s3Object.contentType, s3Object.contentLength.toString, None))
     }
 
@@ -104,10 +104,18 @@ class RawController(using
     .description("Fetches the headers of a specific image variant size, without the image itself")
     .out(ImageHeadResponse.endpointOutput)
     .serverLogicPure { (fileName, variantName) =>
-      imageStorage
-        .getRawMetadata(s"$fileName/$variantName")
+      publicKey(s"$fileName/$variantName")
+        .flatMap(imageStorage.getRawMetadata)
         .map(meta => ImageHeadResponse(meta.contentType, meta.contentLength.toString, None))
     }
+
+  /** Original files are only served to editors, through the images API. Keys with `..` are refused so that the check
+    * cannot be bypassed by path normalisation.
+    */
+  private def publicKey(bucketKey: String): Try[String] =
+    if (OriginalImageFile.isOriginalFileKey(bucketKey) || bucketKey.split('/').contains(".."))
+      Failure(ImageNotFoundException(s"Image '$bucketKey' not found"))
+    else Success(bucketKey)
 
   private def getImageFileName(imageId: Long, imageParams: ImageParams): Try[String] = readService
     .getImageFileName(imageId, imageParams.language)

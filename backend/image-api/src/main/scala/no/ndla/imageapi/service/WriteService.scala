@@ -32,7 +32,9 @@ import no.ndla.imageapi.model.api.{
   ImageMetaInformationV2DTO,
   ImageMetaInformationV3DTO,
   NewImageMetaInformationV2DTO,
+  NewOriginalImageFileDTO,
   UpdateImageMetaInformationDTO,
+  UpdateOriginalImageFileDTO,
 }
 import no.ndla.imageapi.model.domain.*
 import no.ndla.imageapi.repository.ImageRepository
@@ -155,9 +157,10 @@ class WriteService(using
     toDelete           <- maybeImageToDelete.toTry(
       ImageNotFoundException(s"Image with id $imageId was not found, and could not be deleted.")
     )
-    metaDeleted  <- imageRepository.delete(imageId)
-    filesDeleted <- toDelete.images.traverse(image => deleteImageAndVariants(image))
-    indexDeleted <- imageIndexService.deleteDocument(imageId).flatMap(tagIndexService.deleteDocument)
+    metaDeleted          <- imageRepository.delete(imageId)
+    filesDeleted         <- toDelete.images.traverse(image => deleteImageAndVariants(image))
+    originalFilesDeleted <- deleteOriginalFiles(toDelete.originalFiles)
+    indexDeleted         <- imageIndexService.deleteDocument(imageId).flatMap(tagIndexService.deleteDocument)
   } yield indexDeleted
 
   def copyImage(imageId: Long, newFile: UploadedFile, user: TokenUser): Try[ImageMetaInformation] = {
@@ -170,9 +173,17 @@ class WriteService(using
           titles = newTitles,
           images = Seq.empty,
           editorNotes = Seq(EditorNote(now, user.id, s"Image created as a copy of image with id '$imageId'.")),
+          originalFiles = Seq.empty,
         )
 
-        insertAndStoreImage(toInsert, newFile, existing.some, converterService.getSupportedLanguages(existing))
+        insertAndStoreImage(
+          toInsert,
+          newFile,
+          existing.some,
+          converterService.getSupportedLanguages(existing),
+          Seq.empty,
+          user,
+        )
       case Success(None) => Failure(new ImageNotFoundException(s"Image with id $imageId was not found."))
       case Failure(ex)   => Failure(ex)
     }
@@ -183,6 +194,8 @@ class WriteService(using
       file: UploadedFile,
       copiedFrom: Option[ImageMetaInformation],
       languages: Seq[String],
+      newOriginalFiles: Seq[NewOriginalImageFile],
+      user: TokenUser,
   ): Try[ImageMetaInformation] = permitTry {
     (
       validationService.validateImageFile(file) match {
@@ -190,6 +203,7 @@ class WriteService(using
         case _                       => Success(())
       }
     ).?
+    validateNewOriginalFiles(newOriginalFiles).??
 
     validationService.validate(toInsert, copiedFrom).??
 
@@ -198,6 +212,14 @@ class WriteService(using
       else languages
     val uploadedImage = uploadImageWithVariants(file).?
     val imageFiles    = fileLanguages.map(converterService.toImageFileData(uploadedImage, _))
+    val originalFiles = uploadOriginalFiles(newOriginalFiles, user)
+      .recoverWith { ex =>
+        deleteImageAndVariants(imageFiles.head)
+          .failed
+          .foreach(logger.error("Failed to clean up image after failed upload", _))
+        Failure(ex)
+      }
+      .?
 
     val deleteUploadedImages = (reason: Throwable) => {
       logger.info(s"Deleting images because of: ${reason.getMessage}", reason)
@@ -205,10 +227,12 @@ class WriteService(using
         case Success(_)  => ()
         case Failure(ex) => logger.error("Failed to clean up image after failed indexing", ex)
       }
+      deleteOriginalFiles(originalFiles).failed.foreach(logger.error("Failed to clean up original files", _))
     }
 
-    val toInsertWithImageFile = toInsert.copy(images = imageFiles)
-    val insertedMeta          = imageRepository
+    val toInsertWithImageFile =
+      withOriginalFiles(toInsert, Seq.empty, Seq.empty, originalFiles, user).copy(images = imageFiles)
+    val insertedMeta = imageRepository
       .insert(toInsertWithImageFile)
       .recoverWith { ex =>
         deleteUploadedImages(ex)
@@ -240,10 +264,13 @@ class WriteService(using
   def storeNewImage(
       newImage: NewImageMetaInformationV2DTO,
       file: UploadedFile,
+      originalFiles: Seq[UploadedFile],
       user: TokenUser,
   ): Try[ImageMetaInformation] = {
     val toInsert = converterService.asDomainImageMetaInformationV2(newImage, user)
-    insertAndStoreImage(toInsert, file, None, Seq(newImage.language))
+    withNotes(originalFiles, newImage.originalFiles).flatMap { newOriginalFiles =>
+      insertAndStoreImage(toInsert, file, None, Seq(newImage.language), newOriginalFiles, user)
+    }
   }
 
   private val bulkUploadExecutor: ExecutorService = fixedThreadPool(1)
@@ -356,7 +383,7 @@ class WriteService(using
     logger.info(s"Bulk upload $uploadId: uploading item $whichImg (fileName = $fileName)")
 
     val result = for {
-      stored <- storeNewImage(item.metadata, item.file, user)
+      stored <- storeNewImage(item.metadata, item.file, Seq.empty, user)
       dto    <- converterService.asApiImageMetaInformationV3(stored, None, Some(user))
     } yield stored -> dto
 
@@ -566,23 +593,41 @@ class WriteService(using
       imageId: Long,
       updateMeta: UpdateImageMetaInformationDTO,
       newFile: Option[UploadedFile],
+      newOriginalFileUploads: Seq[UploadedFile],
       user: TokenUser,
   ): Try[ImageMetaInformation] = {
     imageRepository.withId(imageId) match {
-      case Success(Some(oldImage)) =>
-        val maybeOverwrittenImage = newFile match {
-          case Some(file) => validationService.validateImageFile(file) match {
-              case Some(validationMessage) => Failure(new ValidationException(errors = Seq(validationMessage)))
-              case _                       => updateImageFile(file, oldImage, updateMeta.language, user)
-            }
-          case _ => Success(oldImage)
-        }
+      case Success(Some(oldImage)) => permitTry {
+          val newOriginalFiles = withNotes(newOriginalFileUploads, updateMeta.newOriginalFiles).?
+          validateNewOriginalFiles(newOriginalFiles).??
+          val keptOriginalFiles     = keepOriginalFiles(oldImage.originalFiles, updateMeta.originalFiles).?
+          val uploadedOriginalFiles = uploadOriginalFiles(newOriginalFiles, user).?
 
-        for {
-          overwritten <- maybeOverwrittenImage
-          newImage    <- mergeImageMeta(overwritten, updateMeta, user)
-          indexed     <- updateAndIndexImage(imageId, newImage, oldImage.some)
-        } yield indexed
+          val updated = for {
+            overwritten <- newFile match {
+              case Some(file) => validationService.validateImageFile(file) match {
+                  case Some(validationMessage) => Failure(new ValidationException(errors = Seq(validationMessage)))
+                  case _                       => updateImageFile(file, oldImage, updateMeta.language, user)
+                }
+              case _ => Success(oldImage)
+            }
+            merged  <- mergeImageMeta(overwritten, updateMeta, user)
+            newImage = withOriginalFiles(merged, oldImage.originalFiles, keptOriginalFiles, uploadedOriginalFiles, user)
+            indexed <- updateAndIndexImage(imageId, newImage, oldImage.some)
+          } yield indexed
+
+          updated match {
+            case Success(indexed) =>
+              val removed = oldImage.originalFiles.filterNot(file => keptOriginalFiles.exists(_.id == file.id))
+              deleteOriginalFiles(removed).failed.foreach(logger.error("Failed to delete removed original files", _))
+              Success(indexed)
+            case Failure(ex) =>
+              deleteOriginalFiles(uploadedOriginalFiles)
+                .failed
+                .foreach(logger.error("Failed to clean up original files after failed update", _))
+              Failure(ex)
+          }
+        }
       case Success(None) => Failure(new ImageNotFoundException(s"Image with id $imageId found"))
       case Failure(ex)   => Failure(ex)
     }
@@ -594,7 +639,7 @@ class WriteService(using
       newFile: Option[UploadedFile],
       user: TokenUser,
   ): Try[ImageMetaInformationV2DTO] = for {
-    updated   <- updateImageAndFile(imageId, updateMeta, newFile, user)
+    updated   <- updateImageAndFile(imageId, updateMeta, newFile, Seq.empty, user)
     converted <- converterService.asApiImageMetaInformationWithDomainUrlV2(updated, updateMeta.language.some, user.some)
   } yield converted
 
@@ -602,9 +647,10 @@ class WriteService(using
       imageId: Long,
       updateMeta: UpdateImageMetaInformationDTO,
       newFile: Option[UploadedFile],
+      newOriginalFiles: Seq[UploadedFile],
       user: TokenUser,
   ): Try[ImageMetaInformationV3DTO] = for {
-    updated   <- updateImageAndFile(imageId, updateMeta, newFile, user)
+    updated   <- updateImageAndFile(imageId, updateMeta, newFile, newOriginalFiles, user)
     converted <- converterService.asApiImageMetaInformationV3(updated, updateMeta.language.some, user.some)
   } yield converted
 
@@ -615,13 +661,13 @@ class WriteService(using
     }
   }
 
+  private def uniqueBucketKey(prefix: String, file: UploadedFile): String = {
+    val extension = file.fileName.flatMap(getFileExtension).getOrElse("")
+    LazyList.continually(s"$prefix${random.string(12)}$extension").dropWhile(imageStorage.objectExists).head
+  }
+
   private[service] def uploadImageWithVariants(file: UploadedFile): Try[UploadedImage] = {
-    val extension      = file.fileName.flatMap(getFileExtension).getOrElse("")
-    val uniqueFileStem = LazyList
-      .continually(random.string(12))
-      .dropWhile(stem => imageStorage.objectExists(s"$stem$extension"))
-      .head
-    val fileName = s"$uniqueFileStem$extension"
+    val fileName = uniqueBucketKey("", file)
 
     val processableStream = imageConverter.uploadedFileToImageStream(file, fileName) match {
       case Success(stream: ImageStream.Processable)   => stream
@@ -735,6 +781,127 @@ class WriteService(using
         )
       )
   }.flatten
+
+  private[service] def withNotes(
+      files: Seq[UploadedFile],
+      notes: Option[Seq[NewOriginalImageFileDTO]],
+  ): Try[Seq[NewOriginalImageFile]] = notes match {
+    case None                                    => Success(files.map(NewOriginalImageFile(_, None)))
+    case Some(notes) if notes.size == files.size =>
+      Success(files.zip(notes).map((file, dto) => NewOriginalImageFile(file, normalizeNote(dto.note))))
+    case Some(notes) => Failure(
+        ValidationException(
+          "originalFiles",
+          s"Got notes for ${notes.size} original file(s), but ${files.size} original file(s) were uploaded.",
+        )
+      )
+  }
+
+  private def normalizeNote(note: Option[String]): Option[String] = note.map(_.trim.nn).filter(_.nonEmpty)
+
+  private def validateNewOriginalFiles(files: Seq[NewOriginalImageFile]): Try[Unit] =
+    files.flatMap(file => validationService.validateNewOriginalFile(file.file, file.note)) match {
+      case Seq()  => Success(())
+      case errors => Failure(new ValidationException(errors = errors))
+    }
+
+  private[service] def keepOriginalFiles(
+      existing: Seq[OriginalImageFile],
+      toKeep: Option[Seq[UpdateOriginalImageFileDTO]],
+  ): Try[Seq[OriginalImageFile]] = toKeep match {
+    case None       => Success(existing)
+    case Some(keep) => keep.filterNot(dto => existing.exists(_.id == dto.id)) match {
+        case Seq() => Success(
+            existing.flatMap(file => keep.find(_.id == file.id).map(dto => file.copy(note = normalizeNote(dto.note))))
+          )
+        case unknown => Failure(
+            ValidationException("originalFiles", s"Unknown original file id(s): ${unknown.map(_.id).mkString(", ")}")
+          )
+      }
+  }
+
+  private def withOriginalFiles(
+      image: ImageMetaInformation,
+      existing: Seq[OriginalImageFile],
+      kept: Seq[OriginalImageFile],
+      added: Seq[OriginalImageFile],
+      user: TokenUser,
+  ): ImageMetaInformation = {
+    val now          = clock.now()
+    val removedNotes = existing
+      .filterNot(file => kept.exists(_.id == file.id))
+      .map(file => EditorNote(now, user.id, s"Removed original file '${file.fileName}'."))
+    val changedNotes = kept
+      .filter(file => existing.exists(old => old.id == file.id && old.note != file.note))
+      .map(file => EditorNote(now, user.id, s"Updated note on original file '${file.fileName}'."))
+    val addedNotes = added.map(file => EditorNote(now, user.id, s"Added original file '${file.fileName}'."))
+
+    image.copy(
+      originalFiles = kept ++ added,
+      editorNotes = image.editorNotes ++ removedNotes ++ changedNotes ++ addedNotes,
+    )
+  }
+
+  private def uploadOriginalFiles(files: Seq[NewOriginalImageFile], user: TokenUser): Try[Seq[OriginalImageFile]] = {
+    val now                 = clock.now()
+    val results             = LazyList.from(files).map(uploadOriginalFile(_, user, now))
+    val (successes, failed) = results.span(_.isSuccess)
+    val uploaded            = successes.flatMap(_.toOption)
+    failed.headOption match {
+      case Some(Failure(ex)) =>
+        deleteOriginalFiles(uploaded).failed.foreach(logger.error("Failed to clean up original files", _))
+        Failure(ex)
+      case _ => Success(uploaded)
+    }
+  }
+
+  private def uploadOriginalFile(
+      newFile: NewOriginalImageFile,
+      user: TokenUser,
+      now: NDLADate,
+  ): Try[OriginalImageFile] = permitTry {
+    val file        = newFile.file
+    val fileName    = file.fileName.getOrElse("")
+    val contentType = file
+      .contentType
+      .flatMap(ImageContentType.withNameOption)
+      .toTry(ValidationException("originalFiles", s"The file $fileName has an invalid content type."))
+      .?
+    val bucketKey  = uniqueBucketKey(OriginalImageFile.BucketPrefix, file)
+    val dimensions = readDimensions(file)
+    Using(file.createStream())(imageStorage.uploadFromStream(bucketKey, _, file.fileSize, contentType)).flatten.??
+
+    Success(
+      OriginalImageFile(
+        id = UUID.randomUUID().nn,
+        bucketKey = bucketKey,
+        fileName = fileName,
+        size = file.fileSize,
+        contentType = contentType,
+        dimensions = dimensions,
+        note = newFile.note,
+        uploadedBy = user.id,
+        uploaded = now,
+      )
+    )
+  }
+
+  private def readDimensions(file: UploadedFile): Option[ImageDimensions] =
+    imageConverter.uploadedFileToImageStream(file, file.fileName.getOrElse("")) match {
+      case Success(stream: ImageStream.Processable) => ProcessableImage
+          .fromStream(stream)
+          .toOption
+          .map(image => ImageDimensions(image.image.width, image.image.height))
+      case Success(stream: ImageStream.Gif)           => ScrimageUtil.getDimensionsFromGifStream(stream).toOption.map(_._2)
+      case Success(stream: ImageStream.Unprocessable) =>
+        stream.stream.close()
+        None
+      case Failure(_) => None
+    }
+
+  private def deleteOriginalFiles(files: Seq[OriginalImageFile]): Try[Unit] =
+    if (files.isEmpty) Success(())
+    else imageStorage.deleteObjects(files.map(_.bucketKey))
 
   private def deleteImageAndVariants(image: ImageFileData): Try[Unit] = {
     val variantsResult = imageStorage.deleteObjects(image.variants.map(_.bucketKey))

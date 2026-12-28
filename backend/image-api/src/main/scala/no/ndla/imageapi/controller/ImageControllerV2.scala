@@ -350,7 +350,7 @@ class ImageControllerV2(using
     .serverLogicPure { user => formData =>
       doWithStream(formData.file) { uploadedFile =>
         writeService
-          .storeNewImage(formData.metadata.body, uploadedFile, user)
+          .storeNewImage(formData.metadata.body, uploadedFile, Seq.empty, user)
           .map { storedImage =>
             converterService.asApiImageMetaInformationWithApplicationUrlV2(
               storedImage,

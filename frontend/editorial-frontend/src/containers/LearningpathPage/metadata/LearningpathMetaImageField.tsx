@@ -19,7 +19,7 @@ import { ImageSearch } from "../../../components/ImageSearch";
 import { MetaImagePicker } from "../../../components/MetaImagePicker";
 import MetaInformation from "../../../components/MetaInformation";
 import { StyledFigureButtons } from "../../../components/SlateEditor/plugins/embed/FigureButtons";
-import { postImage } from "../../../modules/image/imageApi";
+import { type OriginalImageFilesUpdate, postImage } from "../../../modules/image/imageApi";
 import { imageQueryOptions } from "../../../modules/image/imageQueries";
 import { routes } from "../../../util/routeHelpers";
 import ImageForm from "../../ImageUploader/components/ImageForm";
@@ -78,11 +78,12 @@ export const LearningpathMetaImageField = ({ language }: Props) => {
   const onCreateImage = async (
     image: NewImageMetaInformationV2DTO,
     file: string | Blob | undefined,
+    originalFiles: OriginalImageFilesUpdate,
     close: VoidFunction,
   ) => {
     let apiImage: ImageMetaInformationV3DTO;
     if (file instanceof Blob) {
-      apiImage = await postImage(image, file);
+      apiImage = await postImage(image, file, originalFiles.added);
     } else {
       throw new Error("Invalid state when creating / updating image");
     }
@@ -110,7 +111,7 @@ export const LearningpathMetaImageField = ({ language }: Props) => {
           <ImageForm
             language={language}
             inDialog
-            onSubmitFunc={(image, blob) => onCreateImage(image, blob, close)}
+            onSubmitFunc={(image, blob, originalFiles) => onCreateImage(image, blob, originalFiles, close)}
             closeDialog={close}
             translatedFieldsToNN={[]}
           />

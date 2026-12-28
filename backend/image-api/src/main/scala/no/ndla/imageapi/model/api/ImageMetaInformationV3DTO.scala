@@ -48,6 +48,8 @@ case class ImageMetaInformationV3DTO(
     inactive: Boolean,
     @description("Describes whether the image is AI generated")
     aiGenerated: Option[AiGenerated],
+    @description("Original versions of the image file, e.g. without burnt-in text. Only visible to editors")
+    originalFiles: Option[Seq[OriginalImageFileDTO]],
 )
 
 object ImageMetaInformationV3DTO {

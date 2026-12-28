@@ -27,6 +27,16 @@ object ImageResponse {
     .and(headersOutput)
     .mapTo[ImageResponse]
 
+  def privateEndpointOutput: EndpointOutput[ImageResponse] = statusCode(StatusCode.Ok)
+    .and(inputStreamBody)
+    .and(
+      header[String](HeaderNames.ContentType)
+        .and(header[String](HeaderNames.ContentLength))
+        .and(header[Option[String]](HeaderNames.ContentDisposition))
+        .and(header(HeaderNames.CacheControl, "private, no-store"))
+    )
+    .mapTo[ImageResponse]
+
   private[controller] def headersOutput(using props: Props): EndpointIO[(String, String, Option[String])] =
     header[String](HeaderNames.ContentType)
       .and(header[String](HeaderNames.ContentLength))

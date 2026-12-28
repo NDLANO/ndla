@@ -30,6 +30,7 @@ export const CONCEPT = "concept";
 export const IMAGE = "image";
 export const IMAGE_EDITORS = "imageEditors";
 export const IMAGE_SEARCH_TAGS = "imageSearchTags";
+export const IMAGE_ORIGINAL_FILE = "imageOriginalFile";
 
 export const AUDIO = "audio";
 export const AUDIO_SEARCH_TAGS = "audioSearchTags";

@@ -17,7 +17,7 @@ import {
   useTranslateToNN,
 } from "../../components/NynorskTranslateProvider";
 import { PageSpinner } from "../../components/PageSpinner";
-import { fetchImage, updateImage } from "../../modules/image/imageApi";
+import { fetchImage, type OriginalImageFilesUpdate, updateImage } from "../../modules/image/imageApi";
 import { useMessages } from "../Messages/MessagesProvider";
 import NotFoundPage from "../NotFoundPage/NotFoundPage";
 import PrivateRoute from "../PrivateRoute/PrivateRoute";
@@ -85,9 +85,13 @@ const EditImage = () => {
     })();
   }, [shouldTranslate, translate, image, loading]);
 
-  const onUpdate = async (updatedImage: UpdateImageMetaInformationDTO, image: Blob | string) => {
+  const onUpdate = async (
+    updatedImage: UpdateImageMetaInformationDTO,
+    image: Blob | string,
+    originalFiles: OriginalImageFilesUpdate,
+  ) => {
     try {
-      const res = await updateImage(Number(imageId), updatedImage, image);
+      const res = await updateImage(Number(imageId), updatedImage, image, originalFiles);
       setImage(res);
     } catch (e) {
       const error = e as any;
