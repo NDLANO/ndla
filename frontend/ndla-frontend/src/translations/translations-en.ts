@@ -33,11 +33,11 @@ const translations = {
     aboutPage: `{{name}} - ${titleTemplate}`,
     learningpathsPage: `My learning paths - ${titleTemplate}`,
     learningpathPage: `{{name}}  - ${titleTemplate}`,
-    learningpathEditStepsPage: `Edit steps - {{name}} - Learningpath - ${titleTemplate}`,
-    learningpathEditTitlePage: `Edit title - {{name}} - Learningpath - ${titleTemplate}`,
-    learningpathPreviewPage: `Preview - {{name}} - Learningpath - ${titleTemplate}`,
-    learningpathSavePage: `Save - {{name}} - Learningpath - ${titleTemplate}`,
-    learningpathNewPage: `New Learningpath - ${titleTemplate}`,
+    learningpathEditStepsPage: `Edit steps - {{name}} - Learning path - ${titleTemplate}`,
+    learningpathEditTitlePage: `Edit title - {{name}} - Learning path - ${titleTemplate}`,
+    learningpathPreviewPage: `Preview - {{name}} - Learning path - ${titleTemplate}`,
+    learningpathSavePage: `Save - {{name}} - Learning path - ${titleTemplate}`,
+    learningpathNewPage: `New learning path - ${titleTemplate}`,
     quizPage: `My quizzes - ${titleTemplate}`,
     quizNewPage: `New quiz - ${titleTemplate}`,
     quizEditPage: `Edit quiz - ${titleTemplate}`,
@@ -194,7 +194,7 @@ const translations = {
     sortBy: "Sort by:",
     sortRelevance: "Relevance",
     sortNewest: "Date",
-    searchFieldPlaceholder: "Search for subjects, tasks and activities or learningpaths",
+    searchFieldPlaceholder: "Search for subjects, tasks and activities or learning paths",
     searchFieldPlaceholderShort: "Search",
     searchResultListMessages: {
       noResultHeading: "Hmm, no content ...",
@@ -248,9 +248,9 @@ const translations = {
       copiedResources: "The resources have been copied to the new folder",
       moveResourcesFailed: "Failed to move resources to the new folder",
       movedResources: "The resources have been moved to the new folder",
-      createLearningpath: "Create learningpath",
-      createLearningpathDialogTitle: "Create new learningpath",
-      createLearningpathDialogDescription: "You are creating a new learningpath with the selected learning resources.",
+      createLearningpath: "Create learning path",
+      createLearningpathDialogTitle: "Create new learning path",
+      createLearningpathDialogDescription: "You are creating a new learning path with the selected learning resources.",
       createLearningpathDialogWarning:
         "Only learning resources can be used in new learning paths. If your selection includes learning paths created by NDLA, they will not be included.",
     },
@@ -274,19 +274,19 @@ const translations = {
     goToMyNdla: "Go to My NDLA",
     learningpathstep: {
       onDragStart:
-        "Picked up the learningpath step {{name}}. The learningpath step is in position {{index}} of {{length}}",
-      onDragOver: "The learningpath step {{name}} was moved into position {{index}} of {{length}}",
-      onDragMissingOver: "The learningpath step {{name}} is no longer over a droppable area",
-      onDragEnd: "The learningpath step {{name}} was dropped at position {{index}} of {{length}}",
-      onDragEndMissingOver: "The learningpath step {{name}} was dropped",
-      onDragCancel: "Dragging was cancelled. The learningpath step {{name}} was dropped",
-      dragHandle: "Drag the learningpath step {{name}}",
-      error: "Something went wrong while moving the learningpath step",
+        "Picked up the learning path step {{name}}. The learning path step is in position {{index}} of {{length}}",
+      onDragOver: "The learning path step {{name}} was moved into position {{index}} of {{length}}",
+      onDragMissingOver: "The learning path step {{name}} is no longer over a droppable area",
+      onDragEnd: "The learning path step {{name}} was dropped at position {{index}} of {{length}}",
+      onDragEndMissingOver: "The learning path step {{name}} was dropped",
+      onDragCancel: "Dragging was cancelled. The learning path step {{name}} was dropped",
+      dragHandle: "Drag the learning path step {{name}}",
+      error: "Something went wrong while moving the learning path step",
     },
     learningpath: {
-      newLearningpath: "New learningpath",
-      editLearningpath: "Edit learningpath",
-      editLearningpathTitle: "Edit learningpath title",
+      newLearningpath: "New learning path",
+      editLearningpath: "Edit learning path",
+      editLearningpathTitle: "Edit learning path title",
       alert: {
         title: "You have unsaved changes in the form",
         content: "You have unsaved changes in the form. If you continue all changes will be lost.",
@@ -299,13 +299,13 @@ const translations = {
         back: "Back",
         deleteStep: "Delete step",
         deleteBody: "Content cannot be restored",
-        navigation: "Schemenavigation",
+        navigation: "Form navigation",
         title: {
           titleHelper: "Give the path a descriptive title",
           imageTitle: "Imagetitle",
           copyright: "Copyright",
           metaImage: "Metaimage",
-          metaImageHelper: "Add a pciture that represents the learningpath",
+          metaImageHelper: "Add a picture that represents the learning path",
           noResult: "No images matches your search query",
           imageRequired: "Please choose an image.",
         },
@@ -372,12 +372,12 @@ const translations = {
         options: {
           TEXT: "Text written by myself",
           ARTICLE: "Content from NDLA",
-          EXTERNAL: "Content from a external website",
-          FOLDER: "Content from one of my folder in My NDLA",
+          EXTERNAL: "Content from an external website",
+          FOLDER: "Content from one of my folders in My NDLA",
           QUIZ: "Quiz",
         },
         steps: {
-          next: "Neste: {{ next }}",
+          next: "Next: {{ next }}",
           title: "Title",
           content: "Append content",
           preview: "Preview",
@@ -403,7 +403,7 @@ const translations = {
         clone: "Copy Learning Path",
       },
       toast: {
-        createdFailed: "Could not create learningpath.",
+        createdFailed: "Could not create learning path.",
         deleted: 'The learning path "{{ name }}" has been deleted.',
         deletedFailed: 'Deleting the learning path "{{ name }}" failed.',
         unshared: 'The learning path "{{ name }}" is no longer shared.',
@@ -718,14 +718,14 @@ const translations = {
       open: "Open folder",
       close: "Close folder",
       updated: "Folder updated",
-      updatedFailed: 'Failed to update folder "{{ name }}"',
+      updatedFailed: "Failed to update folder",
       defaultPageDescription: "Add a description by editing the folder",
       missingName: "Folder name required",
       folderDeleted: '"{{folderName}}" deleted',
       folderDeletedFailed: 'Failed to delete folder "{{folderName}}"',
       folderCreated: '"{{folderName}}" created',
       folderCreatedFailed: 'Failed to create folder "{{folderName}}"',
-      folderCopied: "Folder have been copied to {{folderName}}",
+      folderCopied: "The folder has been copied to {{folderName}}",
       folderCopiedFailed: "Failed to copy folder {{folderName}}",
       professional: "a professional",
       sharedWarning: "Name and description will be visible for everyone you share the folder with",
@@ -751,7 +751,7 @@ const translations = {
         unSavedLinkFailed: "Failed to remove link from My folders.",
         sharedHeader: "This folder is shared",
         folderShared: "This folder is shared.",
-        folderSharedFailed: "Unsuccessful to share this folder.",
+        folderSharedFailed: "Failed to share this folder.",
         description: {
           copy: "Press the link to copy",
           private:
@@ -806,12 +806,12 @@ const translations = {
     mySubjects: "My subjects",
     newFolder: "New folder",
     myAccount: "My account",
-    favourites: "Favourites",
-    addToFavourites: "Add to my favourites",
+    favourites: "Favorites",
+    addToFavourites: "Add to my favorites",
     alreadyInFolder: "Already in folder.",
     alreadyInFolderError: "This resource already exists in this folder. Choose another folder.",
     addInSharedFolder: "This folder is shared. Content you add will also be shared.",
-    examLockInfo: "Editing content on Min NDLA is deactivated for pupils during the exam period.",
+    examLockInfo: "Editing content on My NDLA is deactivated for pupils during the exam period.",
     copyFolderDisclaimer:
       "This creates a copy of the folder. Any changes made to the original folder will not be updated here.",
     loginCopyFolderPitch: "Do you wish to copy this folder?",
@@ -825,11 +825,11 @@ const translations = {
     userPictureAltText: "Profile picture",
     emptyState: {
       favoriteSubjects: {
-        title: "You have no favourite subjects",
-        loggedOutTitle: "When you are logged in, you can save your favourite subjects here.",
+        title: "You have no favorite subjects",
+        loggedOutTitle: "When you are logged in, you can save your favorite subjects here.",
         description:
-          "Find your favourite subject on ndla.no and mark it with a heart, and it will show up here. You can also find it in the menu and on the All subjects page.",
-        link: "Add a favourite subject",
+          "Find your favorite subject on ndla.no and mark it with a heart, and it will show up here. You can also find it in the menu and on the All subjects page.",
+        link: "Add a favorite subject",
       },
       resources: {
         title: "Oops, it's empty here.",
@@ -867,15 +867,15 @@ const translations = {
       loginText:
         "In order to use the My NDLA service you have to be a student or work at a school in a county that partakes in the NDLA collaboration.",
       loginTextLink: "Read our privacy policy here",
-      loginTerms: "Log in with Feide to receive access. By logging on your accept your terms of service",
+      loginTerms: "Log in with Feide to receive access. By logging on you accept your terms of service",
       loginResourcePitch: "Do you want to favorite this resource?",
       loginWelcome: "Welcome to My NDLA!",
       deleteAccount: "Delete profile",
       loginPitch:
-        "Welcome to My NDLA! Here you can save your favourite resources from NDLA, organize them and share them with others. Log in with your Feide account to get started.",
+        "Welcome to My NDLA! Here you can save your favorite resources from NDLA, organize them and share them with others. Log in with your Feide account to get started.",
       loginPitchButton: "Log in with Feide",
       welcome:
-        "Welcome to my NDLA! You can now save your favourite resources from NDLA and organise them in folders with tags",
+        "Welcome to my NDLA! You can now save your favorite resources from NDLA and organize them in folders with tags",
       read: { read: "Read our", our: "." },
       privacy: "privacy statement",
       privacyLink: "https://ndla.no/article/personvernerklaering",
@@ -884,13 +884,13 @@ const translations = {
       downloadUserData: "Download all content in your folders and your learning paths.",
       feide: "We have retrieved this information from Feide",
       feideWrongInfo:
-        "If the information is incorrect, it has to be updated by the host organizationg or the school that the account is associated with. An overview of user support can be found here: feide.no/brukerstotte",
+        "If the information is incorrect, it has to be updated by the host organization or the school that the account is associated with. An overview of user support can be found here: feide.no/brukerstotte",
       recentFavourites: {
         title: "Recently added to my folders",
         link: "View all of your folders",
       },
       favouriteSubjects: {
-        viewAll: "See all favourite subjects",
+        viewAll: "See all favorite subjects",
       },
     },
     myProfile: {
@@ -1003,8 +1003,8 @@ const translations = {
       open: "Open menu",
       close: "Close menu",
       myNdla: {
-        yourFavouriteSubjects: "Your favourite subjects",
-        viewAllFavouriteSubjects: "View all favourite subjects",
+        yourFavouriteSubjects: "Your favorite subjects",
+        viewAllFavouriteSubjects: "View all favorite subjects",
         loggedInAs: "Logged in as",
         myNdla: "My NDLA",
         arena: "The Arena",
@@ -1047,7 +1047,7 @@ const translations = {
   },
   toolboxPage: {
     introduction:
-      "What will it mean to work exploratory? How can you learn better? What is needed in order to make group work function? In the toolbox both students and teach find resources that are current for every subject, and that support learning work and development of knowledge, skills and understanding.",
+      "What will it mean to work exploratory? How can you learn better? What is needed in order to make group work function? In the toolbox both students and teachers will find resources that are current for every subject, and that support learning work and development of knowledge, skills and understanding.",
   },
   welcomePage: {
     resetSearch: "Empty search",
@@ -1065,7 +1065,7 @@ const translations = {
       chatRobot: {
         title: "NDLA chat robot",
         description:
-          "Do you want to use AI in your education? NDLA has created two chat robots that takes care of your privacy, and can easily be used for work and education.",
+          "Do you want to use AI in your education? NDLA has created two chat robots that take care of your privacy, and can easily be used for work and education.",
       },
       arena: {
         title: "NDLA Arena",
@@ -1169,8 +1169,8 @@ const translations = {
   learningPath: {
     lastUpdated: "Last updated",
     lastStep: {
-      heading: "Last step of this learningpath",
-      headingSmall: "You are now in the last step of the learningpath {{learningPathName}}",
+      heading: "Last step of this learning path",
+      headingSmall: "You are now in the last step of the learning path {{learningPathName}}",
       topicHeading: "Go to topic:",
       subjectHeading: "Go to subject:",
     },
@@ -1234,9 +1234,9 @@ const translations = {
       "{{type}} belongs to a subject that follows an expired curriculum. The version you are viewing may contain outdated information or other errors.",
     upcomingContent:
       "{{type}} belongs to a subject that follows an upcoming curriculum. The content is under development and may be incomplete.",
-    betaContent: "{{type}} belongs to a course that is in development. New resources are being added continously.",
+    betaContent: "{{type}} belongs to a course that is in development. New resources are being added continuously.",
     subjectUpcoming: "This subject follows an upcoming curriculum.",
-    subjectBeta: "This course is under development. New resources are being added continously.",
+    subjectBeta: "This course is under development. New resources are being added continuously.",
     frontPageExpired:
       "Expired subjects are not being taught any longer, but it may still be possible to take exams in these subjects.",
   },
@@ -1302,7 +1302,7 @@ const translations = {
     heading: "You do not have access to read this page",
     regionFallback: "your region",
     cause:
-      "NDLA is not available for students and teachers in {{ region }}. This is because {{ region }} is outside the county collaboration for NDLA.",
+      "NDLA is not available for students and teachers in {{ region }}. This is because {{ region }} is outside the <safelink>county collaboration for NDLA</safelink>.",
     contact: "If you have any questions, <safelink>contact us</safelink>!",
   },
   user: {
@@ -1316,7 +1316,7 @@ const translations = {
     resource: {
       accessDenied: "We are sorry, but you do not have access to this page.",
     },
-    primarySchool: "Primary School",
+    primarySchool: "Main school",
     name: "Name",
     mail: "E-mail",
     username: "Username",
@@ -1354,7 +1354,7 @@ const translations = {
     viewPreviousRevisions: "View previous versions",
     currentRevision: "Newest version of the learning resource.",
     inRevisionWarning:
-      "This learning resource might have several versions. The version you are currently vieweing might contain outdated information, or it could have other errors.",
+      "This learning resource might have several versions. The version you are currently viewing might contain outdated information, or it could have other errors.",
     outdatedRevision:
       "A newer version of this learning resource is available. It is possible that the content in this version does not work, or that it contains outdated information.",
   },

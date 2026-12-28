@@ -69,7 +69,7 @@ exports[`ErrorPage renderers correctly 1`] = `
           <p
             class="textStyle_title.medium tt_uppercase"
           >
-            500 / Hunden spiste siden
+            500 / Hunden spiste sida
           </p>
           <h1
             class="fs_[clamp(token(fontSizes.4xlarge),_6cqi,_5.5rem)] fw_semibold lh_[1.05] tw_balance"
@@ -80,7 +80,7 @@ exports[`ErrorPage renderers correctly 1`] = `
           <p
             class="textStyle_body.xlarge"
           >
-            Vi vet ikke helt hva som har skjedd, men det kan godt være at hunden har spist denne siden.
+            Vi vet ikke helt hva som har skjedd, men det kan godt være at hunden har spist denne sida.
           </p>
           <div
             class="d_flex flex-wrap_wrap gap_3xsmall flex-d_column as_stretch @/tablet:flex-d_row @/tablet:as_flex-start"
@@ -148,7 +148,7 @@ exports[`ErrorPage renderers correctly 1`] = `
                 Tiltak
               </dt>
               <dd>
-                Prøv et søk, eller gå til forsiden.
+                Prøv et søk, eller gå til forsida.
               </dd>
             </div>
           </dl>
