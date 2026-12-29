@@ -179,3 +179,46 @@ resource "aws_wafv2_web_acl_rule" "known_bad_inputs" {
     sampled_requests_enabled   = true
   }
 }
+
+resource "aws_wafv2_web_acl_rule" "sql_injection" {
+  provider    = aws.virginia
+  count       = var.enable_waf && var.waf_block_sql_injection ? 1 : 0
+  web_acl_arn = aws_wafv2_web_acl.this[0].arn
+
+  name     = "AWS-AWSManagedRulesSQLiRuleSet"
+  priority = 5
+
+  override_action {
+    none {}
+  }
+
+  statement {
+    managed_rule_group_statement {
+      name        = "AWSManagedRulesSQLiRuleSet"
+      vendor_name = "AWS"
+
+      // A false positive on a cookie or another header would block the user from every page
+      rule_action_override {
+        name = "SQLi_COOKIE"
+
+        action_to_use {
+          count {}
+        }
+      }
+
+      rule_action_override {
+        name = "SQLiExtendedPatterns_HEADER"
+
+        action_to_use {
+          count {}
+        }
+      }
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "SQLi"
+    sampled_requests_enabled   = true
+  }
+}
