@@ -377,8 +377,8 @@ catalogs:
       specifier: ^9.0.0
       version: 9.0.0
     html-react-parser:
-      specifier: ^6.1.13
-      version: 6.1.13
+      specifier: ^6.1.14
+      version: 6.1.15
     htmlparser2:
       specifier: ^12.0.0
       version: 12.0.0
@@ -583,7 +583,7 @@ importers:
         version: 7.37.5(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
       htmlparser2:
         specifier: 'catalog:'
         version: 12.0.0
@@ -968,7 +968,7 @@ importers:
         version: 9.0.0
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
       htmldiff-js:
         specifier: ^1.0.5
         version: 1.0.5
@@ -1508,7 +1508,7 @@ importers:
         version: 9.0.0
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
       i18next:
         specifier: 'catalog:'
         version: 27.2.17(typescript@7.0.2)
@@ -1756,7 +1756,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
       htmlparser2:
         specifier: 'catalog:'
         version: 12.0.0
@@ -1816,7 +1816,7 @@ importers:
         version: link:../ui
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@ndla/types-backend':
         specifier: workspace:^
@@ -2269,7 +2269,7 @@ importers:
         version: link:../util
       html-react-parser:
         specifier: 'catalog:'
-        version: 6.1.13(@types/react@19.3.4)(react@19.3.1)
+        version: 6.1.15(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@ndla/preset-panda':
         specifier: workspace:^
@@ -8769,8 +8769,8 @@ packages:
   html-parse-stringify@4.0.1:
     resolution: {integrity: sha512-0zHsZJrK7S3K2aucXWL6ycoYJ/iNtIcFHC/nYQgFklPtrv5LpJctIiSCroWZWeuoXvuyFdzp6KzjJQ+OT5MfFw==}
 
-  html-react-parser@6.1.13:
-    resolution: {integrity: sha512-xCqdCGNllwmftUSbWwFOQVnZPa0b1pWJdypK/xqoGdnIyQ0RCQ+7TI+MkY7fQle7WMeuQFXQeVJfwVRdzbgqmA==}
+  html-react-parser@6.1.15:
+    resolution: {integrity: sha512-TUXr0ViEfRZM+MZPgu+ELFC21AC7Ji7bdJ7SxcBFLBqoI7e89Xc/wuZO8hGW7jtNAB+ZA1+UX2s9GE/ef2zu0A==}
     peerDependencies:
       '@types/react': 0.14 || 15 || 16 || 17 || 18 || 19
       react: 0.14 || 15 || 16 || 17 || 18 || 19
@@ -10545,8 +10545,8 @@ packages:
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
-  react-property@2.0.2:
-    resolution: {integrity: sha512-+PbtI3VuDV0l6CleQMsx2gtK0JZbZKbpdu5ynr+lbsuvtmgbNcS3VM0tuY2QjFNOcWxvXeHjDpy42RO+4U2rug==}
+  react-property@2.1.2:
+    resolution: {integrity: sha512-ZBoWFgz6K0Jc56+2YuAj9JMFGfbqxP4APRfqRUYIRPNDg0EMRybrxpCkAvbZiEZV3qcTvLjesAvVbzBOjShcOA==}
 
   react-redux@9.3.1:
     resolution: {integrity: sha512-vxMLT0lalUjbZPkoTepWyKAZbjIIFssNx/CEL9lTfwQBU6XpkGSmCNdcCIrkOBUgB68uftZMnbXVb6DwGnhRKQ==}
@@ -19191,12 +19191,12 @@ snapshots:
 
   html-parse-stringify@4.0.1: {}
 
-  html-react-parser@6.1.13(@types/react@19.3.4)(react@19.3.1):
+  html-react-parser@6.1.15(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       domhandler: 6.0.1
       html-dom-parser: 8.1.0
       react: 19.3.1
-      react-property: 2.0.2
+      react-property: 2.1.2
       style-to-js: 2.0.2
     optionalDependencies:
       '@types/react': 19.3.4
@@ -21439,7 +21439,7 @@ snapshots:
 
   react-is@17.0.2: {}
 
-  react-property@2.0.2: {}
+  react-property@2.1.2: {}
 
   react-redux@9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1):
     dependencies:
