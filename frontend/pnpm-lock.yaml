@@ -476,8 +476,8 @@ catalogs:
       specifier: ^4.1.0
       version: 4.1.0
     tsdown:
-      specifier: ^0.23.12
-      version: 0.23.12
+      specifier: ^0.23.13
+      version: 0.23.13
     typescript:
       specifier: ^7.0.2
       version: 7.0.2
@@ -646,7 +646,7 @@ importers:
         version: 15.6.0
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(@typescript/typescript6@6.0.2)(tsx@4.23.16)
+        version: 0.23.13(@typescript/typescript6@6.0.2)(tsx@4.23.16)
       typescript:
         specifier: catalog:ts6
         version: '@typescript/typescript6@6.0.2'
@@ -1792,7 +1792,7 @@ importers:
         version: 4.1.0
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1841,7 +1841,7 @@ importers:
         version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1878,7 +1878,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1887,7 +1887,7 @@ importers:
     devDependencies:
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1942,7 +1942,7 @@ importers:
         version: 0.148.0(@types/lodash@4.17.28)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.148.0(slate@0.148.0))(slate@0.148.0)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1988,7 +1988,7 @@ importers:
         version: 0.148.0(@types/lodash@4.17.28)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(slate-dom@0.148.0(slate@0.148.0))(slate@0.148.0)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2004,7 +2004,7 @@ importers:
     devDependencies:
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2029,7 +2029,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2069,7 +2069,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2082,7 +2082,7 @@ importers:
     devDependencies:
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2094,7 +2094,7 @@ importers:
         version: 27.2.17(typescript@7.0.2)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2125,7 +2125,7 @@ importers:
         version: 26.6.12
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2156,7 +2156,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2187,7 +2187,7 @@ importers:
         version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2206,7 +2206,7 @@ importers:
         version: 2.6.0(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)(postcss@8.5.35)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@6.0.3)
+        version: 0.23.13(tsx@4.23.16)(typescript@6.0.3)
 
   packages/types-backend:
     devDependencies:
@@ -2218,7 +2218,7 @@ importers:
         version: 7.13.0(@typescript/typescript6@6.0.2)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(@typescript/typescript6@6.0.2)(tsx@4.23.16)
+        version: 0.23.13(@typescript/typescript6@6.0.2)(tsx@4.23.16)
       tsx:
         specifier: ^4.23.16
         version: 4.23.16
@@ -2300,7 +2300,7 @@ importers:
         version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2313,7 +2313,7 @@ importers:
     devDependencies:
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -2350,7 +2350,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.12(tsx@4.23.16)(typescript@7.0.2)
+        version: 0.23.13(tsx@4.23.16)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -11243,8 +11243,8 @@ packages:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
 
-  tinyexec@1.5.1:
-    resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
+  tinyexec@1.6.0:
+    resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -11341,14 +11341,14 @@ packages:
     resolution: {integrity: sha512-NoZ4roiN7LnbKn9QqE1amc9DJfzvZXxF4xDavcOWt1BPkdx+m+0gJuPM+S0vCe7zTJMYUP0R8pO2XMr+Y8oLIg==}
     engines: {node: '>=6'}
 
-  tsdown@0.23.12:
-    resolution: {integrity: sha512-WTzOcIIaQJtrJEgclNUz9pIzBrUZOtb5qjX+0cK+WibMETdwd5GybihvTJkWpqRwtRYB1E6vBs8jCCowKCMCIQ==}
+  tsdown@0.23.13:
+    resolution: {integrity: sha512-7xwZtXbEtvHYRJw72asmg1y3Z4Yv+4g6j6ASt4lfudkyHYOBAXno7AgXxVZZtDV1VP2AesKEKpBsi3UE3rUgrg==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
       '@arethetypeswrong/core': ^0.18.1
-      '@tsdown/css': 0.23.12
-      '@tsdown/exe': 0.23.12
+      '@tsdown/css': 0.23.13
+      '@tsdown/exe': 0.23.13
       '@vitejs/devtools': '*'
       publint: ^0.3.8
       tsx: '*'
@@ -22299,7 +22299,7 @@ snapshots:
 
   tinybench@6.2.5: {}
 
-  tinyexec@1.5.1: {}
+  tinyexec@1.6.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -22386,7 +22386,7 @@ snapshots:
       minimist: 1.2.8
       strip-bom: 3.0.0
 
-  tsdown@0.23.12(@typescript/typescript6@6.0.2)(tsx@4.23.16):
+  tsdown@0.23.13(@typescript/typescript6@6.0.2)(tsx@4.23.16):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -22397,7 +22397,7 @@ snapshots:
       picomatch: 4.0.7
       rolldown: 1.6.0
       rolldown-plugin-dts: 0.31.3(@typescript/typescript6@6.0.2)(rolldown@1.6.0)
-      tinyexec: 1.5.1
+      tinyexec: 1.6.0
       tinyglobby: 0.2.17
       tinyps: 0.5.2
       unconfig-core: 7.5.0
@@ -22412,7 +22412,7 @@ snapshots:
       - tsrs
       - vue-tsc
 
-  tsdown@0.23.12(tsx@4.23.16)(typescript@6.0.3):
+  tsdown@0.23.13(tsx@4.23.16)(typescript@6.0.3):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -22423,7 +22423,7 @@ snapshots:
       picomatch: 4.0.7
       rolldown: 1.6.0
       rolldown-plugin-dts: 0.31.3(rolldown@1.6.0)(typescript@6.0.3)
-      tinyexec: 1.5.1
+      tinyexec: 1.6.0
       tinyglobby: 0.2.17
       tinyps: 0.5.2
       unconfig-core: 7.5.0
@@ -22438,7 +22438,7 @@ snapshots:
       - tsrs
       - vue-tsc
 
-  tsdown@0.23.12(tsx@4.23.16)(typescript@7.0.2):
+  tsdown@0.23.13(tsx@4.23.16)(typescript@7.0.2):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -22449,7 +22449,7 @@ snapshots:
       picomatch: 4.0.7
       rolldown: 1.6.0
       rolldown-plugin-dts: 0.31.3(rolldown@1.6.0)(typescript@7.0.2)
-      tinyexec: 1.5.1
+      tinyexec: 1.6.0
       tinyglobby: 0.2.17
       tinyps: 0.5.2
       unconfig-core: 7.5.0
@@ -22752,7 +22752,7 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.5
-      tinyexec: 1.5.1
+      tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
       why-is-node-running: 3.2.1
