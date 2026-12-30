@@ -94,7 +94,7 @@ catalog:
   openapi-fetch: ^0.17.0
   openapi-typescript-helpers: ^0.1.0
   openid-client: ^6.9.1
-  oxfmt: ^0.83.0
+  oxfmt: ^0.84.0
   oxlint: ^1.98.0
   oxlint-tsgolint: ^7.1.2000
   postcss: ^8.5.35
