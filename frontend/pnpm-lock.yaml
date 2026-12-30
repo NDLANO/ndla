@@ -395,7 +395,7 @@ catalogs:
       specifier: ^4.18.1
       version: 4.18.1
     lru-cache:
-      specifier: ^11.6.7
+      specifier: ^11.6.8
       version: 11.6.8
     nock:
       specifier: ^15.0.7
