@@ -377,7 +377,7 @@ catalogs:
       specifier: ^9.0.0
       version: 9.0.0
     html-react-parser:
-      specifier: ^6.1.14
+      specifier: ^6.1.15
       version: 6.1.15
     htmlparser2:
       specifier: ^12.0.0
@@ -9890,6 +9890,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
