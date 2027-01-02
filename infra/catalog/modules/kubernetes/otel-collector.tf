@@ -3,9 +3,49 @@ locals {
   otel_untraced_paths = "^/(health(/.*)?|metrics/?|actuator/(health(/.*)?|prometheus))$"
 
   otel_collector_values = {
-    mode = "deployment"
+    mode         = "deployment"
+    replicaCount = local.is_aws ? 2 : 1
     image = {
       repository = "otel/opentelemetry-collector-k8s"
+    }
+    resources = {
+      requests = {
+        cpu    = "100m"
+        memory = "256Mi"
+      }
+      limits = {
+        # `memory_limiter` starts refusing spans at 55% of this.
+        memory = "1536Mi"
+      }
+    }
+    podDisruptionBudget = {
+      enabled        = true
+      maxUnavailable = 1
+    }
+    topologySpreadConstraints = [
+      for topology_key, when_unsatisfiable in {
+        "kubernetes.io/hostname"      = "DoNotSchedule"
+        "topology.kubernetes.io/zone" = "ScheduleAnyway"
+        } : {
+        maxSkew           = 1
+        topologyKey       = topology_key
+        whenUnsatisfiable = when_unsatisfiable
+        labelSelector = {
+          matchLabels = {
+            "app.kubernetes.io/name"     = "opentelemetry-collector"
+            "app.kubernetes.io/instance" = "opentelemetry-collector"
+          }
+        }
+        matchLabelKeys = ["pod-template-hash"]
+      }
+    ]
+    # Keeps receiving spans until clients have stopped being routed to the terminating pod.
+    lifecycleHooks = {
+      preStop = {
+        sleep = {
+          seconds = 10
+        }
+      }
     }
     config = {
       exporters = {
@@ -17,7 +57,9 @@ locals {
         }
       }
       processors = {
-        // NOTE: If we ever want to scale the collector we need to ensure all spans of a trace reach the same collector.
+        // NOTE: Each replica samples independently, so a trace that spans several services can be split between them.
+        // That is fine as long as we only drop health and metrics requests, since those stay within one process, which
+        // exports over one connection. Policies that need the whole trace require a load balancing tier in front.
         // See: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/117c83022ff71c8dd75acc0ee6804d1c0b2dc17b/processor/tailsamplingprocessor#scaling-collectors-with-the-tail-sampling-processor
         tail_sampling = {
           decision_wait = "10s"
