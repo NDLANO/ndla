@@ -83,6 +83,8 @@ def build_snapshot_component(component_info: ComponentInfo) -> dict[str, str]:
             component_info.bake_command(
                 tags=[f"ndla/{component_info.component_name}:{settings.snapshot_tag}"],
                 output="type=docker",
+                # Local snapshots skip the scan, which needs the containerd image store
+                sbom=False,
             ),
             cwd=settings.monorepo_root,
             env={
