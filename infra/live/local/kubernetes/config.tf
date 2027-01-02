@@ -24,7 +24,7 @@ terraform {
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "2.38.0"
+      version = "3.6.0"
     }
     onepassword = {
       source  = "1Password/onepassword"
