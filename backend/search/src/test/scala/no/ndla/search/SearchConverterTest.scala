@@ -8,7 +8,7 @@
 
 package no.ndla.search
 
-import no.ndla.common.model.EmbedType.{Brightcove, IframeContent, Image}
+import no.ndla.common.model.EmbedType.{Brightcove, ContentLink, IframeContent, Image}
 import no.ndla.search.model.domain.EmbedValues
 import no.ndla.testbase.UnitTestSuiteBase
 
@@ -65,6 +65,19 @@ class SearchConverterTest extends UnitTestSuiteBase {
       val expected = List(EmbedValues(id = List(videoUrl, videoId), resource = Some(IframeContent), language = "nb"))
       SearchConverter.getEmbedValues(html, "nb") should be(expected)
     }
+  }
+
+  test("That content-link ids are indexed with content type, defaulting to article") {
+    def idsFor(attributes: String): List[EmbedValues] = SearchConverter.getEmbedValues(
+      s"""<section><ndlaembed data-resource="content-link" data-content-id="3"$attributes>Link</ndlaembed></section>""",
+      "nb",
+    )
+    def expected(typedId: String) =
+      List(EmbedValues(id = List("3", typedId), resource = Some(ContentLink), language = "nb"))
+
+    idsFor(""" data-content-type="article"""") should be(expected("article:3"))
+    idsFor(""" data-content-type="learningpath"""") should be(expected("learningpath:3"))
+    idsFor("") should be(expected("article:3"))
   }
 
 }
