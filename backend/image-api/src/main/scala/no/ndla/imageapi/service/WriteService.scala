@@ -110,14 +110,18 @@ class WriteService(using
     }
   }
 
-  private def deleteFileForLanguageIfUnused(imageId: Long, images: Seq[ImageFileData], language: String): Try[Unit] = {
+  private def deleteFileForLanguageIfUnused(
+      imageId: Long,
+      images: Seq[ImageFileData],
+      remainingImages: Seq[ImageFileData],
+      language: String,
+  ): Try[Unit] = {
     val imageFileToDelete = images.find(_.language == language)
-    val otherLangs        = images.filterNot(_.language == language)
     imageFileToDelete match {
-      case Some(fileToDelete) if !otherLangs.exists(_.fileName == fileToDelete.fileName) =>
+      case Some(fileToDelete) if !remainingImages.exists(_.fileName == fileToDelete.fileName) =>
         deleteImageAndVariants(fileToDelete)
       case Some(_) =>
-        logger.info("Image is used by other languages. Skipping file delete")
+        logger.info("Image file is still in use. Skipping file delete")
         Success(())
       case None =>
         logger.warn(
@@ -141,8 +145,9 @@ class WriteService(using
         if (isLastLanguage) {
           deleteImageAndFiles(imageId).map(_ => None)
         } else {
-          deleteFileForLanguageIfUnused(imageId, existing.images, language).??
-          updateAndIndexImage(imageId, newImage, existing.some).map(_.some)
+          val updated = updateAndIndexImage(imageId, newImage, existing.some).?
+          deleteFileForLanguageIfUnused(imageId, existing.images, newImage.images, language).??
+          Success(updated.some)
         }
 
       case Some(_) => Failure(ImageNotFoundException(s"Image with id $imageId does not exist in language '$language'."))
@@ -191,7 +196,7 @@ class WriteService(using
       }
     ).?
 
-    validationService.validate(toInsert, copiedFrom).??
+    validationService.validateMetadata(toInsert, copiedFrom).??
 
     val fileLanguages =
       if (languages.isEmpty) Seq(Language.DefaultLanguage)

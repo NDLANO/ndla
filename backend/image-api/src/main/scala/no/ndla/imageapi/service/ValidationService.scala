@@ -61,7 +61,24 @@ class ValidationService(using props: Props) {
     }
     .getOrElse("")
 
-  def validate(image: ImageMetaInformation, oldImage: Option[ImageMetaInformation]): Try[ImageMetaInformation] = {
+  def validate(image: ImageMetaInformation, oldImage: Option[ImageMetaInformation]): Try[ImageMetaInformation] =
+    toValidationResult(image, metadataValidationMessages(image, oldImage) ++ validateImageFiles(image))
+
+  /** Validates everything except the image files, for use before the image files have been uploaded. */
+  def validateMetadata(image: ImageMetaInformation, oldImage: Option[ImageMetaInformation]): Try[ImageMetaInformation] =
+    toValidationResult(image, metadataValidationMessages(image, oldImage))
+
+  private def toValidationResult(
+      image: ImageMetaInformation,
+      validationMessages: Seq[ValidationMessage],
+  ): Try[ImageMetaInformation] =
+    if (validationMessages.isEmpty) Success(image)
+    else Failure(new ValidationException(errors = validationMessages))
+
+  private def metadataValidationMessages(
+      image: ImageMetaInformation,
+      oldImage: Option[ImageMetaInformation],
+  ): Seq[ValidationMessage] = {
     val oldTitleLanguages   = oldImage.map(_.titles.map(_.language)).getOrElse(Seq())
     val oldTagLanguages     = oldImage.map(_.tags.map(_.language)).getOrElse(Seq())
     val oldAltTextLanguages = oldImage.map(_.alttexts.map(_.language)).getOrElse(Seq())
@@ -69,15 +86,15 @@ class ValidationService(using props: Props) {
 
     val oldLanguages = (oldTitleLanguages ++ oldTagLanguages ++ oldAltTextLanguages ++ oldCaptionLanguages).distinct
 
-    val validationMessages = image.titles.flatMap(title => validateTitle("title", title, oldLanguages)) ++
+    image.titles.flatMap(title => validateTitle("title", title, oldLanguages)) ++
       validateCopyright(image.copyright) ++
       validateTags(image.tags, oldLanguages) ++
       image.alttexts.flatMap(alt => validateAltText("altTexts", alt, oldLanguages)) ++
       image.captions.flatMap(caption => validateCaption("captions", caption, oldLanguages))
-
-    if (validationMessages.isEmpty) Success(image)
-    else Failure(new ValidationException(errors = validationMessages))
   }
+
+  private def validateImageFiles(image: ImageMetaInformation): Option[ValidationMessage] =
+    Option.when(image.images.isEmpty)(ValidationMessage("images", "An image must have at least one image file."))
 
   private def validateTitle(fieldPath: String, title: ImageTitle, oldLanguages: Seq[String]): Seq[ValidationMessage] = {
     containsNoHtml(fieldPath, title.title).toList ++

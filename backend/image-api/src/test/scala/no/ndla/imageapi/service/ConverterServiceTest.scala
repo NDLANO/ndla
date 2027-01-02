@@ -181,6 +181,23 @@ class ConverterServiceTest extends UnitSuite with TestEnvironment {
     converterService.getSupportedLanguages(result4) should be(Seq("nn"))
   }
 
+  test("that withoutLanguage keeps the only image file for the highest priority remaining language") {
+    val result = converterService.withoutLanguage(MultiLangImage, "nn", TokenUser.SystemUser)
+    result.images should be(Seq(full.copy(language = "en")))
+  }
+
+  test("that withoutLanguage does not touch image files of other languages") {
+    val image  = MultiLangImage.copy(images = Seq(full.copy(language = "nn"), full.copy(language = "en")))
+    val result = converterService.withoutLanguage(image, "nn", TokenUser.SystemUser)
+    result.images should be(Seq(full.copy(language = "en")))
+  }
+
+  test("that withoutLanguage removes the image file when no other languages remain") {
+    val result = converterService.withoutLanguage(DefaultImageMetaInformation, "nb", TokenUser.SystemUser)
+    result.images should be(Seq.empty)
+    converterService.getSupportedLanguages(result) should be(Seq.empty)
+  }
+
   test("That with new image file returns metadata from new image") {
     val newImage = new ImageFileData(
       fileName = "somename.jpg",

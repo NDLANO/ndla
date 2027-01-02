@@ -303,6 +303,26 @@ class ValidationServiceTest extends UnitSuite with TestEnvironment {
     result.isSuccess should be(true)
   }
 
+  test("validate returns a validation error if image has no image files") {
+    val imageMeta = sampleImageMeta.copy(images = Seq.empty)
+    val result    = validationService.validate(imageMeta, None)
+    val exception = result.failed.get.asInstanceOf[ValidationException]
+    exception.errors should be(Seq(ValidationMessage("images", "An image must have at least one image file.")))
+  }
+
+  test("validateMetadata returns success if image has no image files") {
+    val imageMeta = sampleImageMeta.copy(images = Seq.empty)
+    validationService.validateMetadata(imageMeta, None).isSuccess should be(true)
+  }
+
+  test("validateMetadata returns a validation error if metadata is invalid") {
+    val imageMeta = sampleImageMeta.copy(images = Seq.empty, titles = Seq(ImageTitle("<h1>title</h1>", "nb")))
+    val result    = validationService.validateMetadata(imageMeta, None)
+    val exception = result.failed.get.asInstanceOf[ValidationException]
+    exception.errors.length should be(1)
+    exception.errors.head.message.contains("contains illegal html-characters") should be(true)
+  }
+
   test("validateCopyright fails when no copyright holders are provided") {
     val copyright  = sampleImageMeta.copyright.copy(processors = Seq(), creators = Seq(), rightsholders = Seq())
     val exceptions = validationService.validateCopyright(copyright)
