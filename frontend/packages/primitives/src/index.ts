@@ -33,6 +33,19 @@ export { BlockQuote } from "./BlockQuote";
 export type { ButtonProps, ButtonVariantProps, IconButtonProps, IconButtonVariantProps } from "./Button";
 export { Button, IconButton, buttonBaseRecipe, buttonRecipe, iconButtonRecipe } from "./Button";
 
+export type { CarouselRootProps } from "./Carousel";
+export {
+  CarouselRoot,
+  CarouselItemGroup,
+  CarouselItem,
+  CarouselControl,
+  CarouselPrevTrigger,
+  CarouselNextTrigger,
+  CarouselIndicatorGroup,
+  CarouselIndicator,
+  CarouselContext,
+} from "./Carousel";
+
 export type { CardRootProps, CardVariantProps } from "./Card/Card";
 export { CardRoot, CardHeading, CardContent, CardImage } from "./Card/Card";
 

@@ -15,6 +15,7 @@ import {
   ExpandDiagonalLine,
   FileListFill,
   GlobalLine,
+  ImageLine,
   LayoutColumnLine,
   LineChartLine,
   LinkMedium,
@@ -46,6 +47,7 @@ import { FRAMED_CONTENT_ELEMENT_TYPE } from "../framedContent/framedContentTypes
 import { GRID_ELEMENT_TYPE } from "../grid/types";
 import { H5P_ELEMENT_TYPE } from "../h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
+import { IMAGE_SLIDER_ELEMENT_TYPE } from "../imageSlider/types";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { LINK_BLOCK_LIST_ELEMENT_TYPE } from "../linkBlockList/types";
 import { PITCH_ELEMENT_TYPE } from "../pitch/types";
@@ -96,6 +98,11 @@ export const commonActions: Action[] = [
     data: { type: BRIGHTCOVE_ELEMENT_TYPE, object: "video" },
     icon: <MovieLine />,
     bookmark: "#bkmrk-video",
+  },
+  {
+    data: { type: IMAGE_SLIDER_ELEMENT_TYPE, object: "imageSlider" },
+    icon: <ImageLine />,
+    bookmark: "#bkmrk-slider",
   },
   {
     data: { type: AUDIO_ELEMENT_TYPE, object: "audio" },
@@ -182,5 +189,9 @@ export const learningResourceActions = commonActions.concat(
     data: { type: GRID_ELEMENT_TYPE, object: "grid" },
     icon: <LayoutColumnLine />,
     bookmark: "#bkmrk-grid",
+  },
+  {
+    data: { type: IMAGE_SLIDER_ELEMENT_TYPE, object: "imageSlider" },
+    icon: <ImageLine />,
   },
 );

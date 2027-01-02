@@ -37,6 +37,7 @@ import { h5pPlugin } from "../../../../components/SlateEditor/plugins/h5p";
 import { headingPlugin } from "../../../../components/SlateEditor/plugins/heading";
 import { idPlugin } from "../../../../components/SlateEditor/plugins/id/idPlugin";
 import { imagePlugin } from "../../../../components/SlateEditor/plugins/image";
+import { imageSliderPlugin } from "../../../../components/SlateEditor/plugins/imageSlider/imageSliderPlugin";
 import { keyFigurePlugin } from "../../../../components/SlateEditor/plugins/keyFigure";
 import { contentLinkPlugin, linkPlugin } from "../../../../components/SlateEditor/plugins/link";
 import { linkBlockListPlugin } from "../../../../components/SlateEditor/plugins/linkBlockList";
@@ -121,6 +122,7 @@ export const frontpagePlugins: SlatePlugin[] = [
   definitionDescriptionPlugin,
   listPlugin,
   gridCellPlugin,
+  imageSliderPlugin,
   gridPlugin,
   pitchPlugin,
   campaignBlockPlugin,

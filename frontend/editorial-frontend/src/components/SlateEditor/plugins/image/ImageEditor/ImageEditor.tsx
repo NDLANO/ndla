@@ -73,11 +73,12 @@ const defaultData: Record<string, Partial<ImageEmbedFormValues>> = {
 interface Props {
   language: string;
   image: ImageMetaInformationV3DTO;
+  lockedAspect?: number;
 }
 
 type StateProp = "crop" | "focalPoint" | "none";
 
-const ImageEditor = ({ language, image }: Props) => {
+const ImageEditor = ({ language, image, lockedAspect }: Props) => {
   const { t } = useTranslation();
   const { values, setValues, setFieldValue } = useFormikContext<ImageEmbedFormValues>();
   const [editType, setEditType] = useState<StateProp>("none");
@@ -219,7 +220,7 @@ const ImageEditor = ({ language, image }: Props) => {
       <ImageTransformEditor
         language={language}
         editType={editType}
-        aspect={aspect === "none" ? undefined : parseFloat(aspect)}
+        aspect={lockedAspect ?? (aspect === "none" ? undefined : parseFloat(aspect))}
         image={image}
         onCropComplete={onCropComplete}
         onFocalPointChange={onFocalPointChange}
@@ -255,7 +256,7 @@ const ImageEditor = ({ language, image }: Props) => {
           )}
         </StyledToggleGroupRoot>
       </StyledImageEditorMenu>
-      {editType === "crop" && (
+      {editType === "crop" && !lockedAspect && (
         <StyledImageEditorMenu>
           <StyledToggleGroupRoot value={[aspect]} onValueChange={(details) => setAspect(details.value[0] ?? "")}>
             {aspects.map(({ label, aspect }) => (

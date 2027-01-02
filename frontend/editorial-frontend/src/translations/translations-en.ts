@@ -746,6 +746,19 @@ const translations = {
       toggleArticle: "Wide editor",
     },
   },
+  imageSliderForm: {
+    emptyTitle: "No images yet",
+    emptyDescription: "Use the Add image button to add images. You can have between two and ten images in the slider.",
+    add: "Add image",
+    added: "Image {{index}} of {{count}} added",
+    removed: "The image {{title}} was removed from the slider",
+    removedUntitled: "The image was removed from the slider",
+    undoRemove: "Undo removal of the image",
+    changeOrder: "Change order",
+    done: "Done",
+    imageType: "Image",
+    minWarning: "A slider must have at least {{count}} images before you can publish it.",
+  },
   gridForm: {
     title: "Grid",
     background: {
@@ -880,6 +893,7 @@ const translations = {
       contactBlock: "Contact block",
       pitch: "Pitch",
       grid: "Grid",
+      imageSlider: "Slider",
       campaignBlock: "Kampanjeblokk",
       linkBlockList: "Link block",
       gloss: "Gloss",

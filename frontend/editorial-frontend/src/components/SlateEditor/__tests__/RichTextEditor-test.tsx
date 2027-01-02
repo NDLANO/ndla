@@ -16,6 +16,7 @@ import { learningResourcePlugins } from "../../../containers/ArticlePage/Learnin
 import { learningResourceRenderers } from "../../../containers/ArticlePage/LearningResourcePage/components/learningResourceRenderers";
 import { SessionProvider } from "../../../containers/Session/SessionProvider";
 import { blockContentToEditorValue } from "../../../util/articleContentConverter";
+import { ToastProvider } from "../../ToastContext";
 import RichTextEditor from "../RichTextEditor";
 
 // jsdom doesn't implement isContentEditable, which Slate uses to find out if the focused element is part of the editor.
@@ -39,15 +40,17 @@ const focusEditor = async (value: Descendant[]) => {
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
         <SessionProvider>
-          <Formik initialValues={{}} onSubmit={() => {}}>
-            <RichTextEditor
-              value={value}
-              onChange={() => {}}
-              submitted={false}
-              hideToolbar
-              plugins={[...learningResourcePlugins, ...learningResourceRenderers, captureEditor]}
-            />
-          </Formik>
+          <ToastProvider>
+            <Formik initialValues={{}} onSubmit={() => {}}>
+              <RichTextEditor
+                value={value}
+                onChange={() => {}}
+                submitted={false}
+                hideToolbar
+                plugins={[...learningResourcePlugins, ...learningResourceRenderers, captureEditor]}
+              />
+            </Formik>
+          </ToastProvider>
         </SessionProvider>
       </MemoryRouter>
     </QueryClientProvider>,

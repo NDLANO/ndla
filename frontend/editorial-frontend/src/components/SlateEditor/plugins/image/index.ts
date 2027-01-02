@@ -16,9 +16,11 @@ import {
   PARAGRAPH_ELEMENT_TYPE,
   parseElementAttributes,
 } from "@ndla/editor";
+import { Editor } from "slate";
 import { jsx as slatejsx } from "slate-hyperscript";
 import { afterOrBeforeTextBlockElement } from "../../utils/normalizationHelpers";
 import { TYPE_NDLA_EMBED } from "../embed/types";
+import { isImageSliderElement } from "../imageSlider/queries";
 import { isImageElement } from "./queries";
 import { IMAGE_ELEMENT_TYPE, IMAGE_PLUGIN, type ImagePluginOptions } from "./types";
 
@@ -57,6 +59,9 @@ export const imagePlugin = createPlugin<typeof IMAGE_ELEMENT_TYPE, ImagePluginOp
   },
   normalize: (editor, node, path, logger, options) => {
     if (isImageElement(node) && !options.disableNormalization) {
+      // Slides in an image slider sit next to each other, so they must not get paragraphs inserted between them.
+      const [parent] = Editor.parent(editor, path);
+      if (isImageSliderElement(parent)) return false;
       return defaultNormalizer(editor, node, path, normalizerConfig, logger);
     }
     return false;

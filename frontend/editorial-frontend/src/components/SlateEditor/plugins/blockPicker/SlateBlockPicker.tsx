@@ -57,6 +57,8 @@ import { defaultGridBlock } from "../grid/utils";
 import { H5P_ELEMENT_TYPE } from "../h5p/types";
 import { defaultH5pBlock } from "../h5p/utils";
 import { IMAGE_ELEMENT_TYPE } from "../image/types";
+import { IMAGE_SLIDER_ELEMENT_TYPE } from "../imageSlider/types";
+import { defaultImageSliderBlock } from "../imageSlider/utils";
 import { KEY_FIGURE_ELEMENT_TYPE } from "../keyFigure/types";
 import { defaultKeyFigureBlock } from "../keyFigure/utils";
 import { defaultLinkBlockList } from "../linkBlockList";
@@ -118,6 +120,8 @@ export const getAction = (data: ActionData): BlockReturnType | VisualElementRetu
       return { type: "block", element: defaultConceptBlock() };
     case GRID_ELEMENT_TYPE:
       return { type: "block", element: defaultGridBlock(), focus: true };
+    case IMAGE_SLIDER_ELEMENT_TYPE:
+      return { type: "block", element: defaultImageSliderBlock() };
     case KEY_FIGURE_ELEMENT_TYPE:
       return { type: "block", element: defaultKeyFigureBlock() };
     case CONTACT_BLOCK_ELEMENT_TYPE:

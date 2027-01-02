@@ -49,6 +49,7 @@ import { gridSerializer } from "../components/SlateEditor/plugins/grid/gridPlugi
 import { h5pSerializer } from "../components/SlateEditor/plugins/h5p";
 import { headingSerializer } from "../components/SlateEditor/plugins/heading";
 import { imageSerializer } from "../components/SlateEditor/plugins/image";
+import { imageSliderSerializer } from "../components/SlateEditor/plugins/imageSlider/imageSliderPlugin";
 import { keyFigureSerializer } from "../components/SlateEditor/plugins/keyFigure";
 import { contentLinkSerializer, linkSerializer } from "../components/SlateEditor/plugins/link";
 import { linkBlockListSerializer } from "../components/SlateEditor/plugins/linkBlockList";
@@ -133,6 +134,7 @@ const extendedRules: SlateSerializer<any>[] = [
   relatedSerializer,
   gridSerializer,
   gridCellSerializer,
+  imageSliderSerializer,
   pitchSerializer,
   codeblockSerializer,
   keyFigureSerializer,

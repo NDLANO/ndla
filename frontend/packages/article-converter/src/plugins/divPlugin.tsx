@@ -7,8 +7,8 @@
  */
 
 import { FramedContent } from "@ndla/primitives";
-import type { RelatedContentMetaData } from "@ndla/types-embed";
-import { FileListEmbed, RelatedArticleList, Grid, type GridType, GridItem } from "@ndla/ui";
+import type { ImageMetaData, RelatedContentMetaData } from "@ndla/types-embed";
+import { FileListEmbed, RelatedArticleList, Grid, type GridType, GridItem, ImageSlider } from "@ndla/ui";
 import { domToReact, attributesToProps, Element, type DOMNode } from "html-react-parser";
 import type { PluginType } from "./types";
 
@@ -35,7 +35,23 @@ const isRenderableRelatedContent = (node: DOMNode): node is Element => {
   }
 };
 
-export const divPlugin: PluginType = (node, opts) => {
+const parseImageEmbed = (node: Element): ImageMetaData | undefined => {
+  if (node.name !== "ndlaembed" || node.attribs["data-resource"] !== "image" || !node.attribs["data-json"]) return;
+  try {
+    return JSON.parse(node.attribs["data-json"]) as ImageMetaData;
+  } catch {
+    return;
+  }
+};
+
+export const divPlugin: PluginType = (node, opts, metaData) => {
+  if (node.attribs["data-type"] === "image-slider") {
+    const embeds = node.children
+      .filter((c): c is Element => c.type === "tag")
+      .map(parseImageEmbed)
+      .filter((e): e is ImageMetaData => !!e);
+    return <ImageSlider embeds={embeds} lang={metaData.articleLanguage} />;
+  }
   if (node.attribs["data-type"] === "framed-content" || node.attribs.class === "c-bodybox") {
     const { "data-variant": variant, ...props } = attributesToProps(node.attribs);
     return (

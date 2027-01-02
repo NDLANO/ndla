@@ -12,6 +12,7 @@ import type { i18n as I18n } from "i18next";
 import { type ReactElement, StrictMode, useMemo } from "react";
 import { I18nextProvider } from "react-i18next";
 import { AuthInitializer } from "./components/AuthInitializer";
+import { ToastProvider } from "./components/ToastContext";
 import { MessagesProvider } from "./containers/Messages/MessagesProvider";
 import { type SessionState, SessionProvider } from "./containers/Session/SessionProvider";
 import type { PathLocale } from "./interfaces";
@@ -35,7 +36,9 @@ export const AppShell = ({ pathLocale, i18n, queryClient, session, children }: P
           <LinkPathContext value={resolveLinkPath}>
             <MessagesProvider>
               <SessionProvider initialValue={session}>
-                <AuthInitializer>{children}</AuthInitializer>
+                <ToastProvider>
+                  <AuthInitializer>{children}</AuthInitializer>
+                </ToastProvider>
               </SessionProvider>
             </MessagesProvider>
           </LinkPathContext>

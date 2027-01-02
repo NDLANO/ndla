@@ -344,6 +344,13 @@ const translations = {
       disclaimer: "UU-advarsel",
     },
   },
+  imageSlider: {
+    label: "Bileteserie",
+    prev: "Førre bilete",
+    next: "Neste bilete",
+    goTo: "Gå til bilete {{index}} av {{count}}",
+    slide: "Bilete {{index}} av {{count}}",
+  },
   uuDisclaimer: {
     title: "Tilgjengelighet",
     skipContent: "Hopp over ikkje-tilgjengeleg innhald",

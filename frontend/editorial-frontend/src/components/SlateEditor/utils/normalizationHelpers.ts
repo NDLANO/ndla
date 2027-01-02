@@ -24,6 +24,7 @@ import { FRAMED_CONTENT_ELEMENT_TYPE } from "../plugins/framedContent/framedCont
 import { GRID_ELEMENT_TYPE } from "../plugins/grid/types";
 import { H5P_ELEMENT_TYPE } from "../plugins/h5p/types";
 import { IMAGE_ELEMENT_TYPE } from "../plugins/image/types";
+import { IMAGE_SLIDER_ELEMENT_TYPE } from "../plugins/imageSlider/types";
 import { CONTENT_LINK_ELEMENT_TYPE, LINK_ELEMENT_TYPE } from "../plugins/link/types";
 import { REPHRASE_ELEMENT_TYPE } from "../plugins/rephrase/rephraseTypes";
 import { SPAN_ELEMENT_TYPE } from "../plugins/span/types";
@@ -56,6 +57,7 @@ export const textBlockElements: Element["type"][] = [
   IMAGE_ELEMENT_TYPE,
   DEFINITION_LIST_ELEMENT_TYPE,
   GRID_ELEMENT_TYPE,
+  IMAGE_SLIDER_ELEMENT_TYPE,
   REPHRASE_ELEMENT_TYPE,
   SPAN_ELEMENT_TYPE,
 ];

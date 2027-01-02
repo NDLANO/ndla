@@ -343,6 +343,13 @@ const translations = {
       disclaimer: "Accessibility warning",
     },
   },
+  imageSlider: {
+    label: "Image slider",
+    prev: "Previous image",
+    next: "Next image",
+    goTo: "Go to image {{index}} of {{count}}",
+    slide: "Image {{index}} of {{count}}",
+  },
   uuDisclaimer: {
     title: "Accessibility",
     skipContent: "Skip non-accessible content",
