@@ -54,12 +54,13 @@ resource "kubernetes_service_v1" "services" {
     namespace = try(each.value.namespace, "default")
   }
   spec {
+    # The apis in the monolith all run in its pod, each on its own port.
     selector = try(each.value.selector, {
-      component = each.key
+      component = contains(keys(module.kubernetes.monolith_ports), each.key) ? "monolith" : each.key
     })
     port {
       port        = try(each.value.port, 80)
-      target_port = try(each.value.target_port, each.value.port, 80)
+      target_port = try(each.value.target_port, each.value.port, lookup(module.kubernetes.monolith_ports, each.key, 80))
       node_port   = each.value.node_port
     }
     type = "NodePort"

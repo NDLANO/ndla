@@ -11,7 +11,7 @@ package no.ndla.frontpageapi.model.domain
 import io.circe.generic.semiauto.*
 import io.circe.{Decoder, Encoder}
 import no.ndla.common.model.domain.frontpage.{AboutSubject, MovieTheme}
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.frontpageapi.Props
 import no.ndla.language.Language.getSupportedLanguages
 import scalikejdbc.*
@@ -36,7 +36,7 @@ object FilmFrontPage {
 
 class DBFilmFrontPage(using props: Props) {
 
-  object DBFilmFrontPageData extends SQLSyntaxSupport[FilmFrontPage] {
+  object DBFilmFrontPageData extends NdlaSQLSyntaxSupport[FilmFrontPage] {
     override def tableName                  = "filmfrontpage"
     override def schemaName: Option[String] = Some(props.MetaSchema)
 

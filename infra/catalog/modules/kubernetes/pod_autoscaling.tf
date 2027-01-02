@@ -1,5 +1,6 @@
 
 module "article-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "article-api"
   target_cpu_avg_val    = "1"
@@ -8,6 +9,7 @@ module "article-api-autoscaler" {
 }
 
 module "audio-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "audio-api"
   target_cpu_avg_val    = "1"
@@ -16,6 +18,7 @@ module "audio-api-autoscaler" {
 }
 
 module "concept-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "concept-api"
   target_cpu_avg_val    = "1"
@@ -24,6 +27,7 @@ module "concept-api-autoscaler" {
 }
 
 module "draft-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "draft-api"
   target_cpu_avg_val    = "1"
@@ -40,6 +44,7 @@ module "editorial-frontend-autoscaler" {
 }
 
 module "frontpage-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "frontpage-api"
   target_cpu_avg_val    = "1"
@@ -56,6 +61,7 @@ module "graphql-api-autoscaler" {
 }
 
 module "image-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "image-api"
   target_cpu_avg_val    = "1"
@@ -64,6 +70,7 @@ module "image-api-autoscaler" {
 }
 
 module "learningpath-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "learningpath-api"
   target_cpu_avg_val    = "1"
@@ -81,6 +88,7 @@ module "mcp-server-autoscaler" {
 }
 
 module "myndla-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "myndla-api"
   target_cpu_avg_val    = "1"
@@ -97,6 +105,7 @@ module "ndla-frontend-autoscaler" {
 }
 
 module "oembed-proxy-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "oembed-proxy"
   target_cpu_avg_val    = "1"
@@ -105,6 +114,7 @@ module "oembed-proxy-autoscaler" {
 }
 
 module "search-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "search-api"
   target_cpu_avg_val    = "1"
@@ -113,6 +123,7 @@ module "search-api-autoscaler" {
 }
 
 module "taxonomy-api-autoscaler" {
+  count                 = var.enable_monolith ? 0 : 1
   source                = "./pod_autoscaler"
   service_name          = "taxonomy-api"
   target_cpu_avg_val    = "1"
@@ -163,4 +174,60 @@ module "edlib-contentauthor-worker-autoscaler" {
   target_cpu_util       = "70"
   target_memory_avg_val = "500Mi"
   replica_override_map  = var.num_pod_replica_overrides
+}
+
+# The apis' autoscalers got a count so the monolith can replace them.
+moved {
+  from = module.article-api-autoscaler
+  to   = module.article-api-autoscaler[0]
+}
+
+moved {
+  from = module.audio-api-autoscaler
+  to   = module.audio-api-autoscaler[0]
+}
+
+moved {
+  from = module.concept-api-autoscaler
+  to   = module.concept-api-autoscaler[0]
+}
+
+moved {
+  from = module.draft-api-autoscaler
+  to   = module.draft-api-autoscaler[0]
+}
+
+moved {
+  from = module.frontpage-api-autoscaler
+  to   = module.frontpage-api-autoscaler[0]
+}
+
+moved {
+  from = module.image-api-autoscaler
+  to   = module.image-api-autoscaler[0]
+}
+
+moved {
+  from = module.learningpath-api-autoscaler
+  to   = module.learningpath-api-autoscaler[0]
+}
+
+moved {
+  from = module.myndla-api-autoscaler
+  to   = module.myndla-api-autoscaler[0]
+}
+
+moved {
+  from = module.oembed-proxy-autoscaler
+  to   = module.oembed-proxy-autoscaler[0]
+}
+
+moved {
+  from = module.search-api-autoscaler
+  to   = module.search-api-autoscaler[0]
+}
+
+moved {
+  from = module.taxonomy-api-autoscaler
+  to   = module.taxonomy-api-autoscaler[0]
 }

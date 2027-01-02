@@ -13,7 +13,7 @@ import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import no.ndla.common.errors.{AccessDeniedException, NotFoundException}
 import no.ndla.common.implicits.*
 import no.ndla.common.model.NDLADate
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
 import no.ndla.myndlaapi.model.api.robot.RobotConfigurationDTO
 import no.ndla.network.model.FeideID
@@ -106,7 +106,7 @@ object RobotDefinition {
   }
 }
 
-class DBRobotDefinition(using props: Props) extends SQLSyntaxSupport[RobotDefinition] {
+class DBRobotDefinition(using props: Props) extends NdlaSQLSyntaxSupport[RobotDefinition] {
   override def tableName: String          = "robot_definitions"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

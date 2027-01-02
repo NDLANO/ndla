@@ -11,8 +11,11 @@ package no.ndla.oembedproxy
 import no.ndla.common.Warmup
 import no.ndla.network.tapir.NdlaTapirMain
 
-class MainClass(override val props: OEmbedProxyProperties) extends NdlaTapirMain[ComponentRegistry] {
-  val componentRegistry = new ComponentRegistry(props)
+class MainClass(
+    override val props: OEmbedProxyProperties,
+    makeRegistry: OEmbedProxyProperties => ComponentRegistry = new ComponentRegistry(_),
+) extends NdlaTapirMain[ComponentRegistry] {
+  val componentRegistry: ComponentRegistry = makeRegistry(props)
 
   private def warmupRequest   = (path, params) => Warmup.warmupRequest(props.ApplicationPort, path, params)
   override def warmup(): Unit = {

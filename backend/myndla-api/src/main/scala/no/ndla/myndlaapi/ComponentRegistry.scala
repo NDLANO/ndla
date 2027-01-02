@@ -15,6 +15,8 @@ import no.ndla.myndlaapi.controller.*
 import no.ndla.myndlaapi.db.migrationwithdependencies.V16__MigrateResourcePaths
 import no.ndla.myndlaapi.integration.nodebb.NodeBBClient
 import no.ndla.myndlaapi.integration.{
+  HttpLearningPathApiClient,
+  HttpSearchApiClient,
   InternalMyNDLAApiClient,
   LearningPathApiClient,
   SearchApiClient,
@@ -51,34 +53,34 @@ class ComponentRegistry(properties: MyNdlaApiProperties) extends TapirApplicatio
   given dbQuiz: DBQuiz                             = new DBQuiz
   given dbSavedQuiz: DBSavedQuiz                   = new DBSavedQuiz
 
-  given ndlaClient: NdlaClient                               = new NdlaClient
-  implicit lazy val myndlaApiClient: InternalMyNDLAApiClient = new InternalMyNDLAApiClient
-  implicit lazy val feideApiClient: FeideApiClient           = new FeideApiClient
-  implicit lazy val nodebb: NodeBBClient                     = new NodeBBClient
-  given errorHelpers: ErrorHelpers                           = new ErrorHelpers
-  given errorHandling: ControllerErrorHandling               = new ControllerErrorHandling
-  implicit val jwsKeySelectorFactory: JwsKeySelectorFactory  = DefaultJwsKeySelectorFactory
-  implicit lazy val ndlaAuth: NdlaAuth                       = NdlaAuth()
-  implicit lazy val feideAuth: FeideAuth                     = FeideAuth()
-  implicit lazy val combinedAuth: CombinedAuth               = CombinedAuth()
-  implicit lazy val folderRepository: FolderRepository       = new FolderRepository
-  given folderConverterService: FolderConverterService       = new FolderConverterService
-  implicit lazy val userRepository: UserRepository           = new UserRepository
-  given configRepository: ConfigRepository                   = new ConfigRepository
-  given configService: ConfigService                         = new ConfigService
-  implicit lazy val folderReadService: FolderReadService     = new FolderReadService
-  implicit lazy val folderWriteService: FolderWriteService   = new FolderWriteService
-  implicit lazy val userService: UserService                 = new UserService
-  given robotRepository: RobotRepository                     = new RobotRepository
-  given robotService: RobotService                           = new RobotService
-  given quizRepository: QuizRepository                       = new QuizRepository
-  given quizConverterService: QuizConverterService           = new QuizConverterService
-  given quizReadService: QuizReadService                     = new QuizReadService
-  given quizWriteService: QuizWriteService                   = new QuizWriteService
-  implicit lazy val searchApiClient: SearchApiClient         = new SearchApiClient
-  given taxonomyApiClient: TaxonomyApiClient                 = new TaxonomyApiClient
-  given learningPathApiClient: LearningPathApiClient         = new LearningPathApiClient
-  implicit lazy val emailClient: NdlaEmailClient             =
+  given ndlaClient: NdlaClient                                   = new NdlaClient
+  implicit lazy val myndlaApiClient: InternalMyNDLAApiClient     = new InternalMyNDLAApiClient
+  implicit lazy val feideApiClient: FeideApiClient               = new FeideApiClient
+  implicit lazy val nodebb: NodeBBClient                         = new NodeBBClient
+  given errorHelpers: ErrorHelpers                               = new ErrorHelpers
+  given errorHandling: ControllerErrorHandling                   = new ControllerErrorHandling
+  implicit val jwsKeySelectorFactory: JwsKeySelectorFactory      = DefaultJwsKeySelectorFactory
+  implicit lazy val ndlaAuth: NdlaAuth                           = NdlaAuth()
+  implicit lazy val feideAuth: FeideAuth                         = FeideAuth()
+  implicit lazy val combinedAuth: CombinedAuth                   = CombinedAuth()
+  implicit lazy val folderRepository: FolderRepository           = new FolderRepository
+  given folderConverterService: FolderConverterService           = new FolderConverterService
+  implicit lazy val userRepository: UserRepository               = new UserRepository
+  given configRepository: ConfigRepository                       = new ConfigRepository
+  given configService: ConfigService                             = new ConfigService
+  implicit lazy val folderReadService: FolderReadService         = new FolderReadService
+  implicit lazy val folderWriteService: FolderWriteService       = new FolderWriteService
+  implicit lazy val userService: UserService                     = new UserService
+  given robotRepository: RobotRepository                         = new RobotRepository
+  given robotService: RobotService                               = new RobotService
+  given quizRepository: QuizRepository                           = new QuizRepository
+  given quizConverterService: QuizConverterService               = new QuizConverterService
+  given quizReadService: QuizReadService                         = new QuizReadService
+  given quizWriteService: QuizWriteService                       = new QuizWriteService
+  implicit lazy val searchApiClient: SearchApiClient             = new HttpSearchApiClient
+  given taxonomyApiClient: TaxonomyApiClient                     = new TaxonomyApiClient
+  implicit lazy val learningPathApiClient: LearningPathApiClient = new HttpLearningPathApiClient
+  implicit lazy val emailClient: NdlaEmailClient                 =
     new NdlaEmailClient(props.outgoingEmail, props.outgoingEmailName, props.AWSEmailRegion)
   lazy val v16__MigrateResourcePaths: V16__MigrateResourcePaths = new V16__MigrateResourcePaths
 

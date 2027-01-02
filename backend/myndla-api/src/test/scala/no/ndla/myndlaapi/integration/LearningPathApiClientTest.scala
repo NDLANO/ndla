@@ -20,7 +20,7 @@ import scala.jdk.CollectionConverters.*
 import scala.util.{Failure, Success}
 
 class LearningPathApiClientTest extends UnitTestSuite with TestEnvironment {
-  val client = new LearningPathApiClient
+  val client = new HttpLearningPathApiClient
 
   override def beforeEach(): Unit = {
     super.beforeEach()

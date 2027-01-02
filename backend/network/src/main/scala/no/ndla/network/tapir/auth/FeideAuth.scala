@@ -12,7 +12,7 @@ import cats.implicits.*
 import no.ndla.common.configuration.BaseProps
 import no.ndla.network.clients.MyNDLAProvider
 import no.ndla.network.jwt.{JwsKeySelectorFactory, JwtVerifier}
-import no.ndla.network.model.{FeideIdToken, FeideUserWrapper}
+import no.ndla.network.model.{FeideIdToken, FeideUserWrapper, InvalidJwtException}
 import no.ndla.network.tapir.AllErrors
 import no.ndla.network.tapir.TapirUtil.errorOutputVariantFor
 import no.ndla.network.tapir.Vary.varyByDefaultOn
@@ -22,7 +22,7 @@ import sttp.tapir.*
 import sttp.tapir.EndpointInput.AuthType
 import sttp.tapir.server.PartialServerEndpoint
 
-import scala.util.{Failure, Success}
+import scala.util.{Failure, Success, Try}
 
 case class FeideAuth()(using
     jwsKeySelectorFactory: JwsKeySelectorFactory,
@@ -80,6 +80,13 @@ case class FeideAuth()(using
       .apiKey(headerInput, challenge)
       .securitySchemeName(schemeName)
       .description("Feide OIDC id token, prefixed with `Bearer `.")
+
+  /** Verifies a Feide id token and looks up its user, like [[feideRequiredAuth]] does for a request. */
+  def decodeFeideUser(token: String): Try[FeideUserWrapper] = decodeFeideUserWrapper(token) match {
+    case DecodeResult.Value(user)   => Success(user)
+    case DecodeResult.Error(_, err) => Failure(err)
+    case failure                    => Failure(InvalidJwtException(IllegalStateException(s"Could not decode Feide token: $failure")))
+  }
 
   private def encodeFeideUserWrapper(user: FeideUserWrapper): String            = user.idToken.originalToken
   private def decodeFeideUserWrapper(s: String): DecodeResult[FeideUserWrapper] = decodeFeideIdToken(s).flatMap {

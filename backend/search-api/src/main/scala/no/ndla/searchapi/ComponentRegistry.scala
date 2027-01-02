@@ -12,7 +12,14 @@ import no.ndla.common.Clock
 import no.ndla.common.util.TraitUtil
 import no.ndla.common.job.StandaloneJob
 import no.ndla.network.NdlaClient
-import no.ndla.network.clients.{FeideApiClient, FrontpageApiClient, MyNDLAApiClient, TaxonomyApiClient}
+import no.ndla.network.clients.{
+  FeideApiClient,
+  FrontpageApiClient,
+  HttpFrontpageApiClient,
+  HttpMyNDLAApiClient,
+  MyNDLAApiClient,
+  TaxonomyApiClient,
+}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.auth.{FeideAuth, NdlaAuth}
 import no.ndla.network.tapir.*
@@ -23,25 +30,26 @@ import no.ndla.searchapi.service.{ConverterService, StandaloneIndexing}
 import no.ndla.searchapi.service.search.*
 
 class ComponentRegistry(properties: SearchApiProperties) extends TapirApplication[SearchApiProperties] {
-  given props: SearchApiProperties                   = properties
-  given ndlaClient: NdlaClient                       = new NdlaClient
-  given clock: Clock                                 = new Clock
-  given e4sClient: NdlaE4sClient                     = Elastic4sClientFactory.getClient(props.SearchServer)
-  given searchLanguage: SearchLanguage               = new SearchLanguage
-  given errorHelpers: ErrorHelpers                   = new ErrorHelpers
-  given errorHandling: ControllerErrorHandling       = new ControllerErrorHandling
-  given myndlaApiClient: MyNDLAApiClient             = new MyNDLAApiClient
-  given jwsKeySelectorFactory: JwsKeySelectorFactory = DefaultJwsKeySelectorFactory
-  given ndlaAuth: NdlaAuth                           = NdlaAuth()
-  given feideAuth: FeideAuth                         = FeideAuth()
-  given taxonomyApiClient: TaxonomyApiClient         = new TaxonomyApiClient(props.TaxonomyUrl)
-  given grepApiClient: GrepApiClient                 = new GrepApiClient
-  given draftApiClient: DraftApiClient               = new DraftApiClient(props.DraftApiUrl)
-  given draftConceptApiClient: DraftConceptApiClient = new DraftConceptApiClient(props.ConceptApiUrl)
-  given learningPathApiClient: LearningPathApiClient = new LearningPathApiClient(props.LearningpathApiUrl)
-  given articleApiClient: ArticleApiClient           = new ArticleApiClient(props.ArticleApiUrl)
-  given feideApiClient: FeideApiClient               = new FeideApiClient
-  given frontpageApiClient: FrontpageApiClient       = new FrontpageApiClient
+  given props: SearchApiProperties                               = properties
+  given ndlaClient: NdlaClient                                   = new NdlaClient
+  given clock: Clock                                             = new Clock
+  given e4sClient: NdlaE4sClient                                 = Elastic4sClientFactory.getClient(props.SearchServer)
+  given searchLanguage: SearchLanguage                           = new SearchLanguage
+  given errorHelpers: ErrorHelpers                               = new ErrorHelpers
+  given errorHandling: ControllerErrorHandling                   = new ControllerErrorHandling
+  implicit lazy val myndlaApiClient: MyNDLAApiClient             = new HttpMyNDLAApiClient
+  given jwsKeySelectorFactory: JwsKeySelectorFactory             = DefaultJwsKeySelectorFactory
+  given ndlaAuth: NdlaAuth                                       = NdlaAuth()
+  given feideAuth: FeideAuth                                     = FeideAuth()
+  given taxonomyApiClient: TaxonomyApiClient                     = new TaxonomyApiClient(props.TaxonomyUrl)
+  given grepApiClient: GrepApiClient                             = new GrepApiClient
+  implicit lazy val draftApiClient: DraftApiClient               = new HttpDraftApiClient(props.DraftApiUrl)
+  implicit lazy val draftConceptApiClient: DraftConceptApiClient = new HttpDraftConceptApiClient(props.ConceptApiUrl)
+  implicit lazy val learningPathApiClient: LearningPathApiClient =
+    new HttpLearningPathApiClient(props.LearningpathApiUrl)
+  implicit lazy val articleApiClient: ArticleApiClient     = new HttpArticleApiClient(props.ArticleApiUrl)
+  given feideApiClient: FeideApiClient                     = new FeideApiClient
+  implicit lazy val frontpageApiClient: FrontpageApiClient = new HttpFrontpageApiClient
 
   given converterService: ConverterService                 = new ConverterService
   given traitUtil: TraitUtil                               = new TraitUtil

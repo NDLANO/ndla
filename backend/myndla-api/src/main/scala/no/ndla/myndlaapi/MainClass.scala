@@ -11,8 +11,11 @@ package no.ndla.myndlaapi
 import no.ndla.common.Warmup
 import no.ndla.network.tapir.NdlaTapirMain
 
-class MainClass(override val props: MyNdlaApiProperties) extends NdlaTapirMain[ComponentRegistry] {
-  val componentRegistry = new ComponentRegistry(props)
+class MainClass(
+    override val props: MyNdlaApiProperties,
+    makeRegistry: MyNdlaApiProperties => ComponentRegistry = new ComponentRegistry(_),
+) extends NdlaTapirMain[ComponentRegistry] {
+  val componentRegistry: ComponentRegistry = makeRegistry(props)
 
   private def warmupRequest =
     (path: String, options: Map[String, String]) => Warmup.warmupRequest(props.ApplicationPort, path, options)

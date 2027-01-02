@@ -9,13 +9,13 @@
 package no.ndla.myndlaapi.model.domain
 
 import no.ndla.common.model.domain.config.ConfigMeta
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
-import scalikejdbc.{SQLSyntaxSupport, SyntaxProvider}
+import scalikejdbc.SyntaxProvider
 
 import scala.util.Try
 
-class DBConfigMeta(using props: Props) extends SQLSyntaxSupport[ConfigMeta] {
+class DBConfigMeta(using props: Props) extends NdlaSQLSyntaxSupport[ConfigMeta] {
   override def tableName: String          = "configtable"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 

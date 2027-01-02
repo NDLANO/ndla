@@ -77,3 +77,9 @@ variable "edlib_ca_h5p_storage_claim" {
   type        = string
   default     = null
 }
+
+variable "enable_monolith" {
+  description = "Whether the backend apis run as one monolith deployment instead of one deployment each"
+  type        = bool
+  default     = false
+}

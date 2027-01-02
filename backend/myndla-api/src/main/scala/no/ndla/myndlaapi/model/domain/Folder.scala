@@ -12,7 +12,7 @@ import cats.implicits.catsSyntaxOptionId
 import no.ndla.common.model.NDLADate
 import no.ndla.myndlaapi.Props
 import no.ndla.common.model.domain.myndla.{FolderStatus, MyNDLAUser}
-import no.ndla.database.{ColumnName, Row}
+import no.ndla.database.{ColumnName, NdlaSQLSyntaxSupport, Row}
 import no.ndla.network.model.FeideID
 import scalikejdbc.*
 
@@ -118,7 +118,7 @@ object Folder {
   )
 }
 
-class DBFolder(using props: Props) extends SQLSyntaxSupport[Folder] {
+class DBFolder(using props: Props) extends NdlaSQLSyntaxSupport[Folder] {
   override def tableName: String          = "folders"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

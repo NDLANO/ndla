@@ -84,10 +84,13 @@ trait NdlaTapirMain[T <: TapirApplication[?]] extends StrictLogging {
     LoggerContext.getContext(false).toOption.foreach(_.stop())
   }
 
-  private def runServer(): Try[Unit] = {
+  /** Starts the server on its own thread, then runs [[beforeStart]] and the warmup. Returns once the server listens and
+    * [[beforeStart]] is done, so several applications can be started in one JVM.
+    */
+  def start(installShutdownHook: Boolean): Try[RunningServer] = {
     logCopyrightHeader()
 
-    if (props.Environment != "local") {
+    if (installShutdownHook) {
       setupShutdownHook()
     }
 
@@ -95,32 +98,38 @@ trait NdlaTapirMain[T <: TapirApplication[?]] extends StrictLogging {
     val serverFailure      = new AtomicReference[Option[Throwable]](None)
 
     val serverTask: Runnable = () => {
-      Try {
-        startServerAndWait(props.ApplicationName, props.ApplicationPort) { binding =>
-          this.serverBinding = Some(binding)
-          serverStartedLatch.countDown()
-        }
-      }.failed.foreach(ex => serverFailure.set(Some(ex)))
+      try {
+        Try {
+          startServerAndWait(props.ApplicationName, props.ApplicationPort) { binding =>
+            this.serverBinding = Some(binding)
+            serverStartedLatch.countDown()
+          }
+        }.failed.foreach(ex => serverFailure.set(Some(ex)))
+      } catch {
+        case _: InterruptedException => logger.info(s"Stopped ${props.ApplicationName}") // By RunningServer.stop
+      }
       serverStartedLatch.countDown()
     }
-    val serverThread = new Thread(serverTask, "netty-server")
+    val serverThread = new Thread(serverTask, s"netty-server-${props.ApplicationName}")
     serverThread.start()
 
     serverStartedLatch.await()
-    serverFailure.get().toOption.flatten match {
-      case Some(ex) => return Failure(ex)
-      case None     => ()
-    }
-
-    beforeStart()
-    performWarmup()
-
-    serverThread.join()
+    val runningServer = RunningServer(serverThread, serverFailure)
     serverFailure.get().toOption.flatten match {
       case Some(ex) => Failure(ex)
-      case None     => Success(())
+      case None     => Try(beforeStart()) match {
+          case Failure(ex) =>
+            runningServer.stop()
+            Failure(ex)
+          case Success(_) =>
+            performWarmup()
+            Success(runningServer)
+        }
     }
   }
+
+  private def runServer(): Try[Unit] =
+    start(installShutdownHook = props.Environment != "local").flatMap(_.awaitTermination())
 
   def run(args: Array[String]): Try[Unit] = {
     setPropsFromEnv()
@@ -135,6 +144,28 @@ trait NdlaTapirMain[T <: TapirApplication[?]] extends StrictLogging {
           case Some(job) => job.run(setup = beforeStart())
           case None      => runServer()
         }
+    }
+  }
+}
+
+/** A server started by [[NdlaTapirMain.start]]. */
+class RunningServer(thread: Thread, failure: AtomicReference[Option[Throwable]]) {
+  @volatile
+  private var stopping = false
+
+  /** Stops the server, gracefully if the server is configured to, and waits for its thread to finish. */
+  def stop(): Unit = {
+    stopping = true
+    thread.interrupt()
+    thread.join()
+  }
+
+  /** Blocks until the server stops. Fails if the server crashed rather than being stopped. */
+  def awaitTermination(): Try[Unit] = {
+    thread.join()
+    failure.get().toOption.flatten match {
+      case Some(ex) if !stopping => Failure(ex)
+      case _                     => Success(())
     }
   }
 }

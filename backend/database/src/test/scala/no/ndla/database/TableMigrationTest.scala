@@ -35,21 +35,25 @@ class TableMigrationTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEn
   override def beforeEach(): Unit = {
     super.beforeEach()
 
-    DB.autoCommit { implicit session =>
-      sql"""
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        sql"""
             drop schema if exists $schemaSql cascade;
             create schema $schemaSql;
             create table $intTableNameSql (id int primary key, data text);
             create table $uuidTableNameSql (id uuid primary key, data text);""".execute()
-    }
+      }
   }
 
   private def insertIdsFromRange(range: Range): Unit = {
-    DB.autoCommit { implicit session =>
-      val sqlInsertParts  = range.map(id => sqls"insert into $intTableNameSql (id, data) values ($id, ${"row" + id})")
-      val joinedSqlInsert = SQLSyntax.join(sqlInsertParts, sqls";")
-      sql"$joinedSqlInsert".execute()
-    }
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        val sqlInsertParts  = range.map(id => sqls"insert into $intTableNameSql (id, data) values ($id, ${"row" + id})")
+        val joinedSqlInsert = SQLSyntax.join(sqlInsertParts, sqls";")
+        sql"$joinedSqlInsert".execute()
+      }
   }
 
   private def runMigration[A](migration: TableMigration[A]): Unit = {
@@ -89,13 +93,15 @@ class TableMigrationTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEn
 
     runMigration(V01__Foo())
 
-    DB.readOnly { implicit session =>
-      val updatedRowsCount = sql"select count(*) from $intTableNameSql where data like 'updated_row%'"
-        .map(_.int(1))
-        .single()
-        .get
-      updatedRowsCount should be(50)
-    }
+    dbUtil
+      .namedDb
+      .readOnly { implicit session =>
+        val updatedRowsCount = sql"select count(*) from $intTableNameSql where data like 'updated_row%'"
+          .map(_.int(1))
+          .single()
+          .get
+        updatedRowsCount should be(50)
+      }
   }
 
   test("that keyset pagination works correctly") {
@@ -118,25 +124,29 @@ class TableMigrationTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEn
 
     runMigration(V01__Foo())
 
-    DB.readOnly { implicit session =>
-      val updatedIds = sql"select id from $intTableNameSql where data like 'updated_row%' order by id"
-        .map(_.int("id"))
-        .list()
-      all(updatedIds) should be < maxIdToUpdate
-      updatedIds.length should be(expectedUpdateCount)
-    }
+    dbUtil
+      .namedDb
+      .readOnly { implicit session =>
+        val updatedIds = sql"select id from $intTableNameSql where data like 'updated_row%' order by id"
+          .map(_.int("id"))
+          .list()
+        all(updatedIds) should be < maxIdToUpdate
+        updatedIds.length should be(expectedUpdateCount)
+      }
   }
 
   test("that migration works with UUIDs as primary keys") {
     val numRows = 50
-    DB.autoCommit { implicit session =>
-      val sqlInsertParts = (1 to numRows).map { i =>
-        val uuid = UUID.randomUUID()
-        sqls"insert into $uuidTableNameSql (id, data) values ($uuid, ${"row" + i})"
+    dbUtil
+      .namedDb
+      .autoCommit { implicit session =>
+        val sqlInsertParts = (1 to numRows).map { i =>
+          val uuid = UUID.randomUUID()
+          sqls"insert into $uuidTableNameSql (id, data) values ($uuid, ${"row" + i})"
+        }
+        val joinedSqlInsert = SQLSyntax.join(sqlInsertParts, sqls";")
+        sql"$joinedSqlInsert".execute()
       }
-      val joinedSqlInsert = SQLSyntax.join(sqlInsertParts, sqls";")
-      sql"$joinedSqlInsert".execute()
-    }
 
     class V01__Foo extends TableMigration[(UUID, String)] {
       override val tableName: String           = uuidTableName
@@ -154,12 +164,14 @@ class TableMigrationTest extends DatabaseIntegrationSuite, UnitTestSuite, TestEn
 
     runMigration(V01__Foo())
 
-    DB.readOnly { implicit session =>
-      val updatedRowsCount = sql"select count(*) from $uuidTableNameSql where data like 'updated_row %'"
-        .map(_.int(1))
-        .single()
-        .get
-      updatedRowsCount should be(numRows)
-    }
+    dbUtil
+      .namedDb
+      .readOnly { implicit session =>
+        val updatedRowsCount = sql"select count(*) from $uuidTableNameSql where data like 'updated_row %'"
+          .map(_.int(1))
+          .single()
+          .get
+        updatedRowsCount should be(numRows)
+      }
   }
 }

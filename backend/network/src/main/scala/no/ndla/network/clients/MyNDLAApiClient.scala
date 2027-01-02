@@ -19,17 +19,22 @@ import sttp.client4.quick.*
 
 import scala.util.{Failure, Success, Try}
 
-class MyNDLAApiClient(using props: BaseProps, ndlaClient: NdlaClient) extends MyNDLAProvider with StrictLogging {
+trait MyNDLAApiClient extends MyNDLAProvider {
+  def getStatsFor(id: String, resourceTypes: List[ResourceType]): Try[List[SingleResourceStatsDTO]]
+  def getMyNDLABundle: Try[MyNDLABundleDTO]
+}
+
+class HttpMyNDLAApiClient(using props: BaseProps, ndlaClient: NdlaClient) extends MyNDLAApiClient with StrictLogging {
   private val statsEndpoint  = s"http://${props.MyNDLAApiHost}/myndla-api/v1/stats"
   private val internEndpoint = uri"http://${props.MyNDLAApiHost}/intern"
 
-  def getStatsFor(id: String, resourceTypes: List[ResourceType]): Try[List[SingleResourceStatsDTO]] = {
+  override def getStatsFor(id: String, resourceTypes: List[ResourceType]): Try[List[SingleResourceStatsDTO]] = {
     val url = uri"$statsEndpoint/favorites/${resourceTypes.map(_.toString).mkString(",")}/$id"
     val req = quickRequest.get(url)
     ndlaClient.fetch[List[SingleResourceStatsDTO]](req)
   }
 
-  def getMyNDLABundle: Try[MyNDLABundleDTO] = {
+  override def getMyNDLABundle: Try[MyNDLABundleDTO] = {
     val url = uri"$statsEndpoint/favorites"
     val req = quickRequest.get(url)
     val res = ndlaClient.fetch[Map[String, Map[String, Long]]](req)

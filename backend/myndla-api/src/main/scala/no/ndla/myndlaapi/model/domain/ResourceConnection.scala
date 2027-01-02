@@ -10,7 +10,7 @@ package no.ndla.myndlaapi.model.domain
 
 import io.circe.{Decoder, Encoder}
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
-import no.ndla.database.{ColumnName, Row}
+import no.ndla.database.{ColumnName, NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
 import no.ndla.common.model.NDLADate
 import scalikejdbc.*
@@ -39,7 +39,7 @@ object ResourceConnection {
   } yield ResourceConnection(folderId = folderId, resourceId = resourceId, rank = rank, favoritedDate = favoritedDate)
 }
 
-class DBResourceConnection(using props: Props) extends SQLSyntaxSupport[ResourceConnection] {
+class DBResourceConnection(using props: Props) extends NdlaSQLSyntaxSupport[ResourceConnection] {
   override def tableName: String          = "resource_connections"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

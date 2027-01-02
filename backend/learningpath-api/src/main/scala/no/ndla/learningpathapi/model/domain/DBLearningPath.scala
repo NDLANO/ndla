@@ -9,13 +9,13 @@
 package no.ndla.learningpathapi.model.domain
 
 import no.ndla.common.model.domain.learningpath.LearningPath
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.learningpathapi.Props
 import scalikejdbc.*
 
 import scala.util.Try
 
-class DBLearningPath(using props: Props) extends SQLSyntaxSupport[LearningPath] {
+class DBLearningPath(using props: Props) extends NdlaSQLSyntaxSupport[LearningPath] {
   override def tableName                  = "learningpaths"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 

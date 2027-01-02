@@ -19,7 +19,7 @@ import no.ndla.conceptapi.validation.ContentValidator
 import no.ndla.common.job.StandaloneJob
 import no.ndla.database.{DBMigrator, DBUtility, DataSource}
 import no.ndla.network.NdlaClient
-import no.ndla.network.clients.{MyNDLAApiClient, SearchApiClient}
+import no.ndla.network.clients.{HttpMyNDLAApiClient, HttpSearchApiClient, MyNDLAApiClient, SearchApiClient}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.auth.NdlaAuth
 import no.ndla.network.tapir.*
@@ -51,8 +51,8 @@ class ComponentRegistry(properties: ConceptApiProperties) extends TapirApplicati
   given draftConceptSearchService: DraftConceptSearchService         = new DraftConceptSearchService
 
   given ndlaClient: NdlaClient                       = new NdlaClient
-  given searchApiClient: SearchApiClient             = new SearchApiClient(props.SearchApiUrl)
-  given myndlaApiClient: MyNDLAApiClient             = new MyNDLAApiClient
+  implicit lazy val searchApiClient: SearchApiClient = new HttpSearchApiClient(props.SearchApiUrl)
+  implicit lazy val myndlaApiClient: MyNDLAApiClient = new HttpMyNDLAApiClient
   given jwsKeySelectorFactory: JwsKeySelectorFactory = DefaultJwsKeySelectorFactory
   given ndlaAuth: NdlaAuth                           = NdlaAuth()
 

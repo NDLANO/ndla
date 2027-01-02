@@ -19,11 +19,15 @@ import scala.annotation.tailrec
 import scala.concurrent.duration.DurationInt
 import scala.util.{Failure, Success, Try}
 
-class LearningPathApiClient(using ndlaClient: NdlaClient, props: Props) extends StrictLogging {
-  private val learningPathTimeout     = 20.seconds
-  private val myLearningpathsPageSize = 100
+/** Client for learningpath-api. Each abstract method is one endpoint, so it can be called over HTTP or in-process. */
+trait LearningPathApiClient {
+  protected val myLearningpathsPageSize = 100
 
-  def getStats: Try[LearningPathStatsDTO] = get[LearningPathStatsDTO](s"${props.LearningpathApiUrl}/intern/stats")
+  /** `GET intern/stats` */
+  def getStats: Try[LearningPathStatsDTO]
+
+  /** `GET learningpath-api/v2/learningpaths/mine`, authenticated with the Feide token */
+  protected def getMyLearningpathsPage(feideToken: String, page: Int): Try[MyLearningPathsResultDTO]
 
   def getMyLearningpaths(feideToken: String): Try[List[LearningPathV2DTO]] = {
     @tailrec
@@ -37,8 +41,17 @@ class LearningPathApiClient(using ndlaClient: NdlaClient, props: Props) extends 
     }
     fetchFrom(1, List.empty)
   }
+}
 
-  private def getMyLearningpathsPage(feideToken: String, page: Int): Try[MyLearningPathsResultDTO] = {
+class HttpLearningPathApiClient(using ndlaClient: NdlaClient, props: Props)
+    extends LearningPathApiClient
+    with StrictLogging {
+  private val learningPathTimeout = 20.seconds
+
+  override def getStats: Try[LearningPathStatsDTO] =
+    get[LearningPathStatsDTO](s"${props.LearningpathApiUrl}/intern/stats")
+
+  override protected def getMyLearningpathsPage(feideToken: String, page: Int): Try[MyLearningPathsResultDTO] = {
     val url     = s"${props.LearningpathApiUrl}/learningpath-api/v2/learningpaths/mine"
     val params  = Map("page" -> page.toString, "page-size" -> myLearningpathsPageSize.toString)
     val request = quickRequest.get(uri"$url".withParams(params)).readTimeout(learningPathTimeout)

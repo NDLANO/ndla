@@ -16,13 +16,18 @@ import sttp.client4.quick.*
 
 import scala.util.Try
 
-class FrontpageApiClient(using ndlaClient: NdlaClient, props: Props)(
+trait FrontpageApiClient {
+  def getFrontpage: Try[FrontPageDTO]
+}
+
+class HttpFrontpageApiClient(using ndlaClient: NdlaClient, props: Props)(
     FrontpageApiBaseUrl: String = props.FrontpageApiUrl
-) extends StrictLogging {
+) extends FrontpageApiClient
+    with StrictLogging {
 
   private val frontpageApiBaseUrl = s"$FrontpageApiBaseUrl/frontpage-api/v1/frontpage"
 
-  def getFrontpage: Try[FrontPageDTO] = {
+  override def getFrontpage: Try[FrontPageDTO] = {
     val req = quickRequest.get(uri"$frontpageApiBaseUrl")
     ndlaClient.fetch[FrontPageDTO](req)
   }

@@ -14,7 +14,7 @@ import no.ndla.common.model.domain.draft.Draft
 import no.ndla.common.model.domain.language.OptLanguageFields
 import no.ndla.common.model.domain.{ContributorType, Priority}
 import no.ndla.common.model.{NDLADate, domain as common}
-import no.ndla.draftapi.integration.ArticleApiClient
+import no.ndla.draftapi.integration.HttpArticleApiClient
 import no.ndla.draftapi.model.api.ContentIdDTO
 import no.ndla.draftapi.service.ConverterService
 import no.ndla.integrationtests.UnitSuite
@@ -173,7 +173,7 @@ class ArticleApiClientTest
     dataFixer.setupArticles()
     when(clock.now()).thenReturn(NDLADate.fromUnixTime(0))
 
-    val articleApiClient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiClient = new HttpArticleApiClient(articleApiBaseUrl)
     val response         = articleApiClient.updateArticle(
       1,
       testArticle.copy(externalIds = Some(List("1234"))),
@@ -186,19 +186,19 @@ class ArticleApiClientTest
   test("that deleting an article should return 200") {
     dataFixer.setupArticles()
     val contentId        = ContentIdDTO(1)
-    val articleApiClient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiClient = new HttpArticleApiClient(articleApiBaseUrl)
     articleApiClient.deleteArticle(1, authUser).get should be(contentId)
   }
 
   test("that unpublishing an article returns 200") {
     dataFixer.setupArticles()
-    val articleApiCient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiCient = new HttpArticleApiClient(articleApiBaseUrl)
     articleApiCient.unpublishArticle(testArticle, authUser).get
   }
 
   test("that verifying an article returns 200 if valid") {
     when(clock.now()).thenReturn(NDLADate.fromUnixTime(0))
-    val articleApiCient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiCient = new HttpArticleApiClient(articleApiBaseUrl)
     val result          = converterService
       .toArticleApiArticle(testArticle, true)
       .flatMap(article => articleApiCient.validateArticle(article, importValidate = false, None))
@@ -206,7 +206,7 @@ class ArticleApiClientTest
   }
 
   test("that verifying an article returns 400 if invalid") {
-    val articleApiCient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiCient = new HttpArticleApiClient(articleApiBaseUrl)
     val result          = converterService
       .toArticleApiArticle(testArticle.copy(title = Seq(common.Title("", "nb"))), true)
       .flatMap(article => articleApiCient.validateArticle(article, importValidate = false, None))
@@ -214,7 +214,7 @@ class ArticleApiClientTest
   }
 
   test("that updating an article returns 400 if missing required field") {
-    val articleApiCient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiCient = new HttpArticleApiClient(articleApiBaseUrl)
     val invalidArticle  = testArticle.copy(metaDescription = Seq.empty)
     val result          =
       articleApiCient.updateArticle(id = 10, draft = invalidArticle, useSoftValidation = false, user = authUser)

@@ -11,8 +11,11 @@ package no.ndla.frontpageapi
 import no.ndla.common.Warmup
 import no.ndla.network.tapir.NdlaTapirMain
 
-class MainClass(override val props: FrontpageApiProperties) extends NdlaTapirMain[ComponentRegistry] {
-  val componentRegistry = new ComponentRegistry(props)
+class MainClass(
+    override val props: FrontpageApiProperties,
+    makeRegistry: FrontpageApiProperties => ComponentRegistry = new ComponentRegistry(_),
+) extends NdlaTapirMain[ComponentRegistry] {
+  val componentRegistry: ComponentRegistry = makeRegistry(props)
 
   override def beforeStart(): Unit = {
     componentRegistry.migrator.migrate()

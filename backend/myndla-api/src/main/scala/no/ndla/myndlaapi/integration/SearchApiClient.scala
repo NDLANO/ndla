@@ -18,13 +18,11 @@ import scala.concurrent.duration.DurationInt
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success, Try}
 
-class SearchApiClient(using ndlaClient: NdlaClient, props: Props) extends StrictLogging {
-  private val internEndpoint = s"${props.SearchApiUrl}/intern"
+/** Client for search-api. [[reindex]] is the endpoint, so it can be called over HTTP or in-process. */
+trait SearchApiClient extends StrictLogging {
 
-  private def reindex(id: String, documentType: String): Try[Unit] = {
-    val req = quickRequest.post(uri"$internEndpoint/reindex/$documentType/$id").readTimeout(60.seconds)
-    ndlaClient.fetchRaw(req).map(_ => ())
-  }
+  /** `POST intern/reindex/{documentType}/{id}` */
+  protected def reindex(id: String, documentType: String): Try[Unit]
 
   private def reindexAsync(id: String, documentType: String): Unit = {
     val ec     = ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor)
@@ -43,4 +41,13 @@ class SearchApiClient(using ndlaClient: NdlaClient, props: Props) extends Strict
   def reindexDraft(id: String): Unit        = reindexAsync(id, "draft")
   def reindexLearningpath(id: String): Unit = reindexAsync(id, "learningpath")
   def reindexConcept(id: String): Unit      = reindexAsync(id, "concept")
+}
+
+class HttpSearchApiClient(using ndlaClient: NdlaClient, props: Props) extends SearchApiClient {
+  private val internEndpoint = s"${props.SearchApiUrl}/intern"
+
+  override protected def reindex(id: String, documentType: String): Try[Unit] = {
+    val req = quickRequest.post(uri"$internEndpoint/reindex/$documentType/$id").readTimeout(60.seconds)
+    ndlaClient.fetchRaw(req).map(_ => ())
+  }
 }

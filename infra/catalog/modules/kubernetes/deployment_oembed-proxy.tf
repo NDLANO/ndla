@@ -1,6 +1,6 @@
 module "deployment_oembed_proxy" {
   source                 = "./deployment"
-  count                  = local.deployment_count
+  count                  = var.enable_monolith ? 0 : local.deployment_count
   env_name               = var.env_name
   instrumentation_inject = "java"
 
@@ -33,7 +33,7 @@ resource "kubernetes_service_v1" "oembed_proxy" {
 
   spec {
     selector = {
-      component = local.component_names.oembed_proxy
+      component = var.enable_monolith ? local.monolith_component : local.component_names.oembed_proxy
     }
 
     type = "ClusterIP"
@@ -41,7 +41,7 @@ resource "kubernetes_service_v1" "oembed_proxy" {
     port {
       name        = "http"
       port        = 80
-      target_port = "http"
+      target_port = var.enable_monolith ? tostring(local.monolith_ports[local.component_names.oembed_proxy]) : "http"
     }
   }
 }

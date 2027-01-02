@@ -22,17 +22,33 @@ import scala.concurrent.duration.DurationInt
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success, Try}
 
-class SearchApiClient(SearchApiBaseUrl: String)(using ndlaClient: NdlaClient) extends StrictLogging {
-  private val InternalEndpoint        = s"$SearchApiBaseUrl/intern"
-  private val SearchEndpointPublished = s"$SearchApiBaseUrl/search-api/v1/search/"
-  private val indexTimeout            = 60.seconds
-  private val indexRetryCount         = 3
+/** Client for search-api. The calls to search-api's endpoints are abstract, so they can be made over HTTP or
+  * in-process; what the client does with their results (retries, fallbacks) is shared.
+  */
+trait SearchApiClient extends StrictLogging {
+  private val indexRetryCount = 3
+
+  /** `POST intern/{name}/` */
+  protected def postIndexDocument[D <: Content: {Decoder, Encoder}](
+      name: String,
+      document: D,
+      user: Option[TokenUser],
+  ): Try[D]
+
+  /** `DELETE intern/{name}/{id}`. Failures are ignored. */
+  def deleteDocument(id: Long, name: String): Long
+
+  /** `GET search-api/v1/search/` for published content embedding the article. */
+  protected def searchEmbedUsage(articleId: Long, user: TokenUser): Try[MultiSearchResultDTO]
+
+  /** `GET search-api/v1/search/grep/replacements` */
+  def convertGrepCodes(grepCodes: Seq[String], user: TokenUser): Try[Map[String, String]]
 
   def indexDocument[D <: Content: {Decoder, Encoder}](name: String, document: D, user: Option[TokenUser])(using
       ex: ExecutionContext
   ): D = {
     def attemptIndex(document: D, user: Option[TokenUser], attempt: Int): D = {
-      val future = postWithData[D, D](s"$InternalEndpoint/$name/", document, user)
+      val future = Future(postIndexDocument[D](name, document, user))
 
       val id       = document.id.getOrElse(-1L)
       val revision = document.revision.getOrElse(-1)
@@ -56,36 +72,8 @@ class SearchApiClient(SearchApiBaseUrl: String)(using ndlaClient: NdlaClient) ex
     attemptIndex(document, user, 1)
   }
 
-  def deleteDocument(id: Long, name: String): Long = {
-    ndlaClient.doRequest(quickRequest.delete(uri"$InternalEndpoint/$name/$id").readTimeout(indexTimeout)): Unit
-    id
-  }
-
-  private def postWithData[A: Decoder, B <: AnyRef: Encoder](
-      endpointUrl: String,
-      data: B,
-      user: Option[TokenUser],
-      params: (String, String)*
-  )(implicit executionContext: ExecutionContext): Future[Try[A]] = {
-    Future {
-      ndlaClient.fetchWithForwardedAuth[A](
-        quickRequest
-          .post(uri"$endpointUrl".withParams(params*))
-          .body(CirceUtil.toJsonString(data))
-          .readTimeout(indexTimeout)
-          .header("content-type", "application/json"),
-        user,
-      )
-    }
-  }
-
   def publishedWhereUsed(articleId: Long, user: TokenUser): Seq[MultiSearchSummaryDTO] = {
-    get[MultiSearchResultDTO](
-      SearchEndpointPublished,
-      user,
-      "embed-resource" -> "content-link,related-content",
-      "embed-id"       -> s"$articleId",
-    ) match {
+    searchEmbedUsage(articleId, user) match {
       case Success(value) => value
           .results
           .collect { case x: MultiSearchSummaryDTO =>
@@ -94,12 +82,46 @@ class SearchApiClient(SearchApiBaseUrl: String)(using ndlaClient: NdlaClient) ex
       case Failure(_) => Seq.empty
     }
   }
+}
+
+class HttpSearchApiClient(SearchApiBaseUrl: String)(using ndlaClient: NdlaClient) extends SearchApiClient {
+  private val InternalEndpoint        = s"$SearchApiBaseUrl/intern"
+  private val SearchEndpointPublished = s"$SearchApiBaseUrl/search-api/v1/search/"
+  private val indexTimeout            = 60.seconds
+
+  override protected def postIndexDocument[D <: Content: {Decoder, Encoder}](
+      name: String,
+      document: D,
+      user: Option[TokenUser],
+  ): Try[D] = {
+    ndlaClient.fetchWithForwardedAuth[D](
+      quickRequest
+        .post(uri"$InternalEndpoint/$name/")
+        .body(CirceUtil.toJsonString(document))
+        .readTimeout(indexTimeout)
+        .header("content-type", "application/json"),
+      user,
+    )
+  }
+
+  override def deleteDocument(id: Long, name: String): Long = {
+    ndlaClient.doRequest(quickRequest.delete(uri"$InternalEndpoint/$name/$id").readTimeout(indexTimeout)): Unit
+    id
+  }
+
+  override protected def searchEmbedUsage(articleId: Long, user: TokenUser): Try[MultiSearchResultDTO] =
+    get[MultiSearchResultDTO](
+      SearchEndpointPublished,
+      user,
+      "embed-resource" -> "content-link,related-content",
+      "embed-id"       -> s"$articleId",
+    )
 
   private def get[A: Decoder](endpointUrl: String, user: TokenUser, params: (String, String)*): Try[A] = {
     ndlaClient.fetchWithForwardedAuth[A](quickRequest.get(uri"$endpointUrl".withParams(params*)), Some(user))
   }
 
-  def convertGrepCodes(grepCodes: Seq[String], user: TokenUser): Try[Map[String, String]] = {
+  override def convertGrepCodes(grepCodes: Seq[String], user: TokenUser): Try[Map[String, String]] = {
     get[Map[String, String]](s"${SearchEndpointPublished}grep/replacements", user, "codes" -> grepCodes.mkString(","))
   }
 }

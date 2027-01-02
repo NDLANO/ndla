@@ -13,7 +13,7 @@ import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.{AiGenerated, Tag}
 import no.ndla.common.model.domain.article.Copyright
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.imageapi.Props
 import scalikejdbc.*
 
@@ -51,7 +51,7 @@ object ImageMetaInformation {
   } yield metadata.copy(id = Some(id))
 }
 
-class DBImageMetaInformation(using props: Props) extends SQLSyntaxSupport[ImageMetaInformation] {
+class DBImageMetaInformation(using props: Props) extends NdlaSQLSyntaxSupport[ImageMetaInformation] {
   override def tableName: String          = "imagemetadata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

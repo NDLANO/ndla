@@ -16,7 +16,7 @@ import no.ndla.common.util.TraitUtil
 import no.ndla.database.HasDatabaseProps
 import no.ndla.network.NdlaClient
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, ElasticsearchIntegrationSuite}
-import no.ndla.searchapi.integration.ArticleApiClient
+import no.ndla.searchapi.integration.HttpArticleApiClient
 import no.ndla.searchapi.model.domain.IndexingBundle
 import no.ndla.searchapi.service.ConverterService
 import no.ndla.searchapi.service.search.SearchConverterService
@@ -98,7 +98,7 @@ class ArticleApiClientTest
   test("that dumping articles returns articles in serializable format") {
     dataFixer.setupArticles()
 
-    val articleApiClient = new ArticleApiClient(articleApiBaseUrl)
+    val articleApiClient = new HttpArticleApiClient(articleApiBaseUrl)
 
     val chunks         = articleApiClient.getChunks.toList
     val fetchedArticle = chunks.head.get.head

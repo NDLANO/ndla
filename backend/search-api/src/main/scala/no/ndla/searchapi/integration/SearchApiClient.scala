@@ -10,7 +10,6 @@ package no.ndla.searchapi.integration
 
 import com.typesafe.scalalogging.StrictLogging
 import io.circe.Decoder
-import io.lemonlabs.uri.typesafe.dsl.*
 import no.ndla.network.NdlaClient
 import no.ndla.network.model.RequestInfo
 import no.ndla.searchapi.Props
@@ -21,17 +20,25 @@ import scala.concurrent.duration.*
 import scala.math.ceil
 import scala.util.{Failure, Success, Try}
 
-trait SearchApiClient[T](using ndlaClient: NdlaClient, props: Props) extends StrictLogging {
+/** Fetches the domain dumps that search-api indexes from another api. [[fetchSingle]] and [[fetchChunk]] are that api's
+  * endpoints, so they can be called over HTTP or in-process; paging and logging is shared.
+  */
+trait SearchApiClient[T](using props: Props) extends StrictLogging {
   val name: String
-  val baseUrl: String
-  val searchPath: String
-  val dumpDomainPath: String = s"intern/dump/$name"
+
+  /** Where the dumps are fetched from, for logging. */
+  protected def source: String
+
+  /** `GET intern/dump/.../{id}` */
+  protected def fetchSingle(id: Long)(implicit d: Decoder[T]): Try[T]
+
+  /** `GET intern/dump/...?page={page}&page-size={pageSize}` */
+  protected def fetchChunk(page: Int, pageSize: Int)(implicit d: Decoder[T]): Try[DomainDumpResults[T]]
 
   def getSingle(id: Long)(implicit d: Decoder[T]): Try[T] = {
-    val path = s"$dumpDomainPath/$id"
-    get[T](path, Map.empty, timeout = 120000) match {
+    fetchSingle(id) match {
       case Failure(ex) =>
-        logger.error(s"Could not fetch single $name (id: $id) from '$baseUrl/$path'")
+        logger.error(s"Could not fetch single $name (id: $id) from '$source'")
         Failure(ex)
       case Success(value) => Success(value)
     }
@@ -55,7 +62,7 @@ trait SearchApiClient[T](using ndlaClient: NdlaClient, props: Props) extends Str
 
         iterator
       case Failure(ex) =>
-        logger.error(s"Could not fetch initial chunk from $baseUrl/$dumpDomainPath")
+        logger.error(s"Could not fetch initial chunk from $source")
         Iterator(Failure(ex))
     }
   }
@@ -78,19 +85,35 @@ trait SearchApiClient[T](using ndlaClient: NdlaClient, props: Props) extends Str
   }
 
   protected def getChunk(page: Int, pageSize: Int)(implicit d: Decoder[T]): Try[DomainDumpResults[T]] = {
-    val params = Map("page" -> page.toString, "page-size" -> pageSize.toString)
-    val reqs   = RequestInfo.fromThreadContext()
+    val reqs = RequestInfo.fromThreadContext()
     reqs.setThreadContextRequestInfo()
-    get[DomainDumpResults[T]](dumpDomainPath, params, timeout = 120000) match {
+    fetchChunk(page, pageSize) match {
       case Success(result) =>
-        logger.info(s"Fetched chunk of ${result.results.size} $name from ${baseUrl.addParams(params)}")
+        logger.info(s"Fetched chunk of ${result.results.size} $name from $source (page: $page, page-size: $pageSize)")
         Success(result)
       case Failure(ex) =>
-        logger.error(
-          s"Could not fetch chunk on page: '$page', with pageSize: '$pageSize' from '$baseUrl/$dumpDomainPath'"
-        )
+        logger.error(s"Could not fetch chunk on page: '$page', with pageSize: '$pageSize' from '$source'")
         Failure(ex)
     }
+  }
+}
+
+/** Fetches the domain dumps over HTTP from `baseUrl/dumpDomainPath`. */
+trait HttpSearchApiClient[T](using ndlaClient: NdlaClient) extends SearchApiClient[T] {
+  val baseUrl: String
+  def dumpDomainPath: String
+
+  /** Extra query parameters for [[fetchChunk]]. */
+  protected def chunkParams: Map[String, String] = Map.empty
+
+  override protected def source: String = s"$baseUrl/$dumpDomainPath"
+
+  override protected def fetchSingle(id: Long)(implicit d: Decoder[T]): Try[T] =
+    get[T](s"$dumpDomainPath/$id", Map.empty, timeout = 120000)
+
+  override protected def fetchChunk(page: Int, pageSize: Int)(implicit d: Decoder[T]): Try[DomainDumpResults[T]] = {
+    val params = Map("page" -> page.toString, "page-size" -> pageSize.toString) ++ chunkParams
+    get[DomainDumpResults[T]](dumpDomainPath, params, timeout = 120000)
   }
 
   def get[R: Decoder](path: String, params: Map[String, String], timeout: Int = 5000): Try[R] = {

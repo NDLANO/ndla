@@ -1,0 +1,93 @@
+package build.monolith
+
+import mill.*
+import mill.api.BuildCtx
+import mill.scalalib.*
+import build.modules.{BaseModule, DockerComponent, EnvFiles, SharedDependencies}
+
+import java.io.File
+import java.nio.file.{FileSystems, Files, StandardCopyOption}
+
+object `package` extends BaseModule, DockerComponent {
+  override def moduleName = "monolith"
+
+  // Every backend change touches the monolith, so it isn't released as a component (yet), and it serves no api of its own.
+  override def isComponent: Boolean = false
+
+  override def dependencies(deps: SharedDependencies): Seq[Dep] = deps.logging ++
+    deps.enumeratum ++
+    deps.tapirCirce ++
+    Seq(deps.sttp, deps.jsoup)
+
+  override def moduleDeps: Seq[JavaModule] = Seq(
+    build.`article-api`,
+    build.`audio-api`,
+    build.`concept-api`,
+    build.`draft-api`,
+    build.`frontpage-api`,
+    build.`image-api`,
+    build.`learningpath-api`,
+    build.`myndla-api`,
+    build.`oembed-proxy`,
+    build.`search-api`,
+  )
+
+  override def mainClass: T[Option[String]] = Some("no.ndla.monolith.Main")
+
+  // The assembly has more entries than a jar with a prepended launcher script supports.
+  override def prependShellScript: T[String] = ""
+
+  /** Where the monolith finds taxonomy-api's classes when it runs from Mill. */
+  def taxonomyClasspathArg: T[String] = Task {
+    val classpath = build.`taxonomy-api`.runClasspath().map(_.path.toString).mkString(File.pathSeparator)
+    s"-Dndla.monolith.taxonomy.classpath=$classpath"
+  }
+
+  override def forkArgs: T[Seq[String]] = Task {
+    super.forkArgs() :+ taxonomyClasspathArg()
+  }
+
+  /** The env files `./mill <app>.run` reads (`.env.<app>`, `<app>/.env`), each app's scoped to it (`ARTICLE_API__KEY`)
+    * so they don't collide. taxonomy-api's stay unscoped, as Spring reads them from the environment.
+    */
+  def appEnvFiles: T[Map[String, String]] = Task.Input {
+    val root  = BuildCtx.workspaceRoot
+    val files = (app: String) => Seq(root / s".env.$app", root / app / ".env").flatMap(EnvFiles.readLines)
+    val scala = moduleDeps
+      .collect { case app: BaseModule =>
+        app.moduleName
+      }
+      .flatMap { app =>
+        val scope = s"${app.toUpperCase.replace('-', '_')}__"
+        EnvFiles.parse(files(app)).map((key, value) => s"$scope$key" -> value)
+      }
+    EnvFiles.parse(files("taxonomy-api")) ++ scala
+  }
+
+  override def forkEnv: T[Map[String, String]] = Task {
+    super.forkEnv() ++ appEnvFiles()
+  }
+
+  /** The assembly carries taxonomy-api's Spring Boot jar, which the monolith unpacks and runs in its own class loader.
+    */
+  override def assembly: T[PathRef] = Task {
+    val dest = Task.dest / "out.jar"
+    os.copy.over(super.assembly().path, dest)
+    val jar = FileSystems.newFileSystem(dest.toNIO)
+    try {
+      Files.copy(
+        build.`taxonomy-api`.assembly().path.toNIO,
+        jar.getPath("taxonomy-api.jar"),
+        StandardCopyOption.REPLACE_EXISTING,
+      ): Unit
+    } finally jar.close()
+    PathRef(dest)
+  }
+
+  object test extends TestBase {
+    override def moduleDeps: Seq[JavaModule] = super.moduleDeps ++ Seq(build.tapirtesting, build.scalatestsuite)
+    override def forkArgs: T[Seq[String]]    = Task {
+      super.forkArgs() :+ taxonomyClasspathArg()
+    }
+  }
+}

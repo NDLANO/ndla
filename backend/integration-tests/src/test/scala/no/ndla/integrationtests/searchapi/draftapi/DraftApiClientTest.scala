@@ -17,7 +17,7 @@ import no.ndla.draftapi.DraftApiProperties
 import no.ndla.integrationtests.UnitSuite
 import no.ndla.network.NdlaClient
 import no.ndla.scalatestsuite.{DatabaseIntegrationSuite, ElasticsearchIntegrationSuite}
-import no.ndla.searchapi.integration.DraftApiClient
+import no.ndla.searchapi.integration.HttpDraftApiClient
 import no.ndla.searchapi.model.domain.IndexingBundle
 import no.ndla.searchapi.service.search.SearchConverterService
 import no.ndla.{draftapi, searchapi}
@@ -100,7 +100,7 @@ class DraftApiClientTest
   test("that dumping drafts returns drafts in serializable format") {
     setupArticles()
 
-    val draftApiClient = new DraftApiClient(draftApiBaseUrl)
+    val draftApiClient = new HttpDraftApiClient(draftApiBaseUrl)
 
     val chunks       = draftApiClient.getChunks.toList
     val fetchedDraft = chunks.head.get.head

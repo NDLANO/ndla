@@ -20,7 +20,7 @@ import no.ndla.network.tapir.{
   TapirController,
   TapirHealthController,
 }
-import no.ndla.network.clients.MyNDLAApiClient
+import no.ndla.network.clients.{HttpMyNDLAApiClient, MyNDLAApiClient}
 import no.ndla.oembedproxy.controller.{ControllerErrorHandling, OEmbedProxyController}
 import no.ndla.oembedproxy.service.{OEmbedService, ProviderService}
 
@@ -30,7 +30,7 @@ class ComponentRegistry(properties: OEmbedProxyProperties) extends TapirApplicat
   given errorHelpers: ErrorHelpers                   = new ErrorHelpers
   given errorHandling: ErrorHandling                 = new ControllerErrorHandling
   given ndlaClient: NdlaClient                       = new NdlaClient
-  given myndlaApiClient: MyNDLAApiClient             = new MyNDLAApiClient
+  implicit lazy val myndlaApiClient: MyNDLAApiClient = new HttpMyNDLAApiClient
   given providerService: ProviderService             = new ProviderService
   given oEmbedService: OEmbedService                 = new OEmbedService(None)
   given healthController: TapirHealthController      = new TapirHealthController

@@ -71,6 +71,21 @@ variable "env_from_secrets" {
   default = []
 }
 
+variable "env_from_prefixed" {
+  description = "Config maps and secrets whose keys get a prefix, so several applications in one container can each have their own"
+  type = list(object({
+    prefix     = string
+    config_map = optional(string)
+    secret     = optional(string)
+  }))
+  default = []
+
+  validation {
+    condition     = alltrue([for e in var.env_from_prefixed : (e.config_map == null) != (e.secret == null)])
+    error_message = "Each prefixed env source must name exactly one of config_map and secret."
+  }
+}
+
 variable "env" {
   type = list(object({
     name  = string

@@ -12,7 +12,7 @@ import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{Decoder, Encoder}
 import no.ndla.common.implicits.*
 import no.ndla.common.model.NDLADate
-import no.ndla.database.{ColumnDecoder, ColumnName, Row}
+import no.ndla.database.{ColumnDecoder, ColumnName, NdlaSQLSyntaxSupport, Row}
 import no.ndla.myndlaapi.Props
 import no.ndla.common.model.domain.ResourceType
 import no.ndla.network.model.FeideID
@@ -95,7 +95,7 @@ object Resource {
   } yield resource.copy(connection = Some(connection))
 }
 
-class DBResource(using props: Props) extends SQLSyntaxSupport[Resource] {
+class DBResource(using props: Props) extends NdlaSQLSyntaxSupport[Resource] {
   override def tableName: String          = "resources"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

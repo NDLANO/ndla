@@ -13,7 +13,7 @@ import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.Title
 import no.ndla.audioapi.Props
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.language.Language.getSupportedLanguages
 import scalikejdbc.*
 
@@ -88,7 +88,7 @@ object Series {
   } yield fromId(id = id, revision = revision, series = meta)
 }
 
-class DBSeries(using props: Props) extends SQLSyntaxSupport[Series] {
+class DBSeries(using props: Props) extends NdlaSQLSyntaxSupport[Series] {
   override def tableName: String          = "seriesdata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

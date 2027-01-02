@@ -15,7 +15,6 @@ import no.ndla.common.model.api.search.SearchType
 import no.ndla.network.Domains
 import no.ndla.search.IndexName
 
-import scala.util.Properties.*
 import scala.util.{Failure, Success, Try}
 
 type Props = SearchApiProperties

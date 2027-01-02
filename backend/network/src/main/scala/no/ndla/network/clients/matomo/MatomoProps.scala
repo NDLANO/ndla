@@ -10,8 +10,6 @@ package no.ndla.network.clients.matomo
 
 import no.ndla.common.configuration.{BaseProps, Prop}
 
-import scala.util.Properties.propOrElse
-
 trait MatomoProps extends BaseProps {
   val MatomoUrl: Prop[String]            = prop("MATOMO_URL")
   val MatomoSiteId: Prop[String]         = prop("MATOMO_SITE_ID")

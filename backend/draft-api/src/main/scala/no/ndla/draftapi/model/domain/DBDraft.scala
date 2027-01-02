@@ -11,13 +11,13 @@ package no.ndla.draftapi.model.domain
 import no.ndla.common.model.NDLADate
 import no.ndla.common.model.domain.Responsible
 import no.ndla.common.model.domain.draft.Draft
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import no.ndla.draftapi.Props
 import scalikejdbc.*
 
 import scala.util.Try
 
-class DBDraft(using props: Props) extends SQLSyntaxSupport[Draft] {
+class DBDraft(using props: Props) extends NdlaSQLSyntaxSupport[Draft] {
   override def tableName                  = "articledata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 

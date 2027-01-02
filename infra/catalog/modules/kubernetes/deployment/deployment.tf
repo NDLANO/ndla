@@ -160,6 +160,27 @@ resource "kubernetes_deployment_v1" "this" {
             }
           }
 
+          dynamic "env_from" {
+            for_each = var.env_from_prefixed
+            content {
+              prefix = env_from.value.prefix
+
+              dynamic "config_map_ref" {
+                for_each = env_from.value.config_map == null ? [] : [env_from.value.config_map]
+                content {
+                  name = config_map_ref.value
+                }
+              }
+
+              dynamic "secret_ref" {
+                for_each = env_from.value.secret == null ? [] : [env_from.value.secret]
+                content {
+                  name = secret_ref.value
+                }
+              }
+            }
+          }
+
           env {
             name  = "OTEL_SERVICE_NAME"
             value = var.name

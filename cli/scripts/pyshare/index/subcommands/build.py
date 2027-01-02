@@ -31,12 +31,34 @@ from ...ndla_utils import (
 )
 from ...onepassword.files import local_docker_config_file
 
+MONOLITH = "monolith"
 
-def get_local_bind_port(component: ComponentInfo) -> int:
+# The apis `ndla index build <environment> monolith` indexes
+INDEXED_APIS = [
+    "article-api",
+    "audio-api",
+    "concept-api",
+    "draft-api",
+    "image-api",
+    "learningpath-api",
+    "search-api",
+]
+
+
+def get_local_bind_port(component_name: str) -> int:
     yamlcontent = local_docker_config_file.yaml_content
-    return int(
-        yamlcontent["services"][component.component_name]["ports"][0].split(":")[0]
-    )
+    return int(yamlcontent["services"][component_name]["ports"][0].split(":")[0])
+
+
+def _runs_in_monolith(kubectl: Kubectl, component_info: ComponentInfo) -> bool:
+    """Whether the monolith is deployed in place of the component."""
+    try:
+        deployments = kubectl.list_deployments(namespace=component_info.namespace)
+    except subprocess.CalledProcessError as exc:
+        kubectl.fail_from_kubectl(exc)
+
+    names = {deployment.get("metadata", {}).get("name") for deployment in deployments}
+    return component_info.component_name not in names and MONOLITH in names
 
 
 def get_version_from_environment(component_info: ComponentInfo) -> ComponentInfo:
@@ -110,6 +132,7 @@ def _build_index_pod_manifest(
     component_info: ComponentInfo,
     pod_name: str,
     search_server: str | None,
+    monolith_apis: list[str],
 ) -> dict[str, Any]:
     try:
         deployment = kubectl.get_deployment(
@@ -164,6 +187,9 @@ def _build_index_pod_manifest(
     if search_server:
         _set_env_value(container, "SEARCH_SERVER", search_server)
 
+    if monolith_apis:
+        _set_env_value(container, "MONOLITH_APPS", ",".join(monolith_apis))
+
     metadata = template.get("metadata", {})
     annotations: dict[str, Any] = deepcopy(metadata.get("annotations", {}) or {})
 
@@ -189,12 +215,13 @@ def _create_temporary_index_pod(
     kubectl: Kubectl,
     component_info: ComponentInfo,
     search_server: str | None,
+    monolith_apis: list[str],
 ) -> tuple[str, dict[str, Any]]:
     pod_name = (
         f"tmp-{component_info.component_name}-indexjob-{random_string(5).lower()}"
     )
     manifest = _build_index_pod_manifest(
-        kubectl, component_info, pod_name, search_server
+        kubectl, component_info, pod_name, search_server, monolith_apis
     )
 
     info_message(f"Creating temporary pod '{pod_name}' for indexing...")
@@ -221,6 +248,13 @@ def _index(
     num_shards: int | None,
     selected_index: str | None,
 ) -> None:
+    apis = [component_info.component_name]
+    in_monolith = component_info.component_name == MONOLITH
+    if in_monolith:
+        if selected_index:
+            fail_with_message("'--selected-index' needs a specific api to index.")
+        apis = INDEXED_APIS
+
     milestone_message(
         f"Indexing {component_info.component_name} in '{component_info.environment}' environment..."
     )
@@ -234,6 +268,15 @@ def _index(
         pod_to_forward = component_info.component_name
     else:
         kubectl = Kubectl(component_info.environment)
+
+        if not in_monolith and _runs_in_monolith(kubectl, component_info):
+            in_monolith = True
+            info_message(
+                f"{component_info.component_name} runs in the monolith, using that..."
+            )
+            component_info = ComponentInfo(
+                component_info.environment, MONOLITH, component_info.requested_tag
+            )
 
         if get_version_from_env:
             component_info = get_version_from_environment(component_info)
@@ -255,7 +298,7 @@ def _index(
 
         if spawn_new_instance:
             temp_pod_name, pod_manifest = _create_temporary_index_pod(
-                kubectl, component_info, search_server
+                kubectl, component_info, search_server, apis if in_monolith else []
             )
             pod_to_forward = temp_pod_name
         else:
@@ -266,31 +309,36 @@ def _index(
             pod_to_forward = component_info.component_name
 
     try:
-        with InternApiIndexClient(
-            component_info.environment,
-            pod_to_forward,
-            get_local_bind_port(component_info),
-        ) as client:
-            if client.tunnel:
-                milestone_message(
-                    f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}..."
-                )
-                info_message(
-                    f"See 'ndla logs {component_info.environment} {client.tunnel.pod_name}' to monitor logs..."
-                )
+        for api in apis:
+            local_port = get_local_bind_port(api)
+            with InternApiIndexClient(
+                component_info.environment,
+                pod_to_forward,
+                local_port,
+                # In the monolith, the apis listen on the ports they have locally
+                dest_port=local_port if in_monolith else 80,
+            ) as client:
+                if client.tunnel:
+                    milestone_message(
+                        f"Forwarding {client.tunnel.pod_name}:{client.tunnel.remote_port} -> {client.tunnel.local_bind_address}:{client.tunnel.local_bind_port}..."
+                    )
+                    info_message(
+                        f"See 'ndla logs {component_info.environment} {client.tunnel.pod_name}' to monitor logs..."
+                    )
 
-            elif component_info.environment == settings.local_environment:
-                info_message(
-                    f"See 'docker logs {component_info.component_name} -f' to monitor logs..."
-                )
+                elif (
+                    component_info.environment == settings.local_environment
+                    and not in_monolith
+                ):
+                    info_message(f"See 'docker logs {api} -f' to monitor logs...")
 
-            response = client.index(delete, num_shards, selected_index)
-            if response.status_code != 200:
-                error_message(
-                    f"Failed to index '{component_info.component_name}'. \nStatus code = '{response.status_code}'\nMessage = {response.text}"
-                )
-            else:
-                milestone_message(response.text)
+                response = client.index(delete, num_shards, selected_index)
+                if response.status_code != 200:
+                    error_message(
+                        f"Failed to index '{api}'. \nStatus code = '{response.status_code}'\nMessage = {response.text}"
+                    )
+                else:
+                    milestone_message(f"{api}: {response.text}")
     finally:
         if temp_pod_name and kubectl and pod_manifest:
             info_message(f"Deleting temporary pod '{temp_pod_name}'...")
@@ -344,6 +392,7 @@ class BuildIndex(Command):
         )
         parser.epilog = f"""Example:
         $ {parser.prog} <action> <environment> <component> Index resources of component in environment.
+        $ {parser.prog} k3d monolith # Index every api that runs in the monolith.
         """
         parser.formatter_class = argparse.RawDescriptionHelpFormatter
         parser.add_argument("environment", help="Environment")

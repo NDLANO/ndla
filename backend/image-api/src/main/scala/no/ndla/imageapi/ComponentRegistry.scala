@@ -23,7 +23,7 @@ import no.ndla.imageapi.repository.ImageRepository
 import no.ndla.imageapi.service.*
 import no.ndla.imageapi.service.search.*
 import no.ndla.network.NdlaClient
-import no.ndla.network.clients.MyNDLAApiClient
+import no.ndla.network.clients.{HttpMyNDLAApiClient, MyNDLAApiClient}
 import no.ndla.network.jwt.{DefaultJwsKeySelectorFactory, JwsKeySelectorFactory}
 import no.ndla.network.tapir.auth.NdlaAuth
 import no.ndla.network.tapir.*
@@ -44,7 +44,7 @@ class ComponentRegistry(properties: ImageApiProperties) extends TapirApplication
   given imageConverter: ImageConverter                      = new ImageConverter
   given random: Random                                      = new Random
   given converterService: ConverterService                  = new ConverterService
-  implicit lazy val myndlaApiClient: MyNDLAApiClient        = new MyNDLAApiClient
+  implicit lazy val myndlaApiClient: MyNDLAApiClient        = new HttpMyNDLAApiClient
   implicit val jwsKeySelectorFactory: JwsKeySelectorFactory = DefaultJwsKeySelectorFactory
   implicit lazy val ndlaAuth: NdlaAuth                      = NdlaAuth()
   given searchConverterService: SearchConverterService      = new SearchConverterService

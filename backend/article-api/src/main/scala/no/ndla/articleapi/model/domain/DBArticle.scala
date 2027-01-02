@@ -10,13 +10,13 @@ package no.ndla.articleapi.model.domain
 
 import no.ndla.articleapi.Props
 import no.ndla.common.model.domain.article.Article
-import no.ndla.database.{ColumnDecoder, ColumnName, Row}
+import no.ndla.database.{ColumnDecoder, ColumnName, NdlaSQLSyntaxSupport, Row}
 import scalikejdbc.*
 
 import scala.util.Try
 
 class DBArticle(using props: Props) {
-  object Article extends SQLSyntaxSupport[Article] {
+  object Article extends NdlaSQLSyntaxSupport[Article] {
 
     override def tableName                  = "contentdata"
     override def schemaName: Option[String] = Some(props.MetaSchema)

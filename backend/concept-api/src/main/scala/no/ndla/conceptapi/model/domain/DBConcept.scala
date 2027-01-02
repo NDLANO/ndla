@@ -10,12 +10,12 @@ package no.ndla.conceptapi.model.domain
 
 import no.ndla.common.model.domain.concept.Concept
 import no.ndla.conceptapi.Props
-import no.ndla.database.{ColumnDecoder, Row}
+import no.ndla.database.{ColumnDecoder, NdlaSQLSyntaxSupport, Row}
 import scalikejdbc.*
 
 import scala.util.Try
 
-class DBConcept(using props: Props) extends SQLSyntaxSupport[Concept] {
+class DBConcept(using props: Props) extends NdlaSQLSyntaxSupport[Concept] {
   override def tableName                  = "conceptdata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 
@@ -44,7 +44,7 @@ class DBConcept(using props: Props) extends SQLSyntaxSupport[Concept] {
   )
 }
 
-class DBPublishedConcept(using props: Props) extends SQLSyntaxSupport[Concept] {
+class DBPublishedConcept(using props: Props) extends NdlaSQLSyntaxSupport[Concept] {
   override def tableName                  = "publishedconceptdata"
   override def schemaName: Option[String] = Some(props.MetaSchema)
 }

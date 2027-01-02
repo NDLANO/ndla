@@ -48,6 +48,33 @@ trait BaseModule extends ScalaModule, ScalacOptions, AutoEnvLoading, OpenAPITSPl
   }
 }
 
+object EnvFiles {
+  def readLines(file: Path): Seq[String] =
+    if (os.exists(file)) os.read.lines(file)
+    else Seq.empty
+
+  private def removeQuotes(value: String): String = value.trim match {
+    case quoted if quoted.startsWith("'") && quoted.endsWith("'")   => quoted.substring(1, quoted.length - 1)
+    case quoted if quoted.startsWith("\"") && quoted.endsWith("\"") => quoted.substring(1, quoted.length - 1)
+    case unquoted                                                   => unquoted
+  }
+
+  /** Parses the lines of `.env` files, later lines winning. */
+  def parse(lines: Seq[String]): Map[String, String] = lines.foldLeft(Map.empty[String, String]) { case (acc, cur) =>
+    val withoutExport = cur.stripPrefix("export ")
+    val splitByEqual  = withoutExport.split("=")
+    if (withoutExport.strip().startsWith("#")) {
+      acc
+    } else if (splitByEqual.length > 1) {
+      val key   = splitByEqual.head
+      val value = removeQuotes(splitByEqual.tail.mkString("="))
+      acc + (key -> value)
+    } else {
+      acc
+    }
+  }
+}
+
 object typescriptTypesBackend extends Module {
   def frontendRoot: Path          = BuildCtx.workspaceRoot / os.up / "frontend"
   def packageDir: Path            = frontendRoot / "packages" / "types-backend"
